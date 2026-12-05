@@ -54,6 +54,8 @@ operation's title, description and references come from its project name), `test
 
 ## Git conventions
 
+- **Work items** are GitHub issues, grouped by milestone; one branch and one pull request per issue, which says
+  `Closes #n`. Don't keep task lists in files.
 - **Branches:** `type/scope-description`, kebab-case — `feat/`, `fix/`, `refactor/`, `chore/`, `test/`, `docs/`, `perf/`.
 - **Commits:** Conventional Commits — `type(scope): imperative subject`, e.g. `fix(core): stop IFilterable.CloseGroup recursing`.
   Scope is a package or area (`core`, `api`, `web`, `generators`, `ops`, `ci`).

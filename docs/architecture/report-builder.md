@@ -7,7 +7,7 @@ custom tables and charts would fit, which is answered in [Outputs beyond columns
 
 A report builder lets a user pick **what to report on** (one of several classes), build the filter for it with the existing
 [filter builder](../web-filter-builder.md), choose **columns** and **sorting**, and get **results** (a page of them, or a CSV
-file). It is section 5 of `ai/instructions/next-steps.md`.
+file). Its slices are tracked as issues in the [v1.0.0-rc.3 milestone](https://github.com/TopMarksDevelopment/Expression-Builder/milestone/2).
 
 - [What "done" means for this document](#what-done-means-for-this-document)
 - [Recommendations at a glance](#recommendations-at-a-glance)
@@ -74,8 +74,8 @@ are the project owner's to make are marked **DECISION** and collected [at the en
 
 ## Where the design departs from the brief
 
-Section 5 of `next-steps.md` set constraints and a suggested direction. These are the places this design differs, so they can be
-argued with:
+The brief (section 5 of the to-do list that `ai/instructions/next-steps.md` held until 2026-12-05; it is in the git history) set
+constraints and a suggested direction. These are the places this design differs, so they can be argued with:
 
 1. **One schema per root, not one schema with several roots (R3).** The brief says "extend [the schema] to several roots" and
    changing the root resets the filter. A single schema holding every root means every page carries every root's fields (for a
@@ -99,8 +99,8 @@ argued with:
    (PR #25) and published, so each slice is a short branch from `main` (see [delivery](#delivery-in-slices)), never a stack of
    slices on one branch. CI runs only for `main` and pull requests to it, which is one more reason.
 6. **The version.** `1.0.0-rc.1` was published on 2024-09-19 and `1.0.0-rc.2` on 2026-12-05 (tags `v1.0.0-rc.1` and
-   `v1.0.0-rc.2`, NuGet). The report builder ships as `1.0.0-rc.3` (D2); the slice that first changes the library bumps
-   `VersionSuffix` to `rc.3`, in its own commit.
+   `v1.0.0-rc.2`, NuGet). The report builder ships as `1.0.0-rc.3` (D2); the version is set when it is released
+   (`ai/skills/release.md`).
 
 ## How a request flows
 
