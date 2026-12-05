@@ -332,9 +332,8 @@ public class FilterSchemaTests
         var names = Schema.Operations.Select(o => o.Name).ToList();
 
         Assert.Contains("Equal", names);
-        Assert.All(
-            names,
-            name => Assert.True(OperationRegistry.TryGet(name, out _), name)
+        Assert.All(names, name =>
+            Assert.True(OperationRegistry.TryGet(name, out _), name)
         );
     }
 
@@ -427,9 +426,8 @@ public class FilterSchemaTests
     {
         OperationRegistry.Register<ShoutsOperation>();
 
-        Assert.DoesNotContain(
-            FilterSchema.For<Person>().Operations,
-            o => o.Name == "Shouts"
+        Assert.DoesNotContain(FilterSchema.For<Person>().Operations, o =>
+            o.Name == "Shouts"
         );
 
         OperationCatalog.Register(
@@ -460,9 +458,8 @@ public class FilterSchemaTests
             OperationCatalog.Unregister("Shouts");
         }
 
-        Assert.DoesNotContain(
-            FilterSchema.For<Person>().Operations,
-            o => o.Name == "Shouts"
+        Assert.DoesNotContain(FilterSchema.For<Person>().Operations, o =>
+            o.Name == "Shouts"
         );
     }
 

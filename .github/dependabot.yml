@@ -16,6 +16,22 @@ updates:
           roslyn:
               patterns:
                   - "Microsoft.CodeAnalysis.*"
+          # Sqlite depends on the same EF Core version, so one without the other fails to restore (NU1605)
+          entity-framework:
+              patterns:
+                  - "Microsoft.EntityFrameworkCore*"
+      ignore:
+          # The generator must not reference a newer Roslyn than the compiler in the SDK global.json requires
+          # (CS9057): 10.0.4xx SDKs ship 5.9. Raise this with global.json (see Directory.Packages.props).
+          - dependency-name: "Microsoft.CodeAnalysis.*"
+            versions: [">= 5.10"]
+          # The packages target net10.0, so the .NET packages stay on its 10.0 servicing line
+          - dependency-name: "Microsoft.EntityFrameworkCore*"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "Microsoft.AspNetCore.*"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "System.Reflection.MetadataLoadContext"
+            update-types: ["version-update:semver-major"]
       open-pull-requests-limit: 10
 
     - package-ecosystem: npm
@@ -25,6 +41,10 @@ updates:
       groups:
           development-dependencies:
               dependency-type: development
+      ignore:
+          # The client runs on Node 24 (CI and CONTRIBUTING), so its types stay on Node 24
+          - dependency-name: "@types/node"
+            update-types: ["version-update:semver-major"]
       open-pull-requests-limit: 10
 
     - package-ecosystem: github-actions

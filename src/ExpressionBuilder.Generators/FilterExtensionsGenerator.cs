@@ -137,10 +137,9 @@ public sealed class FilterExtensionsGenerator : IIncrementalGenerator
         // Resource names are prefixed with the project's root namespace, which is not the
         // assembly name, so match on the part that is ours.
         var suffix = $".Templates.{shape}.{receiver}.template";
-        var resource =
-            assembly
-                .GetManifestResourceNames()
-                .SingleOrDefault(n => n.EndsWith(suffix))
+        var resource = assembly
+            .GetManifestResourceNames()
+            .SingleOrDefault(n => n.EndsWith(suffix))
             ?? throw new InvalidOperationException(
                 $"The template '{suffix}' is missing from the generator."
             );

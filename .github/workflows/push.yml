@@ -5,38 +5,87 @@ on:
         types:
             - published
 
-    # Allow manual runs
+    # A manual run builds, tests and packs; it publishes only when asked, and only from main.
     workflow_dispatch:
+        inputs:
+            publish:
+                description: Publish to nuget.org (otherwise build, test and pack only)
+                required: true
+                type: boolean
+                default: false
+
+# Nothing may write by default. No nuget.org key is stored: the publish job alone may ask GitHub for
+# an OIDC token, behind the environment's approval, and trades it for a key that lasts an hour.
+permissions:
+    contents: read
+
+concurrency:
+    group: nuget-push
+    cancel-in-progress: false
 
 env:
     DOTNET_NOLOGO: true
     DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+    # Builds, tests and packs with no secret and no OIDC token. The tests, MSBuild targets and the
+    # source generator all run here, where there is nothing to steal; what it packs is pushed unrebuilt.
     build:
-        runs-on: windows-latest
-
+        name: Build, test and pack
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        outputs:
+            version: ${{ steps.version.outputs.version }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The whole history, so the release's commit can be checked against main
+                  fetch-depth: 0
+                  persist-credentials: false
 
-            # The packages are versioned by Directory.Build.props, not by the tag, so a mistyped tag would otherwise
-            # publish a version nobody tagged. A suffix means a pre-release, and the release must say so.
-            - name: The release matches the version in Directory.Build.props
+            - name: Read the version from Directory.Build.props
+              id: version
+              shell: pwsh
+              run: |
+                  $prefix = (Select-Xml -Path Directory.Build.props -XPath '//VersionPrefix').Node.InnerText.Trim()
+                  $suffix = (Select-Xml -Path Directory.Build.props -XPath '//VersionSuffix').Node.InnerText.Trim()
+                  $version = if ($suffix) { "$prefix-$suffix" } else { $prefix }
+                  "version=$version" >> $env:GITHUB_OUTPUT
+
+            # The packages are versioned by Directory.Build.props, not by the tag, so a mistyped tag would
+            # otherwise publish a version nobody tagged. A suffix means a pre-release, and the release must
+            # say so. A tag can name any commit, so the commit must also be on main.
+            - name: The release matches the version and is on main
               if: github.event_name == 'release'
               shell: pwsh
               env:
                   TAG: ${{ github.event.release.tag_name }}
                   PRERELEASE: ${{ github.event.release.prerelease }}
+                  VERSION: ${{ steps.version.outputs.version }}
               run: |
-                  $prefix = (Select-Xml -Path Directory.Build.props -XPath '//VersionPrefix').Node.InnerText.Trim()
-                  $suffix = (Select-Xml -Path Directory.Build.props -XPath '//VersionSuffix').Node.InnerText.Trim()
-                  $version = if ($suffix) { "$prefix-$suffix" } else { $prefix }
-                  if ($env:TAG -ne "v$version") { throw "The tag is '$env:TAG' but Directory.Build.props says v$version." }
-                  $expected = [bool]$suffix
-                  if ([bool]::Parse($env:PRERELEASE) -ne $expected) { throw "The release's pre-release flag is $env:PRERELEASE but the version is v$version." }
+                  if ($env:TAG -ne "v$env:VERSION") { throw "The tag is '$env:TAG' but Directory.Build.props says v$env:VERSION." }
+                  $expected = $env:VERSION.Contains('-')
+                  if ([bool]::Parse($env:PRERELEASE) -ne $expected) { throw "The release's pre-release flag is $env:PRERELEASE but the version is v$env:VERSION." }
+                  git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+                  if ($LASTEXITCODE -ne 0) { throw "The release's commit $env:GITHUB_SHA is not on main." }
+
+            - name: A manual publish runs from main
+              if: github.event_name == 'workflow_dispatch' && inputs.publish
+              run: |
+                  if [ "$GITHUB_REF" != refs/heads/main ]; then
+                    echo "A manual publish must run from main, not $GITHUB_REF." >&2; exit 1
+                  fi
+
+            # Before anything is built: the tree that is packed must hold no secret. CI scanned each commit as it was
+            # pushed; this is the last look, at what will be shipped.
+            - name: Install gitleaks
+              run: bash .github/scripts/install-gitleaks.sh
+
+            - name: Scan the tree for secrets
+              run: gitleaks dir --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 .
 
             - name: Setup .NET
-              uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+              uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
               with:
                   dotnet-version: 10.0.x
 
@@ -51,13 +100,60 @@ jobs:
 
             # Every packable project in src/ (the tests, sample, tools and generator are not packable)
             - name: Create the packages
-              run: dotnet pack --configuration Release --no-build
-
-            - name: Publish Nuget
-              run: dotnet nuget push **/Release/*.nupkg --api-key ${{ secrets.NUGET_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+              run: dotnet pack --configuration Release --no-build --output dist
 
             - name: Upload packages
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: packages
-                  path: "**/Release/*.nupkg"
+                  path: dist/*.nupkg
+                  if-no-files-found: error
+
+    # The only job that can ask for an OIDC token, and only after the environment's approval. It checks
+    # out nothing and runs nothing from the repository: it pushes the files the build made.
+    publish:
+        name: Publish to nuget.org
+        needs: build
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        environment: nuget
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - name: Download packages
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: packages
+                  path: dist
+
+            # A nuget.org key can push any of the owner's packages, so nothing but ours, at this version,
+            # may be in the folder that is pushed.
+            - name: Every package is ours, at the version
+              env:
+                  VERSION: ${{ needs.build.outputs.version }}
+              run: |
+                  shopt -s nullglob
+                  files=(dist/*)
+                  if [ "${#files[@]}" -eq 0 ]; then echo "The build made no packages." >&2; exit 1; fi
+                  for file in "${files[@]}"; do
+                    case "${file#dist/}" in
+                      TopMarksDevelopment.ExpressionBuilder.*."$VERSION".nupkg | TopMarksDevelopment.ExpressionBuilder."$VERSION".nupkg) ;;
+                      *) echo "Unexpected file ${file#dist/}." >&2; exit 1 ;;
+                    esac
+                  done
+
+            - name: Exchange the OIDC token for a short-lived nuget.org key
+              id: login
+              uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+              with:
+                  user: ${{ vars.NUGET_USER }}
+
+            # --skip-duplicate makes a re-run after a partial failure safe
+            - name: Push to nuget.org
+              env:
+                  NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+              run: >
+                  dotnet nuget push "dist/*.nupkg" --api-key "$NUGET_API_KEY"
+                  --source https://api.nuget.org/v3/index.json --skip-duplicate

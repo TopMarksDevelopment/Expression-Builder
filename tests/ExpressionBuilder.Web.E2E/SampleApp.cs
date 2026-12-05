@@ -93,8 +93,8 @@ public sealed class SampleApp : IAsyncLifetime
             new BrowserNewContextOptions
             {
                 ColorScheme = scheme,
-                ViewportSize =
-                    viewport ?? new ViewportSize { Width = 1100, Height = 900 },
+                ViewportSize = viewport
+                    ?? new ViewportSize { Width = 1100, Height = 900 },
             }
         );
         var page = await context.NewPageAsync();

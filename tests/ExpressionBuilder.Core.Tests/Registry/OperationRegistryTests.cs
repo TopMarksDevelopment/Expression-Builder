@@ -111,16 +111,13 @@ public class OperationRegistryTests
     {
         var results = new Exception?[16];
 
-        Parallel.For(
-            0,
-            results.Length,
-            i =>
-                results[i] = Record.Exception(() =>
-                {
-                    OperationRegistry.Get("Equal");
-                    OperationRegistry.TryGet("Nope" + i, out _);
-                    OperationRegistry.GetAll();
-                })
+        Parallel.For(0, results.Length, i =>
+            results[i] = Record.Exception(() =>
+            {
+                OperationRegistry.Get("Equal");
+                OperationRegistry.TryGet("Nope" + i, out _);
+                OperationRegistry.GetAll();
+            })
         );
 
         Assert.All(results, Assert.Null);

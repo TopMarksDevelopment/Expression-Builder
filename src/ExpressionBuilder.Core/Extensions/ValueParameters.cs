@@ -115,12 +115,10 @@ internal static class ValueParameters
                 return node;
 
             var holder = Holders
-                .GetOrAdd(
-                    node.Type,
-                    t =>
-                        typeof(ValueHolder<>)
-                            .MakeGenericType(t)
-                            .GetConstructor([t])!
+                .GetOrAdd(node.Type, t =>
+                    typeof(ValueHolder<>)
+                        .MakeGenericType(t)
+                        .GetConstructor([t])!
                 )
                 .Invoke([node.Value]);
 

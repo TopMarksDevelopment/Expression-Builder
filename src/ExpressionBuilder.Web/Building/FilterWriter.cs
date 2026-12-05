@@ -59,8 +59,7 @@ sealed class FilterWriter(FilterSchema schema)
                 ? group.ParentPropertyExpression[..^2]
                 : group.ParentPropertyExpression;
 
-            childType =
-                schema.FindField(typeId, collection)?.ItemType
+            childType = schema.FindField(typeId, collection)?.ItemType
                 ?? throw new NotSupportedException(
                     $"\"{collection}\" is not a collection the filter builder offers."
                 );
@@ -78,8 +77,7 @@ sealed class FilterWriter(FilterSchema schema)
 
     FilterNode WriteCondition(IFilterStatement statement, string typeId)
     {
-        var field =
-            schema.FindField(typeId, statement.PropertyId)
+        var field = schema.FindField(typeId, statement.PropertyId)
             ?? throw new NotSupportedException(
                 $"\"{statement.PropertyId}\" is not a property the filter builder offers."
             );

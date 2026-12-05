@@ -27,7 +27,13 @@ All notable changes to this project will be documented in this file.
 
 <small>[Compare to the latest release][comp:unreleased]</small>
 
-## [1.0.0-rc.2] - 2026-11-04
+### Package: TopMarksDevelopment.ExpressionBuilder.Core
+
+#### Changed
+
+-   `protobuf-net` is updated to 3.4.51
+
+## [1.0.0-rc.2] - 2026-12-05
 
 <small>[Compare to previous release][comp:1.0.0-rc.2]</small>
 
@@ -46,6 +52,7 @@ All notable changes to this project will be documented in this file.
 -   The fluent methods of the operations (about 28,000 lines of copied code) are now generated at build time from templates. The public API is identical
 -   XML documentation on the whole public API, with warnings treated as errors in CI
 -   CI: formatting check, the web client's checks, coverage, and a check that the committed script is current. Dependabot and issue/PR templates added
+-   Releases are published by nuget.org Trusted Publishing, from a build that holds no secret, after a reviewer approves the release environment; no NuGet key is stored. CI scans every commit for secrets
 -   Benchmarks (BenchmarkDotNet) for building, compiling, serialising and finding operations, and for the web builder's schema and page, in `tools/ExpressionBuilder.Benchmarks`. They are not packed
 
 ### Package: TopMarksDevelopment.ExpressionBuilder.Web (new)
@@ -60,6 +67,8 @@ A ready-made filter builder for ASP.NET Core, for MVC and Razor Pages. Users pic
 -   Related objects are followed step by step, not flattened into the list: the list of properties has *Properties*, *Collections* and *Relationships*, and choosing a relationship moves it into a path above the list, which then offers what it leads to. `FilterBuilderOptions.MaxNavigationDepth` (default 5 names) limits how far a path goes; it is part of the schema, so the script and the server agree
 -   A group on a collection can require *any* item (the default) or *every* item to match (`"match": "All"` in the posted form). A collection can be reached through relationships (`Customer.Orders`)
 -   `FilterBuilderModel.FromFilter` to show a saved filter in the builder
+-   The heading of a group on a collection inside another collection's group names the whole chain (`of Contacts › Owner › Contacts where`), so a nested group says what it is about
+-   The builder stays inside its container: a long property name no longer widens the condition row, and on a phone the builder (and the page) no longer scrolls sideways
 -   The TypeScript front end ships as one script and stylesheet, served from the package. Light/dark themes, keyboard accessible, no framework
 -   A posted filter is validated against the class being filtered, and sizes are limited. See [SECURITY.md](./SECURITY.md)
 
