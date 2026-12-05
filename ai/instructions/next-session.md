@@ -1,4 +1,4 @@
-# Next session: build the report builder (slice a), after `rc.2` is tagged
+# Next session: build the report builder (slice a) for `rc.3`
 
 Paste the prompt below to start. Sections 1 to 5 of [next-steps.md](next-steps.md) are done (its "Progress" section has the history;
 section 5 is the design, [report-builder.md](../../docs/architecture/report-builder.md), reviewed and decided on 2026-10-16). This file
@@ -6,41 +6,38 @@ says where to start, what you need to do yourself, and what to watch for.
 
 ## Where things stand
 
-- **`1.0.0-rc.2` is merged to `main`** (PR #25, squash commit `640cd87`; the older PR #24 was closed as superseded). It is dated
-  2026-11-04 in the changelog and is **not tagged or published yet**: that is the release step below. This branch,
-  `feat/report-builder-rc3`, is `main` plus the report builder design, benchmarks and plan, and is where `rc.3` is built.
+- **`1.0.0-rc.2` is published** (2026-12-05): tag `v1.0.0-rc.2`, a pre-release on GitHub, 29 packages on nuget.org. `main` has
+  moved on only with dependency updates since (PR #44, in `ChangeLog.md` "Unreleased"). `Directory.Build.props` still says
+  `1.0.0-rc.2`: the first slice that changes the library bumps it to `rc.3`, in its own commit.
+- **The report builder design, its benchmarks and this plan are on `main`** (they came from `feat/report-builder-rc3`). Each slice
+  is a short branch from `main` (`feat/report-builder-roots` and so on), merged when it is green and reviewed. CI runs only for
+  `main` and pull requests to it, so work on a long-lived branch is never checked.
 - **rc.2 changed how related objects work, and the report builder is built on it:** a relationship is a field that leads to the schema
   of its class, a path is resolved one name at a time (`FilterSchema.FindField`, limited by `MaxNavigationDepth`, default 5), the
   field picker is a path above a list (properties, collections, relationships), and a group on a collection matches `Any` or `All`
   (`IFilterGroup.Match`). See "Relationships and paths" in the design and decision D7.
-- `net10.0` only, SDK 10.0.402+ (`global.json`), version **`1.0.0-rc.2`** (`1.0.0-rc.1` was published on 2024-09-19).
-- Done: .NET 10, package and tooling bumps, custom operations and manipulators, restyling by templates, accessibility fixes, browser
-  tests, Entity Framework Core tests, values sent to the database as parameters, performance (benchmarks, README section, a draft
-  announcement, two small speed-ups, the fix for saved filters holding values of the application's own types), CSharpier over the whole
-  repository (`dotnet csharpier check .`), the `rc.2` version, and **the report builder design**.
-- At the rc.2 merge, all of CI was green: `dotnet test ExpressionBuilder.sln` (Core 284, Web 596, and the rest), `npm run check` in the
-  client folder (127), and `dotnet test tests/ExpressionBuilder.Web.E2E` (not in the solution; needs browsers) in Chromium, Firefox and WebKit.
+- `net10.0` only, SDK 10.0.402+ (`global.json`). Publishing is by nuget.org Trusted Publishing behind the `nuget` environment's
+  approval (`docs/standards/git.md`, "Releases"); no key is stored anywhere.
+- On 2026-12-05, with the design merged in: `dotnet test ExpressionBuilder.sln` passed (30 projects, 1495 tests: Core 284,
+  Web 596), and `dotnet csharpier check .` was clean. On `main` all of CI was green, `browsers` included (Chromium, Firefox
+  and WebKit).
 - **The decisions on the report builder (2026-10-16):** D1 stays in `ExpressionBuilder.Web` (a second tag helper that renders the filter
   builder); **D2 ships as `1.0.0-rc.3` = slices a to d** (so the public surface of those slices becomes part of 1.0.0: keep it small);
   D3 refuse a shared report that uses a column the runner cannot see; D4 buttons to reorder columns (drag and drop is parked); D5 the order after
   `rc.3` is totals, saved reports, measures, grouping, computed columns, charts; D6 charts are data mainly, and a tiny built-in SVG
-  renderer is to be considered when slice h is picked up. See "Outputs beyond columns" in the design.
+  renderer is to be considered when slice h is picked up; D7 one path picker for filter, columns and sort.
 
 ## What you need to do yourself
 
-1. **Publish `1.0.0-rc.2`** from `main`, on or after 2026-11-04 (`ai/skills/release.md`: the checks, the tag, the GitHub release that
-   runs the Nuget Push CI workflow). Nothing is tagged yet. Then merge `main` into this branch if anything changed.
-2. **Delete the branches that are done:** `refactor/repo-restructure-and-filter-builder` and `ccr-58c60985-dzr141` (both are the
-   old rc.2 history, replaced by the squash), `feat/report-builder` (its content is on this branch) and `ccr-4be388e8-541d66`
-   (merged).
-3. **A human screen-reader pass** (NVDA or JAWS on Windows, VoiceOver on macOS and iOS) and keyboard use on a phone. The browser tests
-   check names, roles, focus and axe, which is a proxy.
-4. **Check the announcement and the README "Performance" numbers on your own machine before you publish anything.** They are from one
-   machine on 2026-10-15. `cd tools/ExpressionBuilder.Benchmarks; dotnet run -c Release -- ef` takes a few minutes; the whole suite
-   (`-- --filter "*"`) about 25. Close other programs first. Delete `announcement-draft.md` once it has been used. (It says `rc.2` now.)
-5. **Re-run the report measurements on a quiet machine** (`-- report`, and the `Report*` / `NonGenericBuild*` benchmarks) if you rely on
+1. **A human screen-reader pass** (NVDA or JAWS on Windows, VoiceOver on macOS and iOS) and keyboard use on a phone. The browser tests
+   check names, roles, focus and axe, which is a proxy. Best done before the report builder adds a second set of controls.
+2. **The announcement** ([announcement-draft.md](announcement-draft.md)) was written for `rc.2`, which is out. Post it (after checking
+   the README "Performance" numbers on your own machine: they are from one machine on 2026-10-15; `cd tools/ExpressionBuilder.Benchmarks;
+   dotnet run -c Release -- ef` takes a few minutes, the whole suite (`-- --filter "*"`) about 25) or delete it.
+3. **Re-run the report measurements on a quiet machine** (`-- report`, and the `Report*` / `NonGenericBuild*` benchmarks) if you rely on
    any ratio near 1; the design says which ones. They were taken with a game and a virtual machine running.
-6. **Decided earlier, nothing left to do:** the filter schema is not cached (recorded in `RESULTS.md`, "Not cached"); the
+4. **Delete the branches of closed pull requests:** `chore/dependency-updates` and the four `dependabot/...` branches.
+5. **Decided earlier, nothing left to do:** the filter schema is not cached (recorded in `RESULTS.md`, "Not cached"); the
    `FilterBuilderOptions` map of class names is parked (decide it together with the report builder's `AddRoot` / `Restrict<T>` if it
    comes back).
 
@@ -53,15 +50,13 @@ ai/instructions/next-steps.md ("Progress" and "Parked"), docs/architecture/repor
 docs/architecture/overview.md, docs/web-filter-builder.md, docs/standards/testing.md, SECURITY.md and
 tools/ExpressionBuilder.Benchmarks/RESULTS.md.
 
-State: the report builder design is reviewed and D1-D4 are decided (see "Decisions" in the design). The version is 1.0.0-rc.2 and
-rc.3 will be slices a to d. First check that rc.2 is published (tagged) and that this branch includes main; if not, tell me what is left and stop.
-Then work on this branch (feat/report-builder-rc3), or a short branch off it for one slice.
-
-Do the three "before the first slice" changes as their own commits (split FilterCompiler.Compile(string) into reading and
-Compile(FilterNode); a FilterBuilder view component overload that takes a built FilterSchema; nothing else), and then slice a ONLY:
-several roots, the user's schema, the non-generic build, with the tests listed for slice a in the design. Keep the new public surface
-as small as you can (internal until it is needed), because 1.0.0 will freeze whatever rc.3 makes public; list every public addition
-for me. Do not start slice b.
+State: 1.0.0-rc.2 is published; the report builder design is reviewed and D1-D7 are decided (see "Decisions" in the design);
+rc.3 will be slices a to d. Work in short branches from main, one pull request each: first the two "before the first slice"
+changes in the design (split FilterCompiler.Compile(string) into reading and Compile(FilterNode); a FilterBuilder view component
+overload that takes a built FilterSchema), each behaviour-neutral, then slice a ONLY: several roots, the user's schema, the
+non-generic build, with the tests listed for slice a in the design. Bump VersionSuffix to rc.3 in its own commit in the first
+pull request that changes the library. Keep the new public surface as small as you can (internal until it is needed), because
+1.0.0 will freeze whatever rc.3 makes public; list every public addition for me. Do not start slice b.
 
 Say what you will do and what "done" means before you start. Tests with every behaviour change (the security rows of the design are
 tests, not intentions); keep mechanical changes in their own commits; keep the solution warning-free; run the AGENTS.md checks before
@@ -84,6 +79,11 @@ verified and how, what you could not verify, and what you suggest next.
 
 ## Gotchas that cost time before
 
+- **Dependency limits** are in `.github/dependabot.yml`: `Microsoft.CodeAnalysis.*` must not be newer than the compiler of the SDK in
+  `global.json` (a generator built against a newer Roslyn fails with CS9057), so raise both together; EF Core, `Microsoft.AspNetCore.*`
+  and MetadataLoadContext stay on the 10.x line while the target is `net10.0`.
+- **CSharpier is pinned** (`.config/dotnet-tools.json`, 1.4.2). A bump reformats files: do it in its own commit.
+- **Branch protection requires one check, "all checks passed".** A docs-only pull request skips the code jobs and still passes it.
 - Line endings can differ between files in the working tree (`core.autocrlf=true`; the docs and `.cs` files checked on 2026-10-16
   were LF), so check before a multi-line `sed`/`perl` pattern, or use the editor tool. Large bash heredocs full of quotes can fail to
   parse and write nothing. `python` here is `/c/Python314/python`; `python3` is the Store shortcut and does not run.

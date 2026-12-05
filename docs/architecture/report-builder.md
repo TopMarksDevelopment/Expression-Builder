@@ -56,7 +56,7 @@ are the project owner's to make are marked **DECISION** and collected [at the en
 | R13 | Saved reports | An `IReportStore`, a document stored as plain text, **re-validated for whoever runs it**; an EF store later, as its own package | Run a stored report with its author's rights | A shared report must not be a way to borrow someone's access |
 | R14 | Reordering columns | Move up / move down **buttons** | Drag and drop | **Decided (D4):** buttons; drag and drop is in the backlog (`next-steps.md`, "Parked") |
 | R15 | Where the code lives | In `ExpressionBuilder.Web`, in a `Reports/` folder; `<report-builder>` composes the filter builder | A new package now | **Decided (D1):** stay in `Web` |
-| R16 | When it ships | Slices a to d in **`1.0.0-rc.3`**, after `rc.2` (the current branch); the rest after | After 1.0.0, as 1.1.0 | **Decided (D2):** `rc.3` |
+| R16 | When it ships | Slices a to d in **`1.0.0-rc.3`**, after `rc.2` (published 2026-12-05); the rest after | After 1.0.0, as 1.1.0 | **Decided (D2):** `rc.3` |
 | R17 | A shared report that uses a column the runner may not see | Refuse the report | Leave the column out and say so | **Decided (D3):** refuse |
 | R18 | What the output of a report can be | A ladder: property columns, then totals, then per-row measures, then grouping, then computed columns; charts draw a grouped result | One expression language for everything, now | [Outputs beyond columns](#outputs-beyond-columns); **decided: D5, D6** |
 
@@ -95,12 +95,12 @@ argued with:
    "only if still wanted"; the measurements show it cannot use the row shape recommended here. The review asked for totals,
    sums, custom tables and charts as well: they are designed in [Outputs beyond columns](#outputs-beyond-columns) and come after
    `rc.3`, in an order that keeps each step useful on its own.
-5. **The long-lived branch (house rule: trunk-based, review continuously).** `refactor/repo-restructure-and-filter-builder` holds
-   sections 1 to 4 and has not been merged; its `browsers` CI job has never run. Do not add this on top of it. Merge it first,
-   then branch each slice from `main` (see [delivery](#delivery-in-slices)). The review wants reports in an application soon,
-   which is a reason to merge and publish `rc.2` promptly, not a reason to stack the slices on the branch.
-6. **The version.** `1.0.0-rc.1` was published on 2024-09-19 (tag `v1.0.0-rc.1`, NuGet). This branch is now `1.0.0-rc.2`
-   (bumped in its own commit); the report builder ships as `1.0.0-rc.3` (D2).
+5. **No long-lived branch (house rule: trunk-based, review continuously).** Done: the work for `rc.2` was merged to `main`
+   (PR #25) and published, so each slice is a short branch from `main` (see [delivery](#delivery-in-slices)), never a stack of
+   slices on one branch. CI runs only for `main` and pull requests to it, which is one more reason.
+6. **The version.** `1.0.0-rc.1` was published on 2024-09-19 and `1.0.0-rc.2` on 2026-12-05 (tags `v1.0.0-rc.1` and
+   `v1.0.0-rc.2`, NuGet). The report builder ships as `1.0.0-rc.3` (D2); the slice that first changes the library bumps
+   `VersionSuffix` to `rc.3`, in its own commit.
 
 ## How a request flows
 
@@ -533,15 +533,15 @@ aggregate, and a test pins that with the "true for every row" filter for every n
 
 **Before the first slice** (each its own commit or branch, none is feature work):
 
-1. Merge the current branch to `main` once the first CI run is green (it has not run the `browsers` job yet); branch each slice
-   from `main`. Publish `1.0.0-rc.2` from it (the bump is done; publishing is a separate step, `ai/skills/release.md`).
+1. Done: `rc.2` was merged to `main` (PR #25) and published on 2026-12-05. Branch each slice, and each change below, from
+   `main`.
 2. Mechanical: split `FilterCompiler.Compile(string)` into reading and `Compile(FilterNode)`; no behaviour change.
 3. Small and behaviour-neutral: a `FilterBuilder` view component overload that takes a built `FilterSchema`.
 
 Each slice stands on its own: after it, the library does something useful, the documentation says what, and `main` can be
 released. They are released behind documentation, not a flag.
 
-**What ships when (D2).** `rc.2` is the current branch. **`rc.3` is slices a to d**: several roots, the picker, columns and sort,
+**What ships when (D2).** `rc.2` is published (2026-12-05). **`rc.3` is slices a to d**: several roots, the picker, columns and sort,
 and running with CSV export, in the sample app and in an application. Slices a to c are useful alone, so a slice may be
 published as a prerelease of its own if the application wants it earlier. After `rc.3` comes a soak (the owner's own
 application and workforce), then `1.0.0`. **Consequence to weigh:** `1.0.0` freezes the public API it contains. Everything
@@ -858,7 +858,7 @@ Made on review, 2026-10-16:
 | # | Decision | Made | Consequence |
 | --- | --- | --- | --- |
 | **D1** | Where the code lives | **Stay in `ExpressionBuilder.Web`**, under `Reports/`. `<report-builder>` is a second tag helper in the same Razor class library and renders the filter builder view component for the filter ([The interface](#the-interface)) | The schema and compiler are in `Web` (a `Reports` package would depend on a package full of Razor); splitting them out is a refactor of its own. Someone who wants reports without MVC still references the MVC package. Revisit when a second consumer needs the core without the UI |
-| **D2** | When it ships | **`1.0.0-rc.3`.** `rc.2` is the current branch; `rc.3` is slices a to d; then a soak, then `1.0.0` ([what ships when](#delivery-in-slices)) | Reports are in the 1.0 line and are tested by the owner's application and workforce during the candidates. `1.0.0` freezes whatever is public in `rc.3`, so the public surface of slices a to d is kept small |
+| **D2** | When it ships | **`1.0.0-rc.3`.** `rc.2` is published (2026-12-05); `rc.3` is slices a to d; then a soak, then `1.0.0` ([what ships when](#delivery-in-slices)) | Reports are in the 1.0 line and are tested by the owner's application and workforce during the candidates. `1.0.0` freezes whatever is public in `rc.3`, so the public surface of slices a to d is kept small |
 | **D3** | A shared report that uses a column the runner may not see | **Refuse** | Simplest and never changes what a report means; authors of global reports use common columns. The same rule for computed columns and measures |
 | **D4** | Reordering columns | **Buttons.** Drag and drop is in the backlog (`ai/instructions/next-steps.md`, "Parked") | Keyboard, touch and screen readers work from day one; drag can be added on top, with the buttons kept |
 

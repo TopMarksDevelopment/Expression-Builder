@@ -3,12 +3,17 @@
 Written at the end of the restructure / web filter builder session so work can continue elsewhere. It is a to-do list to work
 through over several sessions, not one task. Tick items off here (and delete the file when it is done).
 
+**Now: `1.0.0-rc.2` is published (2026-12-05) and the next release is `1.0.0-rc.3`, the report builder's slices a to d** (section
+5 and [the design](../../docs/architecture/report-builder.md)). Each slice is a short branch from `main`.
+[next-session.md](next-session.md) has the prompt for slice a.
+
 ## Progress
 
 - **Section 1 (.NET 10): done.** `net10.0` only; CI, docs and changelog updated. Found and fixed on the way: C# 14 binds
   `array.Contains(x)` in an expression lambda to the span overload (tests now use `Enumerable.Contains`), and the main package's
   `build/*.props` was never committed (`.gitignore` ignores `build/`; CI now runs `dotnet pack`).
-- **Section 2 (packages): done.** EF Core, Sqlite and Mvc.Testing to 10.0.13; CSharpier to 1.3.0 (commands are now
+- **Section 2 (packages): done** (and kept up since: see "Release and repository" below). EF Core, Sqlite and Mvc.Testing to
+  10.0.13; CSharpier to 1.3.0 (commands are now
   `dotnet csharpier check|format`; it also formats `.csproj`/`.props` XML; reformatted in its own commit); the other NuGet
   packages; the client's npm packages (TypeScript 7, jsdom 30, Node 24 with `@types/node` 24 and in CI); the GitHub Actions
   (majors, pinned by commit SHA); the audits (no vulnerabilities in NuGet or npm). `global.json` now requires SDK 10.0.402+
@@ -47,7 +52,7 @@ through over several sessions, not one task. Tick items off here (and delete the
   recommendations with alternatives, the slices with their tests, saved reports, and the measurements (throwaway code in
   `tools/ExpressionBuilder.Benchmarks`: `-- report`, and the `Report*` / `NonGenericBuild*` classes). Decided: **D1** stay in
   `ExpressionBuilder.Web` (a second tag helper that renders the filter builder); **D2** it ships as **`1.0.0-rc.3`** (slices a to
-  d), with `rc.2` being this branch; **D3** refuse a shared report that uses a column the runner cannot see; **D4** buttons to
+  d), after `rc.2`; **D3** refuse a shared report that uses a column the runner cannot see; **D4** buttons to
   reorder columns (drag and drop is parked). The review also asked about totals, sums, custom tables, computed columns and charts:
   designed as a ladder in "Outputs beyond columns" (slices e1 to e3, g, h), and two further decisions: **D5** the order after
   `rc.3` is e1 totals, f saved reports, e2 measures, e3 grouping, g computed columns, h charts; **D6** charts are data mainly (the
@@ -55,6 +60,17 @@ through over several sessions, not one task. Tick items off here (and delete the
 - **Version and formatting (2026-10-16): done.** `Directory.Build.props` says `1.0.0-rc.2` (`1.0.0-rc.1` was published on
   2024-09-19). CSharpier covers the whole repository (`dotnet csharpier check .`); the commands in the docs, CI and the VS Code task
   say so.
+- **Release and repository (2026-12-05): done.** `1.0.0-rc.2` is merged (PR #25) and published: tag `v1.0.0-rc.2`, a pre-release
+  on GitHub, 29 packages on nuget.org (the Web package for the first time). Publishing is now nuget.org **Trusted Publishing**:
+  no key is stored; the `push.yml` publish job waits for approval of the `nuget` environment, then trades an OIDC token for a key
+  that lasts an hour (PR #41, `docs/standards/git.md` "Releases"). CI scans for secrets (gitleaks), skips the code jobs for
+  docs-only changes, and `main` requires one check, **all checks passed** (squash merges only, branch up to date). Also in #41:
+  `CODE_OF_CONDUCT.md`, `.github/release-template.md`, and issue links to Discussions and private advisories. Fixed before the
+  release (#43): the builder stays inside its container, and nested collection headings name the chain. After it (#44, in
+  `ChangeLog.md` "Unreleased"): EF Core, Mvc.Testing and MetadataLoadContext 10.0.15, protobuf-net 3.4.51, Test.Sdk 18.12.0,
+  coverlet 10.1.1, CSharpier 1.4.2 (reformatted in its own commit), and `.github/dependabot.yml` now ignores what cannot be taken
+  yet: `Microsoft.CodeAnalysis.*` 5.10+ (needs a newer SDK in `global.json`: raise both together), and new majors of EF Core,
+  `Microsoft.AspNetCore.*`, MetadataLoadContext (they follow .NET 11) and `@types/node` (follows the Node in CI).
 
 ## Parked
 
@@ -177,8 +193,8 @@ review it. Constraints and a suggested direction:
 - Docs site and a hosted demo of the sample app (GitHub Pages cannot host ASP.NET; use a container host or record a short GIF).
 - More operations people ask for (for example date-part comparisons: IsToday, InLastNDays; regex; collection Count) via the
   documented "add an operation" skill.
-- A release candidate plan: 1.0.0-rc.2 from this work, 1.0.0-rc.3 with the report builder (slices a to d), a soak period, then
-  1.0.0. Update ChangeLog.md and use the release skill (ai/skills/release.md).
+- A release candidate plan: 1.0.0-rc.2 from this work (published 2026-12-05), 1.0.0-rc.3 with the report builder (slices a to
+  d), a soak period, then 1.0.0. Update ChangeLog.md and use the release skill (ai/skills/release.md).
 
 Finish each section by telling me what changed, what you verified and how, what you could not verify, and what you suggest next.
 ```
