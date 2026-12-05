@@ -84,7 +84,6 @@ No NuGet API key is stored. To set publishing up, or to check it before a releas
    to `main` and `v*`, and "Allow administrators to bypass" off. The policy trusts any run of `push.yml` in that
    environment, so the approval is the gate; a tag can name any commit, so look at the commit before approving.
 3. Add the repository variable `NUGET_USER`: the nuget.org profile name (not the e-mail address).
-4. Delete the old `NUGET_KEY` secret and revoke its key on nuget.org.
 
 ## Hand-off
 

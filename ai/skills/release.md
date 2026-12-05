@@ -22,6 +22,7 @@ Trusted Publishing ([docs/standards/git.md](../../docs/standards/git.md#releases
    `README.md`, `LICENSE.md` and the icon.
 6. Commit as `chore(release): x.y.z` (with the `Co-Authored-By` trailer when AI-assisted), open the PR, and leave
    publishing to the human: create a GitHub release for tag `vx.y.z` (tick "pre-release" when the version has a suffix),
-   which runs the **Nuget Push CI** workflow. Its first job fails the run, before anything is built or pushed, if the
+   which runs the **Nuget Push CI** workflow. Offer the release description filled in from `.github/release-template.md`,
+   with a box ticked only where you checked it yourself. Its first job fails the run, before anything is built or pushed, if the
    tag is not `v` + the version in `Directory.Build.props`, the pre-release flag does not match the suffix, or the
    tagged commit is not on `main`. The push then waits for a reviewer to approve the `nuget` environment.
