@@ -30,17 +30,14 @@ public struct DoesNotContain : IOperation
     ) =>
         member
             .ToTrimLowerStringExpression()
-            .WorkOnValues(
-                values,
-                options?.Match ?? Defaults.Match,
-                (m, v) =>
-                    Expression.Not(
-                        Expression.Call(
-                            m,
-                            HelperMethods.ContainsMethod,
-                            v.ToTrimLowerStringConstant(options)
-                        )
+            .WorkOnValues(values, options?.Match ?? Defaults.Match, (m, v) =>
+                Expression.Not(
+                    Expression.Call(
+                        m,
+                        HelperMethods.ContainsMethod,
+                        v.ToTrimLowerStringConstant(options)
                     )
+                )
             );
 
     /// <inheritdoc />

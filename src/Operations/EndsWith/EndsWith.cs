@@ -30,15 +30,12 @@ public struct EndsWith : IOperation
     ) =>
         member
             .ToTrimLowerStringExpression()
-            .WorkOnValues(
-                values,
-                options?.Match ?? Defaults.Match,
-                (m, v) =>
-                    Expression.Call(
-                        m,
-                        H.EndsWithMethod,
-                        v.ToTrimLowerStringConstant(options)
-                    )
+            .WorkOnValues(values, options?.Match ?? Defaults.Match, (m, v) =>
+                Expression.Call(
+                    m,
+                    H.EndsWithMethod,
+                    v.ToTrimLowerStringConstant(options)
+                )
             );
 
     /// <inheritdoc />

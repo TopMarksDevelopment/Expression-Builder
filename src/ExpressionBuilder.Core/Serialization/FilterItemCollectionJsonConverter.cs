@@ -47,17 +47,16 @@ internal class FilterItemCollectionJsonConverter
     {
         var filterCollection = new List<IFilterItem>();
 
-        var items =
-            JsonSerializer.Deserialize<List<JsonDocument>>(ref reader, options)
-            ?? throw new JsonException("Failed to parse array");
+        var items = JsonSerializer.Deserialize<List<JsonDocument>>(
+            ref reader,
+            options
+        ) ?? throw new JsonException("Failed to parse array");
 
         foreach (var item in items)
         {
-            var itemJson =
-                item.RootElement.ToString()
+            var itemJson = item.RootElement.ToString()
                 ?? throw new JsonException("Could not parse JSON");
-            var typeString =
-                item.RootElement.GetProperty("typeRef").GetString()
+            var typeString = item.RootElement.GetProperty("typeRef").GetString()
                 ?? throw new JsonException("A typeRef was not found");
 
             if (!ItemTypes.Value.TryGetValue(typeString, out Type? value))

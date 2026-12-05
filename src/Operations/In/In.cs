@@ -67,8 +67,7 @@ public struct In : IOperation
         else
             constValues = Expression.Constant(values);
 
-        var containsMethod =
-            EnumType.GetMethod("Contains", [member.Type])
+        var containsMethod = EnumType.GetMethod("Contains", [member.Type])
             ?? throw new MissingMethodException(
                 $"No contains method for {typeof(TPropertyType?)} collection"
             );

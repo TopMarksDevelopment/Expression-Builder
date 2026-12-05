@@ -166,8 +166,7 @@ internal static class ValueToByteConverters
 
         if (typeof(IProtoConverter).IsAssignableFrom(type))
         {
-            var item =
-                (IProtoConverter?)Activator.CreateInstance(type)
+            var item = (IProtoConverter?)Activator.CreateInstance(type)
                 ?? throw new InvalidOperationException();
 
             item.UnPack(bytes);
