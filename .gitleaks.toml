@@ -1,0 +1,9 @@
+# The secret scan's configuration: gitleaks's own rules, every one of them on. CI scans each pushed commit with it, and
+# the publish workflow the tree it packs (docs/standards/testing.md, "What CI runs").
+#
+# There is no allowlist. If a test ever needs a fake credential, make its value say so (`PLANTED`) and add the narrowest
+# entry that works, tied to the one rule it trips, with its reason. Never turn a rule off or allow a whole folder. A
+# finding that is a real secret is not allowed here: it is revoked, and the history that holds it is rewritten.
+
+[extend]
+useDefault = true

@@ -27,7 +27,7 @@ All notable changes to this project will be documented in this file.
 
 <small>[Compare to the latest release][comp:unreleased]</small>
 
-## [1.0.0-rc.2] - 2026-11-04
+## [1.0.0-rc.2] - 2026-12-05
 
 <small>[Compare to previous release][comp:1.0.0-rc.2]</small>
 
@@ -46,6 +46,7 @@ All notable changes to this project will be documented in this file.
 -   The fluent methods of the operations (about 28,000 lines of copied code) are now generated at build time from templates. The public API is identical
 -   XML documentation on the whole public API, with warnings treated as errors in CI
 -   CI: formatting check, the web client's checks, coverage, and a check that the committed script is current. Dependabot and issue/PR templates added
+-   Releases are published by nuget.org Trusted Publishing, from a build that holds no secret, after a reviewer approves the release environment; no NuGet key is stored. CI scans every commit for secrets
 -   Benchmarks (BenchmarkDotNet) for building, compiling, serialising and finding operations, and for the web builder's schema and page, in `tools/ExpressionBuilder.Benchmarks`. They are not packed
 
 ### Package: TopMarksDevelopment.ExpressionBuilder.Web (new)

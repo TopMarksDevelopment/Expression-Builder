@@ -1,5 +1,8 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+    - name: Questions and ideas
+      url: https://github.com/TopMarksDevelopment/Expression-Builder/discussions
+      about: Ask for help or discuss an idea before it becomes scoped work.
     - name: Report a security problem
       url: https://github.com/TopMarksDevelopment/Expression-Builder/security/advisories/new
       about: Please report vulnerabilities privately (see SECURITY.md).

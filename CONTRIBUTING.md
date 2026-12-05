@@ -42,10 +42,25 @@ editor of choice (the repo includes VS Code tasks).
    dotnet test ExpressionBuilder.sln -c Release --no-build
    dotnet csharpier check .
    ```
-   and, if you changed `src/ExpressionBuilder.Web/client`: `npm ci && npm run check`, then commit the rebuilt
-   `wwwroot/js/filter-builder.js`.
+   and, if you changed `src/ExpressionBuilder.Web/client`: `npm ci --ignore-scripts && npm run check`, then commit the
+   rebuilt `wwwroot/js/filter-builder.js`.
 4. Update the docs and [ChangeLog.md](ChangeLog.md) (under `Unreleased`) in the same pull request.
 5. Fill in the pull request template.
+
+## Workflows and dependencies
+
+- Workflows use an action by its commit, with the version in a comment (`uses: owner/action@<40 hex digits> # v1.2.3`);
+  a tag can be moved. Dependabot updates the commit and the comment together.
+- Every workflow has read-only token permissions by default and checkouts that do not keep the token. Every job has a
+  `timeout-minutes`.
+- The web client installs with `npm ci --ignore-scripts`, so no package runs code at install time. Run it the same way
+  locally for the same guarantee.
+- Secrets are scanned with gitleaks on every pull request and push to `main`, and by the publish workflow before it
+  builds ([What CI runs](docs/standards/testing.md#what-ci-runs)). To scan before you push:
+  `gitleaks git --config .gitleaks.toml --redact --log-opts=origin/main..HEAD`.
+- No nuget.org key is stored anywhere. One job of `push.yml`, behind the `nuget` environment's approval, may ask GitHub
+  for an OIDC token, and it builds and tests nothing: it pushes what the earlier job packed
+  ([Releases](docs/standards/git.md#releases)).
 
 ## Reporting problems
 
