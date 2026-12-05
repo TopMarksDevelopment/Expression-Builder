@@ -2,7 +2,7 @@
 
 Paste the prompt below to start. Sections 1 to 5 of [next-steps.md](next-steps.md) are done (its "Progress" section has the history;
 section 5 is the design, [report-builder.md](../../docs/architecture/report-builder.md), reviewed and decided on 2026-10-16). This file
-says where to start, what you need to do yourself, and what to watch for.
+says where to start and what to watch for. Tasks for the owner are GitHub issues, not part of this file.
 
 ## Where things stand
 
@@ -26,20 +26,6 @@ says where to start, what you need to do yourself, and what to watch for.
   D3 refuse a shared report that uses a column the runner cannot see; D4 buttons to reorder columns (drag and drop is parked); D5 the order after
   `rc.3` is totals, saved reports, measures, grouping, computed columns, charts; D6 charts are data mainly, and a tiny built-in SVG
   renderer is to be considered when slice h is picked up; D7 one path picker for filter, columns and sort.
-
-## What you need to do yourself
-
-1. **A human screen-reader pass** (NVDA or JAWS on Windows, VoiceOver on macOS and iOS) and keyboard use on a phone. The browser tests
-   check names, roles, focus and axe, which is a proxy. Best done before the report builder adds a second set of controls.
-2. **The announcement** ([announcement-draft.md](announcement-draft.md)) was written for `rc.2`, which is out. Post it (after checking
-   the README "Performance" numbers on your own machine: they are from one machine on 2026-10-15; `cd tools/ExpressionBuilder.Benchmarks;
-   dotnet run -c Release -- ef` takes a few minutes, the whole suite (`-- --filter "*"`) about 25) or delete it.
-3. **Re-run the report measurements on a quiet machine** (`-- report`, and the `Report*` / `NonGenericBuild*` benchmarks) if you rely on
-   any ratio near 1; the design says which ones. They were taken with a game and a virtual machine running.
-4. **Delete the branches of closed pull requests:** `chore/dependency-updates` and the four `dependabot/...` branches.
-5. **Decided earlier, nothing left to do:** the filter schema is not cached (recorded in `RESULTS.md`, "Not cached"); the
-   `FilterBuilderOptions` map of class names is parked (decide it together with the report builder's `AddRoot` / `Restrict<T>` if it
-   comes back).
 
 ## The prompt
 

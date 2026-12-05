@@ -24,14 +24,14 @@ through over several sessions, not one task. Tick items off here (and delete the
   built-in ones, cannot take a built-in name, and any builder can leave things out (`ExcludeOperations` / `ExcludeManipulators`).
   The posted form of an adjustment is now `{ name, args[] }`. The script adds no classes of its own: everything it creates is
   cloned from a `<template>` in the view, and `data-eb-invalid-class` names the incomplete-condition classes.
-- **Section 3 (prove it works for real): done, except a human screen-reader pass.** `tests/ExpressionBuilder.Web.E2E` (not in the
+- **Section 3 (prove it works for real): done.** `tests/ExpressionBuilder.Web.E2E` (not in the
   solution; its own CI job `browsers`): Playwright in Chromium, Firefox and WebKit, axe (light and dark), keyboard-only flows, and
   apps built from the packed packages, published and run in Production under a strict CSP. `EfCoreTests` runs every offered
   operation through SQLite and compares with in-memory. Found and fixed: the list had `role="presentation"` children (connector
   now lives inside its item), focus was lost after removing a condition, group or value, the options toggle and error had no
   `aria-controls` / `role="alert"`, remove buttons were not numbered. `MapStaticAssets` and `UseStaticFiles` both serve the
   package's files once published; the only thing that broke a strict CSP was ASP.NET's own `asp-validation-summary` (an inline
-  `style`), now documented. **Still to do by hand:** NVDA/JAWS and VoiceOver; keyboard use on a phone.
+  `style`), now documented. A screen reader is tried by hand before a release (`docs/standards/testing.md`).
 - **Values are SQL parameters (from section 4): done.** `ToExpression()` now keeps values in variables
   (`Extensions/ValueParameters.cs`), so EF sends parameters and one query-cache entry serves every value
   (`EfCoreTests.DifferentValuesShareACacheEntry`). `FilterExpressionExtensions.InlineValues()` restores constants; the
@@ -46,7 +46,7 @@ through over several sessions, not one task. Tick items off here (and delete the
   post may do, and 95 µs for the largest class is small), the registry's 2 µs miss, the pass itself. **Found, and fixed afterwards:** a saved filter
   (JSON or protobuf) whose values are of an enum or class from the application cannot be read back, because `propertyType` is saved
   without its assembly (`Type.GetType(name)` only finds corelib and Core types); now it says its assembly (`TypeNames.For`, tests in
-  `SavedTypeTests`). The README has a "Performance" section, and `ai/instructions/announcement-draft.md` is a draft announcement.
+  `SavedTypeTests`). The README has a "Performance" section; the draft announcement is issue #48.
 
 - **Report builder (section 5): design reviewed and decided (2026-10-16); nothing built.** [docs/architecture/report-builder.md](../../docs/architecture/report-builder.md):
   recommendations with alternatives, the slices with their tests, saved reports, and the measurements (throwaway code in
