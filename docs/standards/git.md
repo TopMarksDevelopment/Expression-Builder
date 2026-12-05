@@ -49,6 +49,10 @@ passed or was skipped for a documentation-only change), and blocks force pushes 
 allowed, with the default message **Pull request title and commit details**, so the title becomes the commit subject and
 the commits' `Co-Authored-By` trailers are kept.
 
+Each pull request closes an issue (`Closes #n` in its description), or says why it needs none (a dependency update, a
+typo). Work is planned as issues grouped by milestone, one milestone per release; a task found along the way becomes a new
+issue rather than a note in a file.
+
 Prefer small, incremental pull requests that can be understood, tested and reverted independently. Do not split work so
 narrowly that an intermediate pull request leaves `main` broken.
 

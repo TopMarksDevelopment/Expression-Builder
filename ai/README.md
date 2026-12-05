@@ -10,8 +10,9 @@ ai/
 ├── README.md          — this file
 ├── skills/            — reusable procedures (adding an operation, cutting a release)
 ├── instructions/      — task-specific instruction sets that don't fit the "skill" shape
-│                        (next-steps.md: the roadmap; next-session.md: the prompt for the very next session)
+│                        (next-steps.md: where things stand; next-session.md: a prompt to start a session)
 └── memories/          — durable, shared agent memory — facts worth carrying between sessions
+                         (engineering-principles.md; gotchas.md: things that cost time before)
 ```
 
 ## Rules for this folder
