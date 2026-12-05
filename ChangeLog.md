@@ -61,6 +61,8 @@ A ready-made filter builder for ASP.NET Core, for MVC and Razor Pages. Users pic
 -   Related objects are followed step by step, not flattened into the list: the list of properties has *Properties*, *Collections* and *Relationships*, and choosing a relationship moves it into a path above the list, which then offers what it leads to. `FilterBuilderOptions.MaxNavigationDepth` (default 5 names) limits how far a path goes; it is part of the schema, so the script and the server agree
 -   A group on a collection can require *any* item (the default) or *every* item to match (`"match": "All"` in the posted form). A collection can be reached through relationships (`Customer.Orders`)
 -   `FilterBuilderModel.FromFilter` to show a saved filter in the builder
+-   The heading of a group on a collection inside another collection's group names the whole chain (`of Contacts › Owner › Contacts where`), so a nested group says what it is about
+-   The builder stays inside its container: a long property name no longer widens the condition row, and on a phone the builder (and the page) no longer scrolls sideways
 -   The TypeScript front end ships as one script and stylesheet, served from the package. Light/dark themes, keyboard accessible, no framework
 -   A posted filter is validated against the class being filtered, and sizes are limited. See [SECURITY.md](./SECURITY.md)
 
