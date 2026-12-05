@@ -64,8 +64,7 @@ internal static class SerializerBase
             object?[] arguments
         )
         {
-            var type =
-                Type.GetType(typeName, true)
+            var type = Type.GetType(typeName, true)
                 ?? throw new TypeLoadException("Type could not be found");
 
             if (arguments.Length != argTypeNames.Count())
@@ -81,8 +80,7 @@ internal static class SerializerBase
                 )
                 .ToArray();
 
-            var methodInfo =
-                type.GetMethod(methodName, types)
+            var methodInfo = type.GetMethod(methodName, types)
                 ?? throw new MissingMethodException(
                     "Could not find method: " + methodName
                 );

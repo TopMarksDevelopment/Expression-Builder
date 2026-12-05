@@ -27,6 +27,12 @@ All notable changes to this project will be documented in this file.
 
 <small>[Compare to the latest release][comp:unreleased]</small>
 
+### Package: TopMarksDevelopment.ExpressionBuilder.Core
+
+#### Changed
+
+-   `protobuf-net` is updated to 3.4.51
+
 ## [1.0.0-rc.2] - 2026-12-05
 
 <small>[Compare to previous release][comp:1.0.0-rc.2]</small>

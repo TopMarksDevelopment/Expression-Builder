@@ -30,17 +30,14 @@ public struct DoesNotStartWith : IOperation
     ) =>
         member
             .ToTrimLowerStringExpression()
-            .WorkOnValues(
-                values,
-                options?.Match ?? Defaults.Match,
-                (m, v) =>
-                    Expression.Not(
-                        Expression.Call(
-                            m,
-                            HelperMethods.StartsWithMethod,
-                            v.ToTrimLowerStringConstant(options)
-                        )
+            .WorkOnValues(values, options?.Match ?? Defaults.Match, (m, v) =>
+                Expression.Not(
+                    Expression.Call(
+                        m,
+                        HelperMethods.StartsWithMethod,
+                        v.ToTrimLowerStringConstant(options)
                     )
+                )
             );
 
     /// <inheritdoc />

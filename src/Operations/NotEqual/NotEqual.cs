@@ -31,14 +31,11 @@ public struct NotEqual : IOperation
                 )
             )
         : options?.Match == Matches.Any
-            ? member.WorkOnValues(
-                values,
-                Matches.Any,
-                (m, v) =>
-                    Expression.NotEqual(
-                        m,
-                        m.ConstantFor(options?.ApplyManipulators(v))
-                    )
+            ? member.WorkOnValues(values, Matches.Any, (m, v) =>
+                Expression.NotEqual(
+                    m,
+                    m.ConstantFor(options?.ApplyManipulators(v))
+                )
             )
         : Expression.Not(new In().Build(member, values, options));
 

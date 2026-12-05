@@ -946,9 +946,8 @@ public class FilterBuilderModelTests
         );
 
         Assert.True(allowed.Succeeded);
-        Assert.Contains(
-            tooMany.Errors,
-            e => e.Message.Contains("at most 4 values")
+        Assert.Contains(tooMany.Errors, e =>
+            e.Message.Contains("at most 4 values")
         );
     }
 
@@ -965,9 +964,8 @@ public class FilterBuilderModelTests
 
         var tooDeep = Build(Doc(Nest(3)), new() { MaxGroupDepth = 3 });
 
-        Assert.Contains(
-            tooDeep.Errors,
-            e => e.Message.Contains("nested too deeply")
+        Assert.Contains(tooDeep.Errors, e =>
+            e.Message.Contains("nested too deeply")
         );
     }
 

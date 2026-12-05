@@ -177,9 +177,8 @@ public class CustomisationTests
                 .Operations,
             n => n == "Contains"
         );
-        Assert.Contains(
-            FilterSchema.For<Person>().Operations,
-            o => o.Name == "Contains"
+        Assert.Contains(FilterSchema.For<Person>().Operations, o =>
+            o.Name == "Contains"
         );
 
         var posted = Doc(Cond("Name", "Contains", ["a"]));
@@ -199,13 +198,11 @@ public class CustomisationTests
             );
         var posted = Doc(Cond("Name", "IsShortName"));
 
-        Assert.Contains(
-            FilterSchema.For<Person>(options).Operations,
-            o => o.Name == "IsShortName"
+        Assert.Contains(FilterSchema.For<Person>(options).Operations, o =>
+            o.Name == "IsShortName"
         );
-        Assert.DoesNotContain(
-            FilterSchema.For<Person>().Operations,
-            o => o.Name == "IsShortName"
+        Assert.DoesNotContain(FilterSchema.For<Person>().Operations, o =>
+            o.Name == "IsShortName"
         );
         Assert.True(Build(posted, options).Succeeded);
         Assert.False(Build(posted).Succeeded);
@@ -225,9 +222,8 @@ public class CustomisationTests
             )
         );
 
-        Assert.DoesNotContain(
-            FilterSchema.For<Person>(options).Operations,
-            o => o.Name == "NobodyHasThisOne"
+        Assert.DoesNotContain(FilterSchema.For<Person>(options).Operations, o =>
+            o.Name == "NobodyHasThisOne"
         );
     }
 
@@ -497,9 +493,8 @@ public class CustomisationTests
             FilterSchema.For<Person>(options).Manipulators,
             m => m.Name == "Replace"
         );
-        Assert.Contains(
-            FilterSchema.For<Person>().Manipulators,
-            m => m.Name == "Replace"
+        Assert.Contains(FilterSchema.For<Person>().Manipulators, m =>
+            m.Name == "Replace"
         );
 
         var posted = Doc(
@@ -543,9 +538,8 @@ public class CustomisationTests
                 .Manipulators.Single(m => m.Name == "Left")
                 .Group
         );
-        Assert.DoesNotContain(
-            FilterSchema.For<Person>().Manipulators,
-            m => m.Name == "Left"
+        Assert.DoesNotContain(FilterSchema.For<Person>().Manipulators, m =>
+            m.Name == "Left"
         );
         Assert.True(Build(posted, options).Succeeded);
         Assert.False(Build(posted).Succeeded);

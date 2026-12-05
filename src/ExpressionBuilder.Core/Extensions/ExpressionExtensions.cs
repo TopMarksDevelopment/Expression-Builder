@@ -156,8 +156,7 @@ internal static class ExpressionExtensions
 
         ParseChain(propertyChain, out var propertyName, out var restOfTerm);
 
-        var embededProperty =
-            param.GetPropertyInfo(propertyName[..^2])
+        var embededProperty = param.GetPropertyInfo(propertyName[..^2])
             ?? throw new NullReferenceException(
                 $"Could not find property \"{propertyChain}\" in \"{param.Type}\""
             );

@@ -30,15 +30,12 @@ public struct Contains : IOperation
     ) =>
         member
             .ToTrimLowerStringExpression()
-            .WorkOnValues(
-                values,
-                options?.Match ?? Defaults.Match,
-                (m, v) =>
-                    Expression.Call(
-                        m,
-                        H.ContainsMethod,
-                        v.ToTrimLowerStringConstant(options)
-                    )
+            .WorkOnValues(values, options?.Match ?? Defaults.Match, (m, v) =>
+                Expression.Call(
+                    m,
+                    H.ContainsMethod,
+                    v.ToTrimLowerStringConstant(options)
+                )
             );
 
     /// <inheritdoc />

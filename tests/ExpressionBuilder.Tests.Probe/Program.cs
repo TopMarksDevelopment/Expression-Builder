@@ -8,8 +8,7 @@ using TopMarksDevelopment.ExpressionBuilder;
 // name, as it would be in an app that loads filters from a database before it has built any.
 var json = Console.In.ReadToEnd();
 
-var filter =
-    JsonSerializer.Deserialize<Filter<Person>>(json)
+var filter = JsonSerializer.Deserialize<Filter<Person>>(json)
     ?? throw new InvalidOperationException("No filter was read");
 
 Person[] people =
