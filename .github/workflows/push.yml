@@ -76,6 +76,14 @@ jobs:
                     echo "A manual publish must run from main, not $GITHUB_REF." >&2; exit 1
                   fi
 
+            # Before anything is built: the tree that is packed must hold no secret. CI scanned each commit as it was
+            # pushed; this is the last look, at what will be shipped.
+            - name: Install gitleaks
+              run: bash .github/scripts/install-gitleaks.sh
+
+            - name: Scan the tree for secrets
+              run: gitleaks dir --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 .
+
             - name: Setup .NET
               uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
               with:

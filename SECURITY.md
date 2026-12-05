@@ -11,6 +11,18 @@ disclosure will be agreed with you.
 
 The latest release (including release candidates, until the stable release) is supported. Fixes are not back-ported.
 
+## How the packages are built and published
+
+- A release is published from a GitHub release by `.github/workflows/push.yml`. The job that restores, builds, tests and
+  packs holds no secret and can ask for no token; it refuses a tag that is not the version in `Directory.Build.props`, a
+  pre-release flag that does not match it, or a commit that is not on `main`.
+- No nuget.org key is stored, in the repository or in GitHub. A second job, which runs only after a maintainer approves
+  the `nuget` environment, trades GitHub's OIDC token for a nuget.org key that lasts an hour (Trusted Publishing) and
+  pushes the files the first job packed, after checking each is one of these packages at that version.
+- Workflows use every action by its commit, have read-only tokens by default and install the web client's tools with
+  no install scripts. Every commit is scanned for secrets with gitleaks, and the publish workflow scans the tree before
+  it builds. See [CONTRIBUTING.md](CONTRIBUTING.md#workflows-and-dependencies).
+
 ## Trust boundaries
 
 The library turns descriptions of a filter into expressions that run against your data, so what it is willing to _read_ matters.

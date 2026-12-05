@@ -119,12 +119,34 @@ dotnet test tests/ExpressionBuilder.Web.Tests            # one project
 dotnet test tests/ExpressionBuilder.Web.E2E              # the browser tests (not in the solution; see above)
 
 cd src/ExpressionBuilder.Web/client
-npm ci
+npm ci --ignore-scripts
 npm test                                                 # script tests
 npm run check                                            # type-check + bundle + tests
 ```
 
-CI runs the .NET tests on Linux, Windows and macOS, and the client checks (including that the committed bundle is current) once.
+### What CI runs
+
+`build-and-test.yml` runs on every pull request and every push to `main`, so its checks can be required by branch
+protection:
+
+- **Secrets and changes runs first, every time.** It runs [gitleaks](https://github.com/gitleaks/gitleaks) over every
+  commit the push or pull request adds, so a secret added and then removed is still caught (with no base to start
+  from, a new branch or a dispatch, the whole history). gitleaks is a binary pinned by version and SHA-256 in
+  `.github/scripts/install-gitleaks.sh`, because its action needs a licence key for an organisation; every default rule
+  is on and `.gitleaks.toml` says what is allowed and why. It also decides whether anything but documentation changed:
+  `docs/`, `ai/`, the issue templates and the Markdown files at the root other than `README.md` (which every package
+  packs).
+- **The rest runs only when something else changed,** and is skipped otherwise, which branch protection counts as
+  passing: the .NET build, tests and pack on Linux, Windows and macOS; the CSharpier check; the browser tests; and the
+  client checks, including that the committed bundle is current.
+- **All checks passed runs last.** It is the one check branch protection requires, and fails unless the secret scan
+  passed and every other job passed or was skipped.
+- **Every job has `timeout-minutes`**, so a hung job cannot run for six hours, and a newer push to the same branch
+  cancels the run before it.
+- **No dependency runs code at install time:** the client installs with `npm ci --ignore-scripts`.
+
+The publish workflow (`push.yml`) scans the tree it packs for secrets before it builds; see
+[git.md](git.md#releases).
 
 ## Coverage
 

@@ -41,9 +41,13 @@ Squash-merge to `main`. The pull-request title becomes the squash commit, so it 
 subject. Use `.github/pull_request_template.md` to record context, changes, verification, security impact, risk and
 rollback.
 
-A pull request must be up to date with `main` before merge. Sync `main` into the feature branch, resolve conflicts there,
-and rerun the complete required check suite. Branch protection should require the **build and test** workflow and prevent
-direct pushes to `main`.
+A pull request must be up to date with `main` before merge. Sync `main` into the feature branch, resolve conflicts
+there, and rerun the complete required check suite. Do not merge a change whose checks only passed before the branch was
+updated. Branch protection (a ruleset on `main`) enforces this: it requires a pull request, the branch to be up to date
+and the **all checks passed** check of **build and test** (which fails unless the secret scan passed and every other job
+passed or was skipped for a documentation-only change), and blocks force pushes and deletion. Only squash merges are
+allowed, with the default message **Pull request title and commit details**, so the title becomes the commit subject and
+the commits' `Co-Authored-By` trailers are kept.
 
 Prefer small, incremental pull requests that can be understood, tested and reverted independently. Do not split work so
 narrowly that an intermediate pull request leaves `main` broken.

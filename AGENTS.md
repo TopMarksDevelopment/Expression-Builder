@@ -68,7 +68,7 @@ fails without the fix. Run before hand-off:
 ```powershell
 dotnet build ExpressionBuilder.sln
 dotnet test ExpressionBuilder.sln
-cd src/ExpressionBuilder.Web/client; npm ci; npm run check   # only when the web client changed
+cd src/ExpressionBuilder.Web/client; npm ci --ignore-scripts; npm run check   # only when the web client changed
 dotnet test tests/ExpressionBuilder.Web.E2E                  # only when the builder's markup, script or packaging changed (needs browsers)
 dotnet csharpier check .
 ```
@@ -83,6 +83,8 @@ See [docs/standards/testing.md](docs/standards/testing.md).
 | `ChangeLog.md`                                             | Every released change, per package                         |
 | `CONTRIBUTING.md`                                          | Local setup and the contribution workflow                  |
 | `SECURITY.md`                                              | Reporting a vulnerability, and the trust boundaries        |
+| `CODE_OF_CONDUCT.md`                                       | How to behave here, and how to report a concern            |
+| `.github/release-template.md`                              | The description and checks of a GitHub release             |
 | `docs/architecture/overview.md`                            | How the packages fit together and why                      |
 | `docs/adding-an-operation.md`                              | Adding an operation (and its tests) step by step           |
 | `docs/web-filter-builder.md`                               | The Razor/MVC filter builder: guide and reference          |

@@ -14,7 +14,7 @@ Trusted Publishing ([docs/standards/git.md](../../docs/standards/git.md#releases
    dotnet build ExpressionBuilder.sln -c Release -p:ContinuousIntegrationBuild=true   # warnings are errors
    dotnet test ExpressionBuilder.sln -c Release --no-build
    dotnet csharpier check .
-   cd src/ExpressionBuilder.Web/client; npm ci; npm run check; git diff --exit-code ../wwwroot
+   cd src/ExpressionBuilder.Web/client; npm ci --ignore-scripts; npm run check; git diff --exit-code ../wwwroot
    cd ../../..; dotnet pack ExpressionBuilder.sln -c Release
    ```
 5. **Inspect the packages** (`**/bin/Release/*.nupkg`; a `.nupkg` is a zip): the operation packages depend on `Api` (and `In`
