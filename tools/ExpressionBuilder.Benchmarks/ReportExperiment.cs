@@ -278,62 +278,56 @@ static class ReportExperiment
 
     /// <summary>A compile-time anonymous type: not possible for columns chosen at run time; the best case.</summary>
     static Variant Anonymous() =>
-        new(
-            "Anonymous type (compile time)",
-            Six,
-            (db, filter, page) =>
-                Page(db, filter, page)
-                    .Select(o => new
+        new("Anonymous type (compile time)", Six, (db, filter, page) =>
+            Page(db, filter, page)
+                .Select(o => new
+                {
+                    o.Reference,
+                    o.Placed,
+                    o.Total,
+                    o.Status,
+                    CustomerName = o.Customer.Name,
+                    ShipToCity = o.ShipTo.City,
+                })
+                .ToList()
+                .ConvertAll(r =>
+                    new object?[]
                     {
-                        o.Reference,
-                        o.Placed,
-                        o.Total,
-                        o.Status,
-                        CustomerName = o.Customer.Name,
-                        ShipToCity = o.ShipTo.City,
-                    })
-                    .ToList()
-                    .ConvertAll(r =>
-                        new object?[]
-                        {
-                            r.Reference,
-                            r.Placed,
-                            r.Total,
-                            r.Status,
-                            r.CustomerName,
-                            r.ShipToCity,
-                        }
-                    )
+                        r.Reference,
+                        r.Placed,
+                        r.Total,
+                        r.Status,
+                        r.CustomerName,
+                        r.ShipToCity,
+                    }
+                )
         );
 
     /// <summary>A result class the app registers: one shape for the root, whatever is chosen.</summary>
     static Variant Typed() =>
-        new(
-            "Registered result class (compile time)",
-            Six,
-            (db, filter, page) =>
-                Page(db, filter, page)
-                    .Select(o => new OrderRow
+        new("Registered result class (compile time)", Six, (db, filter, page) =>
+            Page(db, filter, page)
+                .Select(o => new OrderRow
+                {
+                    Reference = o.Reference,
+                    Placed = o.Placed,
+                    Total = o.Total,
+                    Status = o.Status,
+                    CustomerName = o.Customer.Name,
+                    ShipToCity = o.ShipTo.City,
+                })
+                .ToList()
+                .ConvertAll(r =>
+                    new object?[]
                     {
-                        Reference = o.Reference,
-                        Placed = o.Placed,
-                        Total = o.Total,
-                        Status = o.Status,
-                        CustomerName = o.Customer.Name,
-                        ShipToCity = o.ShipTo.City,
-                    })
-                    .ToList()
-                    .ConvertAll(r =>
-                        new object?[]
-                        {
-                            r.Reference,
-                            r.Placed,
-                            r.Total,
-                            r.Status,
-                            r.CustomerName,
-                            r.ShipToCity,
-                        }
-                    )
+                        r.Reference,
+                        r.Placed,
+                        r.Total,
+                        r.Status,
+                        r.CustomerName,
+                        r.ShipToCity,
+                    }
+                )
         );
 
     /// <summary>An expression built for the columns of this request: <c>new object[] { ... }</c>.</summary>
@@ -504,13 +498,11 @@ static class ReportExperiment
                 return Count(ReportSpike.Select(Page(db, filter, 0), selector));
             }
         );
-        Check(
-            "Group by `new object[] { x.Status }`, count each group",
-            db => Count(GroupCount(db, ObjectArrayKey()))
+        Check("Group by `new object[] { x.Status }`, count each group", db =>
+            Count(GroupCount(db, ObjectArrayKey()))
         );
-        Check(
-            "Group by a ValueTuple of two columns, count each group",
-            db => Count(GroupCount(db, TupleKey()))
+        Check("Group by a ValueTuple of two columns, count each group", db =>
+            Count(GroupCount(db, TupleKey()))
         );
         Check(
             "Group by a generated class (`new Key { C0 = ..., C1 = ... }`), count each group",
@@ -832,10 +824,8 @@ static class ReportExperiment
                     c => ObjectArray(c, false),
                     c => ReportSpike.ObjectArray<ReportOrder>(c, false)
                 ),
-                (
-                    "Generated class, made once per set",
-                    Emitted,
-                    c => Emitted(c)
+                ("Generated class, made once per set", Emitted, c =>
+                    Emitted(c)
                 ),
             }
         )
