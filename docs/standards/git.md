@@ -52,17 +52,35 @@ narrowly that an intermediate pull request leaves `main` broken.
 
 Actions in `.github/workflows` are pinned to a full commit SHA with the release in a trailing comment
 (`uses: actions/checkout@<sha> # v7.0.1`). A tag can be moved to different code after you reviewed it, and the release
-workflow holds the NuGet API key. Dependabot's `github-actions` ecosystem updates the SHA and the comment together; review
-those pull requests like any other dependency bump. When adding an action by hand, resolve the tag with
-`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
+workflow can ask GitHub for the token nuget.org trades for a publishing key. Dependabot's `github-actions` ecosystem
+updates the SHA and the comment together; review those pull requests like any other dependency bump. When adding an
+action by hand, resolve the tag with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
 
 ## Releases
 
-A release is a GitHub release, which runs the **Nuget Push CI** workflow: restore, build, test, pack, push every package to
-nuget.org. All packages share one version (`VersionPrefix` and `VersionSuffix` in `Directory.Build.props`). Before
-releasing: set the version, move the `Unreleased` section of `ChangeLog.md` under the new version with its date, and make
-sure `npm run build` in `src/ExpressionBuilder.Web/client` leaves `wwwroot/js/filter-builder.js` unchanged. The procedure is
+A release is a GitHub release, which runs the **Nuget Push CI** workflow (`push.yml`). Its first job restores, builds,
+tests and packs with no secret and no token; it fails before building if the tag is not `v` + the version, the
+pre-release flag does not match the suffix, or the tagged commit is not on `main`. The second job runs only after a
+reviewer approves the `nuget` environment: it checks that every file is one of our packages at that version, trades
+GitHub's OIDC token for a nuget.org key that lasts an hour (Trusted Publishing, `NuGet/login`), and pushes the files the
+first job made, unrebuilt. A manual run builds and packs only, unless **publish** is ticked, and then only from `main`.
+All packages share one version (`VersionPrefix` and `VersionSuffix` in `Directory.Build.props`). Before releasing: set
+the version, move the `Unreleased` section of `ChangeLog.md` under the new version with its date, and make sure
+`npm run build` in `src/ExpressionBuilder.Web/client` leaves `wwwroot/js/filter-builder.js` unchanged. The procedure is
 in [ai/skills/release.md](../../ai/skills/release.md).
+
+### Trusted Publishing setup (once, by the owner)
+
+No NuGet API key is stored. To set publishing up, or to check it before a release:
+
+1. On nuget.org, under the account's **Trusted Publishing**, add a policy: repository owner `TopMarksDevelopment`,
+   repository `Expression-Builder`, workflow file `push.yml`, environment `nuget`. A policy names the repository, so a
+   rename or transfer needs a new one.
+2. In GitHub, **Settings → Environments**, create `nuget` with a required reviewer, deployment branches and tags limited
+   to `main` and `v*`, and "Allow administrators to bypass" off. The policy trusts any run of `push.yml` in that
+   environment, so the approval is the gate; a tag can name any commit, so look at the commit before approving.
+3. Add the repository variable `NUGET_USER`: the nuget.org profile name (not the e-mail address).
+4. Delete the old `NUGET_KEY` secret and revoke its key on nuget.org.
 
 ## Hand-off
 

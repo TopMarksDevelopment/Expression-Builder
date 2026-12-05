@@ -49,7 +49,8 @@ operation's title, description and references come from its project name), `test
 - **Don't break the public API silently.** The public surface of the packages is compared before and after a refactor
   (see [docs/standards/testing.md](docs/standards/testing.md)); additions go in the changelog, removals are breaking
   changes.
-- **Never commit secrets** (NuGet API keys, tokens, `.env` files). Release publishing uses GitHub Actions secrets.
+- **Never commit secrets** (NuGet API keys, tokens, `.env` files). No NuGet key is stored anywhere: releases publish by
+  nuget.org Trusted Publishing (see [docs/standards/git.md](docs/standards/git.md#releases)).
 
 ## Git conventions
 
