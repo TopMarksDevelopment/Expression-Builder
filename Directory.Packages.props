@@ -14,6 +14,7 @@
     <!--
       Must not be newer than the compiler in the SDK that global.json requires: a compiler refuses a generator
       built against a newer Roslyn than itself (CS9057). 10.0.1xx SDKs ship Roslyn 5.0, 10.0.4xx ship 5.9.
+      .github/dependabot.yml ignores newer versions; raise both with global.json.
     -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
   </ItemGroup>
