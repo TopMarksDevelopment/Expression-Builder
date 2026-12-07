@@ -104,6 +104,16 @@ public sealed class FilterSchema
     }
 
     /// <summary>
+    /// Describes the filtering of a class for one user: what <paramref name="access"/> does not allow is left out,
+    /// as if it were ignored.
+    /// </summary>
+    internal static FilterSchema For(
+        Type type,
+        FilterBuilderOptions options,
+        SchemaAccess access
+    ) => new SchemaBuilder(options, access).Build(type);
+
+    /// <summary>
     /// Gets the schema in the form the script reads.
     /// </summary>
     public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
