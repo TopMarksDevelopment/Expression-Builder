@@ -38,7 +38,7 @@ CSS alike.
 
 `src/ExpressionBuilder.Generators/Templates/` holds the fluent-method templates. They are C# sources with `__Op__` as the
 operation's name and are **not** formatted by CSharpier. Edit a template, rebuild an operation project and confirm the public API
-is what you intend (`tools/ExpressionBuilder.ApiSnapshot`).
+is what you intend: the build lists each method the change adds or removes ([testing.md](testing.md#public-api-check)).
 
 ## TypeScript (web client)
 
