@@ -17,9 +17,9 @@ Node's built-in test runner with jsdom for the web client. Use the cheapest laye
 | `ExpressionBuilder.Tests.Probe`                     | A console app those tests run in a **separate process** (see below)                             |
 | `ExpressionBuilder.Generators.Tests`                | The source generator, run in-process against sample code                                        |
 | `ExpressionBuilder.Web.Tests`                       | The web builder: schema, compiler, round trip, and the sample app over HTTP; `Reports/` for the report builder |
-| `ExpressionBuilder.Web.E2E`                         | Real browsers (Chromium, Firefox, WebKit): clicking, posting, axe, keyboard, published apps     |
+| `ExpressionBuilder.Web.E2E`                         | Real browsers (Chromium, Firefox, WebKit): clicking, posting, axe, keyboard, published apps; `ReportBuilderTests` for the report builder |
 | `ExpressionBuilder.TestBase`                        | Shared models (`Product`, `Category`…), seed data and the `TestBuilder` record                  |
-| `src/ExpressionBuilder.Web/client/test`             | The script: pure model tests and DOM tests against the real Razor view                          |
+| `src/ExpressionBuilder.Web/client/test`             | The scripts: pure model tests and DOM tests against the real Razor views (`report.test.ts` for the report builder's) |
 
 ## The operation test pattern
 

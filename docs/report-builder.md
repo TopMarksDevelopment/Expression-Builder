@@ -8,6 +8,7 @@ are in [architecture/report-builder.md](architecture/report-builder.md).
 - [How it works](#how-it-works)
 - [Register what can be reported on](#register-what-can-be-reported-on)
 - [Who may see what](#who-may-see-what)
+- [Show it on a page](#show-it-on-a-page)
 - [Check and run a posted report](#check-and-run-a-posted-report)
 - [The posted format](#the-posted-format)
 - [Security](#security)
@@ -70,6 +71,33 @@ builder.Services.AddReportBuilder(reports =>
   database from it.
 - What a user may not see is answered exactly as what does not exist: a root they may not use gets the same refusal as an
   unknown key, and a hidden property the same message as a misspelt one.
+
+## Show it on a page
+
+```cshtml
+@* _ViewImports.cshtml: @addTagHelper *, TopMarksDevelopment.ExpressionBuilder.Web *@
+<form method="post">
+    <report-builder for="Report" />
+    <button type="submit">Run</button>
+</form>
+```
+
+- `for` is a `ReportBuilderModel` property of your page model or view model (below). The report is posted as
+  `Report.Json`.
+- It lists the roots the user may use, as links that choose one with `?root=key` (a page of its own: the filter, which
+  belongs to one root, starts again), and shows the [filter builder](web-filter-builder.md) for the chosen root, built
+  for that user, so it offers only what they may see.
+- The root shown is the posted report's, else the one `?root=` names, else the first. A `?root=` the user may not use is
+  treated as one that does not exist: they see their first root, and nothing says which it was. A user who may use no
+  root is told so (`ReportBuilderLabels.NoRoots`).
+- If the filter has conditions, choosing a root asks first (`ReportBuilderLabels.ConfirmChange`).
+- It adds the filter builder's stylesheet and script and its own `report-builder.js`, once per page; `include-assets="false"`
+  leaves them to you. Like the filter builder, it uses no inline script, style or event handler.
+- **Text:** `reports.Labels` (a `ReportBuilderLabels`) for the report builder's own text, and `reports.Filter.Labels` for
+  its filter's.
+- **Restyling:** copy `Views/Shared/ReportBuilder/Default.cshtml` from the package to the same place in your app (or
+  `Pages/Shared/ReportBuilder/Default.cshtml`), as you can [the filter builder's view](web-filter-builder.md), and keep its
+  `data-eb-*` attributes. Its model is a `ReportBuilderViewModel`. The filter inside it is the filter builder's own view.
 
 ## Check and run a posted report
 
@@ -151,10 +179,6 @@ What it can't decide for you, and the security policy lists in full ([SECURITY.m
 ## Not built yet
 
 The rest of the report builder is designed and comes in the next slices
-([delivery](architecture/report-builder.md#delivery-in-slices)): a `<report-builder>` tag helper that shows the root picker
-and the filter builder for the user's own schema; columns and sorting; running a page of results with paging and limits; and
-CSV export.
-
-Until the tag helper arrives, a page can show `<filter-builder>` for a root's class, but that shows **everything the class
-offers, including what a rule restricts** (a post that uses it is still refused). Use it only where showing those names is
-acceptable.
+([delivery](architecture/report-builder.md#delivery-in-slices)): columns and sorting; running a page of results with paging
+and limits; and CSV export. Until then, your page decides what to show of the rows (the sample's Reports page shows each
+root's own columns).

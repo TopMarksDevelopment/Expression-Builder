@@ -1,6 +1,7 @@
 namespace ExpressionBuilder.Web.E2E;
 
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -9,8 +10,11 @@ using static Microsoft.Playwright.Assertions;
 /// follows the choice, and the question before conditions are discarded.
 /// </summary>
 [Collection(SampleAppCollection.Name)]
-public class ReportBuilderTests(SampleApp app)
+public partial class ReportBuilderTests(SampleApp app)
 {
+    [GeneratedRegex(@"/Reports\?root=suppliers$")]
+    private static partial Regex OnSuppliers();
+
     public static TheoryData<string> Browsers => SampleAppCollection.Browsers;
 
     static ILocator Root(IPage page, string label) =>
@@ -81,7 +85,7 @@ public class ReportBuilderTests(SampleApp app)
         await FocusRootAsync(page, engine, "Suppliers");
         await page.Keyboard.PressAsync("Enter");
 
-        await page.WaitForURLAsync("**/Reports?root=suppliers");
+        await Expect(page).ToHaveURLAsync(OnSuppliers());
         await Expect(Root(page, "Suppliers"))
             .ToHaveAttributeAsync("aria-current", "page");
         await Expect(Root(page, "Products"))
@@ -149,7 +153,7 @@ public class ReportBuilderTests(SampleApp app)
         await Root(page, "Suppliers").FocusAsync();
         await page.Keyboard.PressAsync("Enter");
 
-        await page.WaitForURLAsync("**/Reports?root=suppliers");
+        await Expect(page).ToHaveURLAsync(OnSuppliers());
         await Expect(page.Locator("[data-eb-condition]")).ToHaveCountAsync(0);
         Assert.Equal(2, asked.Count);
 
@@ -177,7 +181,7 @@ public class ReportBuilderTests(SampleApp app)
         await Builder.FillAsync(
             await builder.AddConditionAsync(),
             "Country",
-            "Is",
+            "Equals",
             country
         );
         await page.GetByRole(AriaRole.Button, new() { Name = "Run" })

@@ -1,7 +1,8 @@
 # Report builder: design
 
-**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slice a is built
-([#52](https://github.com/TopMarksDevelopment/Expression-Builder/issues/52)), b to d are not.** Besides slice a, the code written
+**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slices a and b are built
+([#52](https://github.com/TopMarksDevelopment/Expression-Builder/issues/52),
+[#53](https://github.com/TopMarksDevelopment/Expression-Builder/issues/53)), c and d are not.** Besides slice a, the code written
 for it is measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)) and the changes that come
 [before the first slice](#delivery-in-slices). Names of types and members below are illustrative, except where slice a has
 built them; the guide ([../report-builder.md](../report-builder.md)) has the real ones. What the review decided is in [Decisions](#decisions); the review also asked how computed columns, totals,
@@ -396,8 +397,9 @@ script and tests are reused, not copied. The one change to the filter builder is
 that was already built (for this user and root) instead of a `Type` (D8): `FilterBuilderViewComponent.ViewModel(name, schema, json,
 id)` builds the view's model, and `<report-builder>` renders the filter builder's view (`Components/FilterBuilder/Default`, so an
 application's copy of that view still wins) with it. The view component's one `Invoke`, which `FilterBuilderTagHelper` calls, is
-unchanged and hands off to the same method. The report script wraps the filter builder through its public API (`FilterBuilder.attach`, `.json`, `.load`,
-`eb:change`).
+unchanged and hands off to the same method. The report script wraps the filter builder through its markup contract (its `[data-eb-input]` and `eb:change`) rather than
+by importing its module: the tag helper loads the filter builder's module with a `?v=` for cache busting, and a second copy
+of it, imported without one, would start every filter builder on the page twice (found when slice b was built).
 
 The page for a root, from top to bottom, in the same markup contract as the filter builder (`data-eb-*` attributes and
 `<template>`s that the view owns and the script clones):
@@ -416,8 +418,8 @@ The page for a root, from top to bottom, in the same markup contract as the filt
    so no state sits in the URL).
 
 New templates: `column`, `sort`. All the text is in a `ReportBuilderLabels` beside `FilterBuilderLabels`, translated the same way,
-and a run announces its result (`role="status"`: "50 rows"). The report script (`report-builder.js`, a second bundle that imports the filter builder's
-module, so a page with only a filter builder does not load it) assembles one hidden input from the filter builder's `json`, the
+and a run announces its result (`role="status"`: "50 rows"). The report script (`report-builder.js`, a second bundle, so a page with only a filter builder does not load
+it) assembles one hidden input from the filter builder's `json`, the
 columns and the sort. The Razor view can be replaced as the filter builder's can. It works under the same strict CSP.
 
 ## Export
