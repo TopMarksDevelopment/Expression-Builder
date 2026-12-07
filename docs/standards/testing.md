@@ -103,10 +103,14 @@ branch:
 
 ```powershell
 dotnet build ExpressionBuilder.sln
-dotnet run --project tools/ExpressionBuilder.ApiSnapshot -- tests/ExpressionBuilder.Tests/bin/Debug/net10.0 > api-after.txt
+dotnet run --project tools/ExpressionBuilder.ApiSnapshot -- tests/ExpressionBuilder.Web.Tests/bin/Debug/net10.0 > api-after.txt
 # ...the same on the base commit, into api-before.txt, then:
 git diff --no-index api-before.txt api-after.txt
 ```
+
+The Web tests' output is the folder that holds every package, Web included; `ApiSnapshotTests` fails if a package is missing
+from it or the snapshot cannot read it. The tool finds the shared frameworks the folder runs on (ASP.NET Core, for Web) itself,
+and fails rather than print an empty snapshot when no assembly matches.
 
 Additions are fine (note them in the changelog); anything removed or changed is a breaking change. This is how the restructure and
 the move to generated fluent methods were shown to change nothing.
