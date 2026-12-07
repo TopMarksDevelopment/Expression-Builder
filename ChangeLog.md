@@ -35,6 +35,16 @@ All notable changes to this project will be documented in this file.
 
 ### Package: TopMarksDevelopment.ExpressionBuilder.Web
 
+#### Added
+
+-   The first part of the report builder: a user can filter one of several classes the app registers, checked for that user. See [docs/report-builder.md](docs/report-builder.md)
+    -   `services.AddReportBuilder(reports => …)` registers what can be reported on, and checks it at start-up: a root with no source or key, a key that is malformed or used twice, or a class that is not the app's stops the app from starting
+    -   `ReportBuilderOptions`: `AddRoot<T>(key, label)`; `Restrict<T>(property, rule)` and `Restrict<T>(rule)`, which hide a property, or a whole class and everything that leads to it, from users a rule does not allow, wherever the class is reached; `Filter`, the filter's settings (30 conditions at most); and `Roots(context)`, the roots a user may use
+    -   `ReportRootBuilder<T>`: `Source(ctx => query)` (required: the app's own scope, always applied first), `Key(x => x.Id)` (required) and `Authorise(ctx => …)`
+    -   `ReportRoot` (`Key`, `Label`), `ReportContext` (the user and the request's services)
+    -   `ReportBuilderModel` (`Json`, `Build(context)`), `ReportBuildResult` (`Plan`, `Errors`, `Succeeded`) and `ReportPlan` (`Root`, `Source(context)`: the root's query with the user's filter as a `Where` of its own)
+    -   The posted report is a version 2 document (`version`, `root`, `filter`). Unlike version 1, a member it does not understand, at any level, refuses it, as do a member given twice and a `$type`. A root the user may not use is refused as one that does not exist, and a hidden property as a missing one
+
 #### Fixed
 
 -   Choosing a collection of plain values (such as a list of tags) for a condition sent focus to the top of the page, as did a mistake found in one when the form was posted: focus went to the condition's property list, which is hidden for such a collection. Focus now goes to the first control that is not hidden or disabled

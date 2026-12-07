@@ -3,6 +3,9 @@
 `TopMarksDevelopment.ExpressionBuilder.Web` gives your ASP.NET Core app (MVC or Razor Pages) a filter editor you can
 post to a page. This guide covers how it fits together, how to set it up, and how to change it.
 
+To let users choose one of several classes to filter (and, later, report on), see [the report builder](report-builder.md).
+It posts its own document (version 2); the filter builder on its own posts the version 1 document described here.
+
 - [How it works](#how-it-works)
 - [Set up](#set-up)
 - [What users can do](#what-users-can-do)
