@@ -389,7 +389,7 @@ var FilterBuilder = class _FilterBuilder {
     const fallback = this.#focusFallback && this.#addButtons.get(this.#focusFallback);
     this.#focusAfterRender = void 0;
     this.#focusFallback = void 0;
-    (focus?.querySelector("select, input, button") ?? fallback)?.focus();
+    ((focus && firstControl(focus)) ?? fallback)?.focus();
   }
   /**
    * Something was removed from a group, which takes focus with it. Put it on whatever now sits in that place
@@ -881,7 +881,7 @@ var FilterBuilder = class _FilterBuilder {
         event.preventDefault();
         const first = this.#issues[0];
         const element = first && this.#elements.get(first.node);
-        element?.querySelector("select, input, button")?.focus();
+        (element && firstControl(element))?.focus();
       }
     });
     form.addEventListener("reset", () => {
@@ -896,6 +896,11 @@ function query(scope, selector) {
       `The filter builder could not find "${selector}". If the view was customised, keep its data-eb-* attributes.`
     );
   return found;
+}
+function firstControl(scope) {
+  return [...scope.querySelectorAll("select, input, button")].find(
+    (control) => !control.closest("[hidden]") && !control.matches(":disabled")
+  );
 }
 function template(root, name) {
   return query(root, `template[data-eb-template="${name}"]`);

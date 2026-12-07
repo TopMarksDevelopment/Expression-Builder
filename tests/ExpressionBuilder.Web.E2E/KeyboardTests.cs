@@ -124,6 +124,31 @@ public class KeyboardTests(SampleApp app)
     }
 
     [Theory(
+        DisplayName = "Choosing a collection of plain values leaves focus in the builder, on its condition"
+    )]
+    [MemberData(nameof(Browsers))]
+    public async Task FocusAfterChoosingACollectionOfPlainValues(string engine)
+    {
+        var page = await app.OpenAsync(engine, "/Products");
+
+        await TabToAsync(page, "Add condition");
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal("Property 1", await FocusedNameAsync(page));
+
+        // Tags is the only property starting with T. Its items have no property to choose, so the new
+        // condition's property list is hidden and can't take focus
+        await page.Keyboard.PressAsync("T");
+        await Expect(page.Locator("[data-eb-group] [data-eb-group]"))
+            .ToHaveCountAsync(1);
+
+        Assert.True(
+            await FocusIsInsideAsync(page),
+            $"focus was lost: {await FocusedNameAsync(page)}"
+        );
+        Assert.Equal("Condition 1", await FocusedNameAsync(page));
+    }
+
+    [Theory(
         DisplayName = "Removing a group, or one value of several, leaves focus in the builder"
     )]
     [MemberData(nameof(Browsers))]
