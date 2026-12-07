@@ -124,6 +124,94 @@ public class KeyboardTests(SampleApp app)
     }
 
     [Theory(
+        DisplayName = "Choosing a collection of plain values leaves focus in the builder, on its condition"
+    )]
+    [MemberData(nameof(Browsers))]
+    public async Task FocusAfterChoosingACollectionOfPlainValues(string engine)
+    {
+        var page = await app.OpenAsync(engine, "/Products");
+
+        await TabToAsync(page, "Add condition");
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal("Property 1", await FocusedNameAsync(page));
+
+        // Tags is the only property starting with T, and Enter commits it. Its items have no property to
+        // choose, so the new condition's property list is hidden and can't take focus
+        await page.Keyboard.PressAsync("T");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("[data-eb-group] [data-eb-group]"))
+            .ToHaveCountAsync(1);
+
+        Assert.True(
+            await FocusIsInsideAsync(page),
+            $"focus was lost: {await FocusedNameAsync(page)}"
+        );
+        Assert.Equal("Condition 1", await FocusedNameAsync(page));
+    }
+
+    [Theory(
+        DisplayName = "Arrowing from the top of the property list to the last option restructures nothing on the way"
+    )]
+    [MemberData(nameof(Browsers))]
+    public async Task ArrowingThroughThePropertyList(string engine)
+    {
+        var page = await app.OpenAsync(engine, "/Products");
+
+        await TabToAsync(page, "Add condition");
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal("Property 1", await FocusedNameAsync(page));
+
+        var field = page.Locator("[data-eb-field]");
+        var values = await field.EvaluateAsync<string[]>(
+            "s => [...s.options].map(o => o.value)"
+        );
+
+        // Collections and relationships wait to be committed, so every option can be reached
+        foreach (var value in values.Skip(1))
+        {
+            await page.Keyboard.PressAsync("ArrowDown");
+
+            await Expect(field).ToHaveValueAsync(value);
+            await Expect(page.Locator("[data-eb-group] [data-eb-group]"))
+                .ToHaveCountAsync(0);
+            await Expect(page.Locator("[data-eb-path]")).ToBeHiddenAsync();
+            Assert.Equal("Property 1", await FocusedNameAsync(page));
+        }
+
+        Assert.StartsWith("relationship:", values[^1]);
+
+        // Enter commits the last one, a relationship: the list now offers what it leads to
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("[data-eb-path]")).ToBeVisibleAsync();
+        Assert.Equal("Property 1", await FocusedNameAsync(page));
+    }
+
+    [Theory(
+        DisplayName = "Typing the name of a relationship follows it once, when Enter commits it"
+    )]
+    [MemberData(nameof(Browsers))]
+    public async Task TypingTheNameOfARelationship(string engine)
+    {
+        var page = await app.OpenAsync(engine, "/Products");
+
+        await TabToAsync(page, "Add condition");
+        await page.Keyboard.PressAsync("Enter");
+
+        var field = page.Locator("[data-eb-field]");
+
+        await page.Keyboard.TypeAsync("Supplier");
+        await Expect(field).ToHaveValueAsync("relationship:Supplier");
+        await Expect(page.Locator("[data-eb-path]")).ToBeHiddenAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("[data-eb-path]")).ToBeVisibleAsync();
+        await Expect(field).ToHaveValueAsync("");
+        Assert.Equal("Property 1", await FocusedNameAsync(page));
+    }
+
+    [Theory(
         DisplayName = "Removing a group, or one value of several, leaves focus in the builder"
     )]
     [MemberData(nameof(Browsers))]

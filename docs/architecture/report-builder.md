@@ -1,7 +1,8 @@
 # Report builder: design
 
-**Status: reviewed; decisions D1 to D4 made (2026-10-16); nothing in this document is built.** The only code written for it is
-measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)). Names of types and members below
+**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); no slice is built yet.** The code written for
+it so far is measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)) and the changes that come
+[before the first slice](#delivery-in-slices). Names of types and members below
 are illustrative. What the review decided is in [Decisions](#decisions); the review also asked how computed columns, totals,
 custom tables and charts would fit, which is answered in [Outputs beyond columns](#outputs-beyond-columns).
 
@@ -390,9 +391,11 @@ projection or the scope then cannot write. This is the app's job and the guide s
 (`Microsoft.NET.Sdk.Razor`): a tag helper (`<filter-builder>`), a view component it wraps, a view, and static assets served from
 the package. `<report-builder>` is a second tag helper in that library. It draws the root picker and the columns, sort and run
 parts, and renders the **same filter builder view component** for the filter, so the filter builder's markup, templates,
-script and tests are reused, not copied. The one change to the filter builder is an overload of the view component that takes a
-`FilterSchema` that was already built (for this user and root) instead of a `Type`; `FilterBuilderTagHelper` keeps calling the
-`Type` one. The report script wraps the filter builder through its public API (`FilterBuilder.attach`, `.json`, `.load`,
+script and tests are reused, not copied. The one change to the filter builder is an `internal` way to render a `FilterSchema`
+that was already built (for this user and root) instead of a `Type` (D8): `FilterBuilderViewComponent.ViewModel(name, schema, json,
+id)` builds the view's model, and `<report-builder>` renders the filter builder's view (`Components/FilterBuilder/Default`, so an
+application's copy of that view still wins) with it. The view component's one `Invoke`, which `FilterBuilderTagHelper` calls, is
+unchanged and hands off to the same method. The report script wraps the filter builder through its public API (`FilterBuilder.attach`, `.json`, `.load`,
 `eb:change`).
 
 The page for a root, from top to bottom, in the same markup contract as the filter builder (`data-eb-*` attributes and
@@ -536,7 +539,8 @@ aggregate, and a test pins that with the "true for every row" filter for every n
 1. Done: `rc.2` was merged to `main` (PR #25) and published on 2026-12-05. Branch each slice, and each change below, from
    `main`.
 2. Mechanical: split `FilterCompiler.Compile(string)` into reading and `Compile(FilterNode)`; no behaviour change.
-3. Small and behaviour-neutral: a `FilterBuilder` view component overload that takes a built `FilterSchema`.
+3. Small and behaviour-neutral: render the filter builder's view from a built `FilterSchema`, not only from a class (D8,
+   [#51](https://github.com/TopMarksDevelopment/Expression-Builder/issues/51)).
 
 Each slice stands on its own: after it, the library does something useful, the documentation says what, and `main` can be
 released. They are released behind documentation, not a flag.
@@ -869,6 +873,7 @@ Also decided on review (2026-10-16), raised by the questions about output ([Outp
 | **D5** | What comes after `rc.3`, and in what order | **As recommended:** e1 totals, f saved reports, e2 per-row measures, e3 grouping, g computed columns, h charts | Totals and measures keep the simple row shape and are the cheapest things a table reader asks for; grouping and charts are the big changes and benefit from the soak. If reports must be saved before totals are wanted, swap e1 and f |
 | **D6** | How charts are drawn | **Data mainly:** the library supplies the data (JSON and an event) and the accessible table, and the application draws. **Consider a tiny built-in SVG renderer when slice h is picked up**, not before | No charting dependency, no CSP surprises, and nothing to keep up with. When h starts, weigh the small renderer then (bar and line, CSS custom properties, strict CSP, the table kept as the accessible alternative) against what the application already uses |
 | **D7** | Columns and sort keys behind relationships | **One path picker for filter, columns and sort** ([Relationships and paths](#relationships-and-paths-from-rc2)): a column is a value reached through relationships, never a collection or a relationship itself | One lookup and one control to test and to make accessible, and nothing new for the server to trust. Decided with the `rc.2` change to relationships, 2026-11-03 |
+| **D8** | How the filter builder renders a built schema | **An `internal` method, no new public API** ([The interface](#the-interface)): `FilterBuilderViewComponent.ViewModel` builds the view's model from a `FilterSchema`; the report builder renders the view with it, and `Invoke` hands off to it. Decided 2026-12-07, when #51 was picked up | The design first said "an overload of the view component", which ASP.NET Core does not allow: a view component may have only one public `Invoke`, and an `internal` view component is never discovered. Widening `Invoke` would change a published signature, and a second public view component would be API that `1.0.0` freezes for a caller in the same assembly (D1, D2). If an application needs to render a built schema itself, a public view component for it can be added later without breaking anything. A test renders the same class both ways and compares the HTML |
 
 ## Documents that change
 

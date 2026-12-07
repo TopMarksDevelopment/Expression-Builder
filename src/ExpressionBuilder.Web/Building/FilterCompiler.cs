@@ -35,7 +35,7 @@ sealed class FilterCompiler(FilterSchema schema, FilterBuilderOptions options)
     int _conditions;
 
     /// <summary>
-    /// Reads the posted text.
+    /// Reads the posted text, then checks it with <see cref="Compile(FilterNode)"/>.
     /// </summary>
     /// <returns>The filter, or what was wrong</returns>
     public (
@@ -79,19 +79,27 @@ sealed class FilterCompiler(FilterSchema schema, FilterBuilderOptions options)
             return (null, _errors);
         }
 
-        if (document.Root.Type != FilterNode.GroupType)
+        return Compile(document.Root);
+    }
+
+    /// <summary>
+    /// Checks a filter that has already been read, from its root group.
+    /// </summary>
+    /// <param name="root">The root node: the posted document's <c>root</c></param>
+    /// <returns>The filter, or what was wrong</returns>
+    public (
+        ICollection<IFilterItem>? Items,
+        IReadOnlyList<FilterBuildError> Errors
+    ) Compile(FilterNode root)
+    {
+        if (root.Type != FilterNode.GroupType)
         {
             Error("root", "The filter must start with a group.");
 
             return (null, _errors);
         }
 
-        var items = CompileItems(
-            document.Root.Items,
-            schema.Root,
-            "root",
-            depth: 1
-        );
+        var items = CompileItems(root.Items, schema.Root, "root", depth: 1);
 
         return (_errors.Count == 0 ? items : null, _errors);
     }
