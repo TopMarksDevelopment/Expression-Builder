@@ -34,8 +34,11 @@ public partial class ReportBuilderTests(SampleApp app)
             .RootElement;
 
     /// <summary>
-    /// Moves focus to a root's link from the keyboard. WebKit leaves links out of the Tab order unless the platform
-    /// is told otherwise (as Safari does), so there the link is focused directly and only Enter is the keyboard's.
+    /// Moves focus to a root's link from the keyboard, tabbing forward from the top of the page: Firefox does not
+    /// wrap from the last control on the page back to the first, as Chromium does, so tabbing on from wherever focus
+    /// was left (in the filter, below the picker) never reaches it. WebKit leaves links out of the Tab order unless the
+    /// platform is told otherwise (as Safari does), so there the link is focused directly and only Enter is the
+    /// keyboard's.
     /// </summary>
     static async Task FocusRootAsync(IPage page, string engine, string label)
     {
@@ -47,6 +50,9 @@ public partial class ReportBuilderTests(SampleApp app)
 
             return;
         }
+
+        // The first thing on the page that takes focus: the sample's own navigation, above the report builder
+        await page.Locator("body a[href]").First.FocusAsync();
 
         for (var i = 0; i < 20; i++)
         {
