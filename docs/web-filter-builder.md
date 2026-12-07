@@ -230,6 +230,13 @@ uses a property that is ignored, or a manipulator the builder does not know.
 
 Because the labels are in the options, the same text is used by the Razor view and by the script - translate them once.
 
+Screen readers and voice control can list a page's controls by name alone, away from the group they are in, so no two
+controls of the builder share a name. Conditions are numbered across the whole filter (`Property 3`, `Remove condition 3`),
+and a value takes its condition's number (`Value 3`, or `Value 3.2` when the condition has several). Labels with `{0}` are
+formats: `AddCondition`, `AddGroup` and `RemoveGroup` take the group's name (`Conditions` for the top level, `Group 2` for a
+group in brackets, the collection for a collection's group), and `Connector` takes the name of the item it follows
+(`Condition 3`, or a group's name). Keep the `{0}` when you translate them.
+
 ## Custom operations and manipulators
 
 You can add operations and manipulators ("adjust the text before comparing") of your own to fill gaps in the built-in ones.
@@ -324,6 +331,10 @@ and text as you like, but keep:
 - the `data-eb-*` attributes - they are how the script finds each part;
 - the `<template data-eb-template="…">` elements (below);
 - the hidden input (`data-eb-input`) and the schema (`script[data-eb-schema]`).
+
+The script writes some text itself, because it depends on where a part is: a group's heading, the text of its
+`remove-group`, `add-condition` and `add-group` buttons (which name the group), and the names of the controls of a
+condition.
 
 **The script adds no classes of its own.** Everything it creates is cloned from one of the templates, so the classes (and
 the surrounding elements) are yours to choose. The one exception is marking an incomplete condition: it gets the classes

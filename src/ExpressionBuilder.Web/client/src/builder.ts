@@ -84,6 +84,13 @@ export class FilterBuilder {
     #focusAfterRender: FilterNode | undefined;
     #focusFallback: GroupNode | undefined;
     readonly #addButtons = new Map<GroupNode, HTMLElement>();
+    /**
+     * Each condition's number in the whole filter, in the order it reads. Controls are named by it ("Property 3"), as
+     * screen readers and voice control list them by name alone, away from the group they are in.
+     */
+    readonly #numbers = new Map<ConditionNode, number>();
+    /** How many bracketed groups, and how many groups on each collection, the render has named so far. */
+    readonly #groupCounts = new Map<string, number>();
     #lastId = 0;
     #issues: Issue[] = [];
 
@@ -168,10 +175,12 @@ export class FilterBuilder {
     #render(): void {
         this.#elements.clear();
         this.#addButtons.clear();
+        this.#numbers.clear();
+        this.#groupCounts.clear();
 
         const host = query(this.root, "[data-eb-root]");
 
-        host.replaceChildren(this.#renderGroup(this.#document.root, this.schema.root, undefined));
+        host.replaceChildren(this.#renderGroup(this.#document.root, this.schema.root, undefined).element);
         this.#sync(false);
 
         const focus = this.#focusAfterRender && this.#elements.get(this.#focusAfterRender);
@@ -200,7 +209,11 @@ export class FilterBuilder {
      * @param typeId the type of the items in the group (the type its conditions are about)
      * @param parent the group this one is in, if any
      */
-    #renderGroup(group: GroupNode, typeId: string, parent: Parent | undefined): HTMLElement {
+    #renderGroup(
+        group: GroupNode,
+        typeId: string,
+        parent: Parent | undefined,
+    ): { element: HTMLElement; name: string } {
         const labels = this.schema.labels;
         const element = clone(this.#templates.group);
 
@@ -217,10 +230,6 @@ export class FilterBuilder {
         this.#elements.set(group, element);
         this.#addButtons.set(group, addCondition);
 
-        // The group is named after its heading
-        title.id = this.#id("title");
-        element.setAttribute("aria-labelledby", title.id);
-
         // A group on a collection says which one, with the collections and relationships that lead to it, so a
         // collection inside a collection reads as part of the one around it. A plain group is still about the same items.
         const collection =
@@ -228,24 +237,40 @@ export class FilterBuilder {
         const trail = group.collection
             ? [parent?.trail, collection?.label ?? group.collection].filter(Boolean).join(M.LABEL_SEPARATOR)
             : (parent?.trail ?? "");
+        const name = this.#groupName(parent, group.collection ? trail : undefined);
 
-        title.textContent = !parent
-            ? labels.conditions
-            : group.collection
-              ? labels.collectionGroup.replace("{0}", trail)
-              : labels.group;
+        title.id = this.#id("title");
+        title.textContent = group.collection ? labels.collectionGroup.replace("{0}", trail) : name;
 
         // Whether any item or every item of a collection has to satisfy the group
         groupMatch.hidden = !group.collection;
         groupMatch.options[0]!.text = labels.groupMatchAny;
         groupMatch.options[1]!.text = labels.groupMatchAll;
         groupMatch.value = group.match ?? "Any";
+        groupMatch.setAttribute("aria-label", `${labels.groupMatch}: ${name}`);
+
+        // A group is named after its heading. The heading of a collection's group is written to follow the choice of
+        // any or every item, so its name has both ("Every item of Reviews where"), as the group is announced on its own
+        const nameGroup = (): void => {
+            if (group.collection) {
+                element.removeAttribute("aria-labelledby");
+                element.setAttribute("aria-label", `${groupMatch.selectedOptions[0]?.text ?? ""} ${title.textContent}`);
+            } else element.setAttribute("aria-labelledby", title.id);
+        };
+
+        nameGroup();
         groupMatch.addEventListener("change", () => {
             if (groupMatch.value === "All") group.match = "All";
             else delete group.match;
 
+            nameGroup();
             this.#changed();
         });
+
+        // Every group has these buttons, so each says which group it is for
+        remove.textContent = labels.removeGroup.replace("{0}", name);
+        addCondition.textContent = labels.addCondition.replace("{0}", name);
+        addGroup.textContent = labels.addGroup.replace("{0}", name);
 
         remove.hidden = !parent;
         remove.addEventListener("click", () => {
@@ -261,15 +286,15 @@ export class FilterBuilder {
 
         group.items.forEach((item, index) => {
             const li = clone(this.#templates.item);
-
-            li.append(
+            const rendered =
                 item.type === "group"
                     ? this.#renderGroup(item, M.typeIdOf(this.schema, typeId, item), { group, typeId, trail })
-                    : this.#renderCondition(item, typeId, group),
-            );
+                    : this.#renderCondition(item, typeId, group);
+
+            li.append(rendered.element);
 
             // How an item joins the next belongs to the item, so the list only has items in it
-            if (index < group.items.length - 1) li.append(this.#renderConnector(item));
+            if (index < group.items.length - 1) li.append(this.#renderConnector(item, rendered.name));
 
             items.append(li);
         });
@@ -296,16 +321,37 @@ export class FilterBuilder {
             this.#changed();
         });
 
-        return element;
+        return { element, name };
     }
 
-    #renderConnector(item: FilterNode): HTMLElement {
+    /**
+     * What a group is called in the names of its controls: the top level by its heading, a bracketed group by its
+     * number, and a collection's group by the collection, with a number from the second group on the same collection.
+     */
+    #groupName(parent: Parent | undefined, collection: string | undefined): string {
+        const labels = this.schema.labels;
+
+        if (!parent) return labels.conditions;
+
+        const key = collection === undefined ? "" : `:${collection}`;
+        const count = (this.#groupCounts.get(key) ?? 0) + 1;
+
+        this.#groupCounts.set(key, count);
+
+        if (collection === undefined) return `${labels.group} ${count}`;
+
+        return count === 1 ? collection : `${collection} ${count}`;
+    }
+
+    /** @param name what the item it follows is called */
+    #renderConnector(item: FilterNode, name: string): HTMLElement {
         const element = clone(this.#templates.connector);
         const select = query<HTMLSelectElement>(element, "[data-eb-connector]");
         const labels = this.schema.labels;
 
         select.options[0]!.text = labels.and;
         select.options[1]!.text = labels.or;
+        select.setAttribute("aria-label", labels.connector.replace("{0}", name));
         select.value = item.connector ?? "And";
         select.addEventListener("change", () => {
             item.connector = select.value === "Or" ? "Or" : "And";
@@ -315,13 +361,14 @@ export class FilterBuilder {
         return element;
     }
 
-    #renderCondition(node: ConditionNode, typeId: string, parent: GroupNode): HTMLElement {
+    #renderCondition(node: ConditionNode, typeId: string, parent: GroupNode): { element: HTMLElement; name: string } {
         const element = clone(this.#templates.condition);
         const fieldSelect = query<HTMLSelectElement>(element, "[data-eb-field]");
         const labels = this.schema.labels;
-        const number = (parent.items.indexOf(node) + 1).toString();
+        const number = this.#numbers.size + 1;
 
         this.#elements.set(node, element);
+        this.#numbers.set(node, number);
 
         this.#fillFields(element, typeId, node);
 
@@ -445,10 +492,10 @@ export class FilterBuilder {
             this.#changed();
         });
 
-        this.#bindOptions(element, node);
+        this.#bindOptions(element, node, number);
         this.#fillCondition(element, node, typeId);
 
-        return element;
+        return { element, name: `${labels.operation} ${number}` };
     }
 
     /**
@@ -633,14 +680,15 @@ export class FilterBuilder {
 
         if (!field || !operation || operation.arity === "none") return;
 
+        // A value is numbered by its condition and, when the condition has several, by its place among them
+        const number = this.#numbers.get(node) ?? 0;
+        const several = operation.arity === "many" && node.values.length > 1;
+
         node.values.forEach((value, index) => {
             const label =
                 operation.arity === "two" ? (index === 0 ? labels.valueFrom : labels.valueTo) : labels.value;
-            const { row, control } = this.#createValue(
-                field,
-                value,
-                node.values.length > 1 && operation.arity === "many" ? `${label} ${index + 1}` : label,
-            );
+            const place = several ? `${number}.${index + 1}` : `${number}`;
+            const { row, control } = this.#createValue(field, value, `${label} ${place}`);
 
             // What the input shows may be tidier than what was loaded (for example, a date without its time)
             if (control.value !== value) node.values[index] = control.value;
@@ -664,8 +712,8 @@ export class FilterBuilder {
 
             if (operation.arity === "many" && node.values.length > 1) {
                 remove.hidden = false;
-                remove.setAttribute("aria-label", `${labels.removeValue} ${index + 1}`);
-                remove.title = `${labels.removeValue} ${index + 1}`;
+                remove.setAttribute("aria-label", `${labels.removeValue} ${place}`);
+                remove.title = `${labels.removeValue} ${place}`;
                 remove.addEventListener("click", () => {
                     node.values.splice(index, 1);
                     this.#fillValues(element, node, typeId, field, operation);
@@ -733,9 +781,12 @@ export class FilterBuilder {
         return { row, control };
     }
 
-    #bindOptions(element: HTMLElement, node: ConditionNode): void {
+    #bindOptions(element: HTMLElement, node: ConditionNode, number: number): void {
         const toggle = query<HTMLButtonElement>(element, "[data-eb-toggle-options]");
         const panel = query(element, "[data-eb-options]");
+
+        toggle.setAttribute("aria-label", `${this.schema.labels.options} ${number}`);
+        toggle.title = `${this.schema.labels.options} ${number}`;
 
         panel.id = this.#id("options");
         toggle.setAttribute("aria-controls", panel.id);

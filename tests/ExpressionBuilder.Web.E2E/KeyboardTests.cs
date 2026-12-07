@@ -54,7 +54,7 @@ public class KeyboardTests(SampleApp app)
         var page = await app.OpenAsync(engine, "/Products");
         var builder = new Builder(page);
 
-        await TabToAsync(page, "Add condition");
+        await TabToAsync(page, "Add condition to Conditions");
         await page.Keyboard.PressAsync("Enter");
 
         // Adding a condition puts you in it, ready to choose a property
@@ -68,7 +68,7 @@ public class KeyboardTests(SampleApp app)
         await page.Locator("[data-eb-operation]")
             .SelectOptionAsync(new SelectOptionValue { Label = "Contains" });
 
-        await TabToAsync(page, "Value");
+        await TabToAsync(page, "Value 1");
         await page.Keyboard.TypeAsync("bike");
 
         // Enter in a text box submits the form, as it does anywhere else
@@ -120,7 +120,10 @@ public class KeyboardTests(SampleApp app)
         await page.Keyboard.PressAsync("Enter");
 
         await Expect(page.Locator("[data-eb-condition]")).ToHaveCountAsync(0);
-        Assert.Equal("Add condition", await FocusedNameAsync(page));
+        Assert.Equal(
+            "Add condition to Conditions",
+            await FocusedNameAsync(page)
+        );
     }
 
     [Theory(
@@ -131,7 +134,7 @@ public class KeyboardTests(SampleApp app)
     {
         var page = await app.OpenAsync(engine, "/Products");
 
-        await TabToAsync(page, "Add condition");
+        await TabToAsync(page, "Add condition to Conditions");
         await page.Keyboard.PressAsync("Enter");
         Assert.Equal("Property 1", await FocusedNameAsync(page));
 
@@ -157,7 +160,7 @@ public class KeyboardTests(SampleApp app)
     {
         var page = await app.OpenAsync(engine, "/Products");
 
-        await TabToAsync(page, "Add condition");
+        await TabToAsync(page, "Add condition to Conditions");
         await page.Keyboard.PressAsync("Enter");
         Assert.Equal("Property 1", await FocusedNameAsync(page));
 
@@ -195,7 +198,7 @@ public class KeyboardTests(SampleApp app)
     {
         var page = await app.OpenAsync(engine, "/Products");
 
-        await TabToAsync(page, "Add condition");
+        await TabToAsync(page, "Add condition to Conditions");
         await page.Keyboard.PressAsync("Enter");
 
         var field = page.Locator("[data-eb-field]");
@@ -337,5 +340,74 @@ public class KeyboardTests(SampleApp app)
             .ToBeVisibleAsync();
         await Expect(page.GetByLabel("Condition 1", new() { Exact = true }))
             .ToBeVisibleAsync();
+
+        // An elements list, a rotor or voice control lists controls by name alone, so with groups on the page (a
+        // bracketed group, and a group on a collection), a path through a relationship and a condition with several
+        // values, no two share a name
+        page = await app.OpenAsync(engine, "/Products?preset=true");
+        builder = new Builder(page);
+
+        row = await builder.AddConditionAsync();
+        await Builder.FillAsync(row, "Supplier");
+        await Expect(row.Locator("[data-eb-path]")).ToBeVisibleAsync();
+
+        row = await builder.AddConditionAsync();
+        await Builder.FillAsync(row, "Name", "Is one of", "a");
+        await row.Locator("[data-eb-add-value]").ClickAsync();
+        await Builder.SetValuesAsync(row, "a", "b");
+        await Expect(row.Locator("[data-eb-toggle-options]"))
+            .ToBeVisibleAsync();
+
+        var names = NamedControls(
+            await page.Locator("[data-eb-root]").AriaSnapshotAsync()
+        );
+        var shared = names
+            .GroupBy(n => n.Name)
+            .Where(g => g.Count() > 1)
+            .Select(g =>
+                $"{g.Count()} × \"{g.Key}\" ({string.Join(", ", g.Select(n => n.Role).Distinct())})"
+            )
+            .ToList();
+
+        Assert.True(
+            shared.Count == 0,
+            "Controls that share a name:\n" + string.Join("\n", shared)
+        );
     }
+
+    /// <summary>The roles of what a person can operate, which is what those lists list.</summary>
+    static readonly HashSet<string> ControlRoles =
+    [
+        "button",
+        "checkbox",
+        "combobox",
+        "link",
+        "listbox",
+        "radio",
+        "searchbox",
+        "slider",
+        "spinbutton",
+        "switch",
+        "textbox",
+    ];
+
+    /// <summary>
+    /// The named controls of an accessibility snapshot. The options of a list are left out: they repeat from one list to
+    /// the next, and are reached through their list.
+    /// </summary>
+    static List<(string Role, string Name)> NamedControls(string snapshot) =>
+        [
+            .. snapshot
+                .Split('\n')
+                .Select(line =>
+                    System.Text.RegularExpressions.Regex.Match(
+                        line,
+                        """^\s*- (\w+) "((?:[^"\\]|\\.)*)"(?: \[[^\]]*\])*(?::.*)?$"""
+                    )
+                )
+                .Where(m =>
+                    m.Success && ControlRoles.Contains(m.Groups[1].Value)
+                )
+                .Select(m => (m.Groups[1].Value, m.Groups[2].Value)),
+        ];
 }

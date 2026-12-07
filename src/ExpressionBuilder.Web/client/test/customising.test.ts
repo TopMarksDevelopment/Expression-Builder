@@ -256,7 +256,7 @@ describe("restyling the view", () => {
 
         assert.deepEqual(
             all(row, "[data-eb-value-label]").map((l) => l.textContent),
-            ["Value 1", "Value 2"],
+            ["Value 1.1", "Value 1.2"],
         );
     });
 
