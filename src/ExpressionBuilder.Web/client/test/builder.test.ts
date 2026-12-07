@@ -66,7 +66,7 @@ describe("starting", () => {
         assert.equal(all(page.root, "[data-eb-group]").length, 3);
         assert.deepEqual(
             all(page.root, "[data-eb-title]").map((t) => t.textContent),
-            ["Conditions", "Group", "of Contacts where"],
+            ["Conditions", "Group 1", "of Contacts where"],
         );
         assert.equal(one(page.root, "[data-eb-summary]").textContent, 'Name contains "bike" or (Age is between "20" and "30") and any item of contacts where (Value starts with "0")');
         assert.deepEqual(
@@ -478,7 +478,7 @@ describe("joining, grouping and removing", () => {
 
         assert.deepEqual(
             all(page.root, "[data-eb-title]").map((t) => t.textContent),
-            ["Conditions", "of Contacts where", "Group", "of Contacts › Owner › Contacts where"],
+            ["Conditions", "of Contacts where", "Group 1", "of Contacts › Owner › Contacts where"],
         );
     });
 });
@@ -837,8 +837,8 @@ describe("working without a mouse", () => {
 
         const [first, second] = all(row, "[data-eb-remove-value]:not([hidden])");
 
-        assert.equal(first?.getAttribute("aria-label"), "Remove value 1");
-        assert.equal(second?.getAttribute("aria-label"), "Remove value 2");
+        assert.equal(first?.getAttribute("aria-label"), "Remove value 1.1");
+        assert.equal(second?.getAttribute("aria-label"), "Remove value 1.2");
 
         click(second!);
 
@@ -862,6 +862,51 @@ describe("working without a mouse", () => {
 
         assert.ok(title.id);
         assert.equal(group.getAttribute("aria-labelledby"), title.id);
+    });
+
+    it("names every control so that no two are alike, numbering conditions across the whole filter", () => {
+        const page = render(
+            doc(
+                condition("Name", "In", ["a", "b"]),
+                { type: "group", connector: "Or", items: [condition("Age", "Between", ["20", "30"])] },
+                { type: "group", connector: "And", collection: "Contacts", items: [condition("Value", "StartsWith", ["0"])] },
+                { type: "group", connector: "And", collection: "Contacts", match: "All", items: [condition("Value", "EndsWith", ["9"])] },
+            ),
+        );
+        const label = (selector: string) => all(page.root, selector).map((e) => e.getAttribute("aria-label"));
+        const text = (selector: string) => all(page.root, selector).map((e) => e.textContent);
+
+        assert.deepEqual(label("[data-eb-field]"), ["Property 1", "Property 2", "Property 3", "Property 4"]);
+        assert.deepEqual(label("[data-eb-remove]"), ["Remove condition 1", "Remove condition 2", "Remove condition 3", "Remove condition 4"]);
+        assert.deepEqual(label("[data-eb-values] [data-eb-control]"), ["Value 1.1", "Value 1.2", "From 2", "To 2", "Value 3", "Value 4"]);
+        assert.deepEqual(label("[data-eb-connector]"), [
+            "How Condition 1 connects to the next",
+            "How Group 1 connects to the next",
+            "How Contacts connects to the next",
+        ]);
+        // A group's footer comes after the groups inside it
+        assert.deepEqual(text("[data-eb-add-condition]"), [
+            "Add condition to Group 1",
+            "Add condition to Contacts",
+            "Add condition to Contacts 2",
+            "Add condition to Conditions",
+        ]);
+        assert.deepEqual(text("[data-eb-add-group]").at(-1), "Add group to Conditions");
+        assert.deepEqual(text("[data-eb-remove-group]").slice(1), ["Remove Group 1", "Remove Contacts", "Remove Contacts 2"]);
+        assert.deepEqual(label("[data-eb-group-match]").slice(2), ["How many of the items: Contacts", "How many of the items: Contacts 2"]);
+    });
+
+    it("names a collection's group with the choice of any or every item, and renames it when that changes", () => {
+        const page = render(
+            doc({ type: "group", connector: "And", collection: "Contacts", items: [condition("Value", "StartsWith", ["0"])] }),
+        );
+        const group = all(page.root, "[data-eb-group]")[1]!;
+
+        assert.equal(group.getAttribute("aria-label"), "Any item of Contacts where");
+
+        choose(one(group, "[data-eb-group-match]"), "All");
+
+        assert.equal(group.getAttribute("aria-label"), "Every item of Contacts where");
     });
 
     it("points the options toggle at the options it opens", () => {

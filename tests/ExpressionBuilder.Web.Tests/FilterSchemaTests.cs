@@ -392,7 +392,7 @@ public class FilterSchemaTests
         Assert.Equal("text", name.GetProperty("input").GetString());
         Assert.False(name.TryGetProperty("step", out _));
         Assert.Equal(
-            "Add condition",
+            "Add condition to {0}",
             root.GetProperty("labels").GetProperty("addCondition").GetString()
         );
         Assert.Equal(

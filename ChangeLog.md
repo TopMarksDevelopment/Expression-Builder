@@ -35,7 +35,16 @@ All notable changes to this project will be documented in this file.
 
 ### Package: TopMarksDevelopment.ExpressionBuilder.Web
 
+#### Changed
+
+-   `FilterBuilderLabels.AddCondition`, `AddGroup`, `RemoveGroup` and `Connector` are now formats: `{0}` is the name of the group (`Add condition to {0}`, `Add group to {0}`, `Remove {0}`) or, for `Connector`, of the item it follows (`How {0} connects to the next`). An app that sets its own text keeps working, but its buttons and connectors do not say which group or item they belong to until the text has a `{0}`
+-   The script now writes the text of a group's `remove-group`, `add-condition` and `add-group` buttons, as it does the group's heading, so a customised view's text for them is replaced by the label
+-   A group in brackets is headed by its number (`Group 2`), and a collection's group is named with the choice of any or every item (`Every item of Reviews where`), renamed when that changes
+-   The path above a condition's property list is no longer labelled `Property` in the view; its buttons say where each one goes
+
 #### Fixed
+
+-   Controls in different groups had the same name, so a screen reader's list of elements, the VoiceOver rotor and voice control ("click Remove condition 1") could not tell them apart: numbering restarted in every group, and a group's buttons, the connectors and the values were not numbered at all. Conditions are now numbered across the whole filter, a value takes its condition's number (`Value 3`, `Value 3.2`), the options button and the choice of any or every item say whose they are, and a group's buttons and the connectors name their group or item
 
 -   Choosing a collection of plain values (such as a list of tags) for a condition sent focus to the top of the page, as did a mistake found in one when the form was posted: focus went to the condition's property list, which is hidden for such a collection. Focus now goes to the first control that is not hidden or disabled
 -   Arrowing through a condition's property list acted on every option it passed: the first collection turned the row into a group and the first relationship replaced the list, so the options below them could not be reached with the arrow keys, and typing a relationship's name followed it part way through (WCAG 3.2.2, On Input). A collection or relationship reached with the arrow keys or by typing now waits until it is committed with Enter or by leaving the list; one chosen with the mouse, or in an opened list, acts at once, and plain properties act as they did

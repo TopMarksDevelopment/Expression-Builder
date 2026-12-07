@@ -12,7 +12,10 @@ public sealed class FilterBuilderLabels
     /// <summary>Heading of the top level group.</summary>
     public string Conditions { get; set; } = "Conditions";
 
-    /// <summary>Label of a group of conditions in brackets.</summary>
+    /// <summary>
+    /// Label of a group of conditions in brackets. The script numbers it by its place among the bracketed groups of the
+    /// filter (<c>Group 2</c>), as it is also the name the group's buttons give it.
+    /// </summary>
     public string Group { get; set; } = "Group";
 
     /// <summary>
@@ -23,7 +26,10 @@ public sealed class FilterBuilderLabels
     /// </summary>
     public string CollectionGroup { get; set; } = "of {0} where";
 
-    /// <summary>Label of the choice between any item and every item of a collection.</summary>
+    /// <summary>
+    /// Label of the choice between any item and every item of a collection. The script adds the group's name
+    /// (<c>How many of the items: Reviews</c>).
+    /// </summary>
     public string GroupMatch { get; set; } = "How many of the items";
 
     /// <summary>Choice for a collection group: it is enough for one item to match.</summary>
@@ -35,11 +41,17 @@ public sealed class FilterBuilderLabels
     /// <summary>Shown in an empty group.</summary>
     public string EmptyGroup { get; set; } = "Add a condition to this group.";
 
-    /// <summary>Button that adds a condition.</summary>
-    public string AddCondition { get; set; } = "Add condition";
+    /// <summary>
+    /// Button that adds a condition to a group. <c>{0}</c> is the group's name, so the buttons of different groups can be
+    /// told apart when they are listed by name: <see cref="Conditions"/> for the top level, <see cref="Group"/> and its
+    /// number for a group in brackets, and the collection (<c>Reviews</c>) for a collection's group.
+    /// </summary>
+    public string AddCondition { get; set; } = "Add condition to {0}";
 
-    /// <summary>Button that adds a group.</summary>
-    public string AddGroup { get; set; } = "Add group";
+    /// <summary>
+    /// Button that adds a group inside a group. <c>{0}</c> is the group's name, as for <see cref="AddCondition"/>.
+    /// </summary>
+    public string AddGroup { get; set; } = "Add group to {0}";
 
     /// <summary>Heading of the properties in the list of choices.</summary>
     public string Properties { get; set; } = "Properties";
@@ -65,8 +77,10 @@ public sealed class FilterBuilderLabels
     /// <summary>Button that removes a condition.</summary>
     public string RemoveCondition { get; set; } = "Remove condition";
 
-    /// <summary>Button that removes a group.</summary>
-    public string RemoveGroup { get; set; } = "Remove group";
+    /// <summary>
+    /// Button that removes a group. <c>{0}</c> is the group's name, as for <see cref="AddCondition"/>.
+    /// </summary>
+    public string RemoveGroup { get; set; } = "Remove {0}";
 
     /// <summary>Joins two conditions where both must match.</summary>
     public string And { get; set; } = "And";
@@ -74,8 +88,12 @@ public sealed class FilterBuilderLabels
     /// <summary>Joins two conditions where either can match.</summary>
     public string Or { get; set; } = "Or";
 
-    /// <summary>Label of the connector between conditions.</summary>
-    public string Connector { get; set; } = "How this connects to the next";
+    /// <summary>
+    /// Label of the connector between an item of a group and the next. <c>{0}</c> is the name of the item it follows:
+    /// <see cref="Operation"/> and the condition's number (<c>Condition 3</c>), or a group's name as for
+    /// <see cref="AddCondition"/>.
+    /// </summary>
+    public string Connector { get; set; } = "How {0} connects to the next";
 
     /// <summary>Label of the property choice.</summary>
     public string Field { get; set; } = "Property";
@@ -89,7 +107,10 @@ public sealed class FilterBuilderLabels
     /// <summary>Prompt of the condition choice.</summary>
     public string OperationPlaceholder { get; set; } = "Choose a condition…";
 
-    /// <summary>Label of a value.</summary>
+    /// <summary>
+    /// Label of a value. The script adds the condition's number (<c>Value 3</c>) and, when the condition has several
+    /// values, the value's place among them (<c>Value 3.2</c>).
+    /// </summary>
     public string Value { get; set; } = "Value";
 
     /// <summary>Label of the first value of a range.</summary>
@@ -101,7 +122,7 @@ public sealed class FilterBuilderLabels
     /// <summary>Button that adds another value.</summary>
     public string AddValue { get; set; } = "Add value";
 
-    /// <summary>Button that removes a value.</summary>
+    /// <summary>Button that removes a value. The script numbers it as it does <see cref="Value"/>.</summary>
     public string RemoveValue { get; set; } = "Remove value";
 
     /// <summary>Button that shows the advanced options of a condition.</summary>
