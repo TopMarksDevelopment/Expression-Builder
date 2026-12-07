@@ -215,28 +215,40 @@ public sealed class FilterBuilderOptions
     )
     {
         foreach (var property in properties)
-        {
-            var body = property.Body is UnaryExpression { Operand: var inner }
-                ? inner
-                : property.Body;
+            _excluded.Add(
+                PropertyOf(
+                    property,
+                    "Each expression must be a property, such as p => p.Name",
+                    nameof(properties)
+                )
+            );
 
-            if (
-                body
-                is not MemberExpression
+        return this;
+    }
+
+    /// <summary>
+    /// The property that an expression such as <c>p => p.Name</c> reads.
+    /// </summary>
+    /// <exception cref="ArgumentException">It is not a property of the parameter</exception>
+    internal static PropertyInfo PropertyOf(
+        LambdaExpression expression,
+        string message,
+        string parameterName
+    )
+    {
+        var body = expression.Body is UnaryExpression { Operand: var inner }
+            ? inner
+            : expression.Body;
+
+        return
+            body
+                is MemberExpression
                 {
                     Member: PropertyInfo info,
                     Expression: ParameterExpression,
                 }
-            )
-                throw new ArgumentException(
-                    "Each expression must be a property, such as p => p.Name",
-                    nameof(properties)
-                );
-
-            _excluded.Add(info);
-        }
-
-        return this;
+            ? info
+            : throw new ArgumentException(message, parameterName);
     }
 
     internal bool IsExcluded(PropertyInfo property) =>
