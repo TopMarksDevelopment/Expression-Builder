@@ -31,14 +31,32 @@ public class FilterBuilderViewComponent(IOptions<FilterBuilderOptions> defaults)
         options ??= defaults.Value;
 
         return View(
-            new FilterBuilderViewModel
-            {
-                Id = id ?? "eb-" + Guid.NewGuid().ToString("N")[..8],
-                Name = name,
-                Json = json,
-                SchemaJson = FilterSchema.For(modelType, options).ToJson(),
-                Labels = options.Labels,
-            }
+            ViewModel(name, FilterSchema.For(modelType, options), json, id)
         );
     }
+
+    /// <summary>
+    /// What the view shows for a schema that was already built, such as the report builder's schema
+    /// for one user and root. Rendering <c>Components/FilterBuilder/Default</c> with it gives the same
+    /// markup as <see cref="Invoke"/> gives for the class.
+    /// </summary>
+    /// <remarks>
+    /// Internal rather than a second <c>Invoke</c>: a view component may have only one, and a public
+    /// view component of its own would be API that 1.0 freezes for a caller in this assembly.
+    /// </remarks>
+    internal static FilterBuilderViewModel ViewModel(
+        string name,
+        FilterSchema schema,
+        string? json = null,
+        string? id = null
+    ) =>
+        new()
+        {
+            Id = id ?? "eb-" + Guid.NewGuid().ToString("N")[..8],
+            Name = name,
+            Json = json,
+            SchemaJson = schema.ToJson(),
+            // The schema's labels are the options' labels (SchemaBuilder keeps the same instance)
+            Labels = schema.Labels,
+        };
 }
