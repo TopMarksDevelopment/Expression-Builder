@@ -21,8 +21,8 @@ updates:
               patterns:
                   - "Microsoft.EntityFrameworkCore*"
       ignore:
-          # The generator must not reference a newer Roslyn than the compiler in the SDK global.json requires
-          # (CS9057): 10.0.4xx SDKs ship 5.9. Raise this with global.json (see Directory.Packages.props).
+          # The generator and the public API analyzer must not reference a newer Roslyn than the compiler in the SDK
+          # global.json requires (CS9057): 10.0.4xx SDKs ship 5.9. Raise this with global.json (see Directory.Packages.props).
           - dependency-name: "Microsoft.CodeAnalysis.*"
             versions: [">= 5.10"]
           # The packages target net10.0, so the .NET packages stay on its 10.0 servicing line

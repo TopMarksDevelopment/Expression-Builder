@@ -40,6 +40,19 @@
     <ExpressionBuilderBlurb>ExpressionBuilder allows you to easily build a filter that can be applied to lists and database queries (even dynamically). Packed with features, you can: easily convert API requests into expressions, save and re-run filters, have `NULL` checks done automatically, build complex queries with groups and so much more!</ExpressionBuilderBlurb>
   </PropertyGroup>
 
+  <!--
+    Every package declares its public API in PublicAPI.Shipped.txt (what a release published) and
+    PublicAPI.Unshipped.txt (what has changed since), and a change the files do not list is a warning
+    (RS0016, RS0017), so an error in CI. How to accept one: docs/standards/testing.md. Items are
+    evaluated after every property, so this sees the IsPackable the generator's project sets.
+  -->
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <PackageReference
+      Include="Microsoft.CodeAnalysis.PublicApiAnalyzers"
+      PrivateAssets="all"
+    />
+  </ItemGroup>
+
   <ItemGroup>
     <None
       Include="$(PackageReadmeSource)"
