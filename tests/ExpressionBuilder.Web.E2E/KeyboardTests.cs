@@ -337,5 +337,48 @@ public class KeyboardTests(SampleApp app)
             .ToBeVisibleAsync();
         await Expect(page.GetByLabel("Condition 1", new() { Exact = true }))
             .ToBeVisibleAsync();
+
+        // An elements list, a rotor or voice control lists controls by name alone, so with groups on the page (a
+        // bracketed group, and a group on a collection) and a path through a relationship, no two share a name
+        page = await app.OpenAsync(engine, "/Products?preset=true");
+        builder = new Builder(page);
+
+        row = await builder.AddConditionAsync();
+        await Builder.FillAsync(row, "Supplier");
+        await Expect(row.Locator("[data-eb-path]")).ToBeVisibleAsync();
+
+        var names = NamedControls(
+            await page.Locator("[data-eb-root]").AriaSnapshotAsync()
+        );
+        var shared = names
+            .GroupBy(n => n.Name)
+            .Where(g => g.Count() > 1)
+            .Select(g =>
+                $"{g.Count()} × \"{g.Key}\" ({string.Join(", ", g.Select(n => n.Role).Distinct())})"
+            )
+            .ToList();
+
+        Assert.True(
+            shared.Count == 0,
+            "Controls that share a name:\n" + string.Join("\n", shared)
+        );
     }
+
+    /// <summary>
+    /// Every named node of an accessibility snapshot but the options of a list, which repeat from one list to the
+    /// next and are reached through their list.
+    /// </summary>
+    static List<(string Role, string Name)> NamedControls(string snapshot) =>
+        [
+            .. snapshot
+                .Split('\n')
+                .Select(line =>
+                    System.Text.RegularExpressions.Regex.Match(
+                        line,
+                        """^\s*- (\w+) "((?:[^"\\]|\\.)*)"(?: \[[^\]]*\])*(?::.*)?$"""
+                    )
+                )
+                .Where(m => m.Success && m.Groups[1].Value != "option")
+                .Select(m => (m.Groups[1].Value, m.Groups[2].Value)),
+        ];
 }
