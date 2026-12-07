@@ -179,7 +179,7 @@ export class FilterBuilder {
 
         this.#focusAfterRender = undefined;
         this.#focusFallback = undefined;
-        (focus?.querySelector<HTMLElement>("select, input, button") ?? fallback)?.focus();
+        ((focus && firstControl(focus)) ?? fallback)?.focus();
     }
 
     /**
@@ -892,7 +892,7 @@ export class FilterBuilder {
                 const first = this.#issues[0];
                 const element = first && this.#elements.get(first.node);
 
-                element?.querySelector<HTMLElement>("select, input, button")?.focus();
+                (element && firstControl(element))?.focus();
             }
         });
 
@@ -914,6 +914,16 @@ function query<T extends HTMLElement = HTMLElement>(scope: ParentNode, selector:
         );
 
     return found;
+}
+
+/**
+ * The first control in an element that can take focus. One that is hidden or disabled ignores focus() and leaves
+ * it on the page, as the property list of a collection of plain values does.
+ */
+function firstControl(scope: HTMLElement): HTMLElement | undefined {
+    return [...scope.querySelectorAll<HTMLElement>("select, input, button")].find(
+        (control) => !control.closest("[hidden]") && !control.matches(":disabled"),
+    );
 }
 
 function template(root: HTMLElement, name: string): HTMLTemplateElement {

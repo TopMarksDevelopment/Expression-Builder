@@ -808,6 +808,25 @@ describe("working without a mouse", () => {
         assert.notEqual(active(page), page.document.body);
     });
 
+    it("puts focus on the condition list when a collection of plain values is chosen, as there is no property to choose", () => {
+        const page = render();
+
+        choose(one(addCondition(page), "[data-eb-field]"), "collection:Tags");
+
+        assert.equal(active(page), one(conditions(page)[0]!, "[data-eb-operation]"));
+    });
+
+    it("puts focus on a control that can be seen when a mistake is in a collection of plain values", () => {
+        const page = render();
+
+        choose(one(addCondition(page), "[data-eb-field]"), "collection:Tags");
+        page.document.body.focus();
+        page.form.addEventListener("submit", (e) => e.preventDefault());
+        page.form.dispatchEvent(new page.dom.window.Event("submit", { cancelable: true, bubbles: true }));
+
+        assert.equal(active(page), one(conditions(page)[0]!, "[data-eb-operation]"));
+    });
+
     it("puts focus on the value that took the place of one that was removed", () => {
         const page = render();
         const row = addCondition(page);

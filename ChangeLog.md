@@ -33,6 +33,12 @@ All notable changes to this project will be documented in this file.
 
 -   `protobuf-net` is updated to 3.4.51
 
+### Package: TopMarksDevelopment.ExpressionBuilder.Web
+
+#### Fixed
+
+-   Choosing a collection of plain values (such as a list of tags) for a condition sent focus to the top of the page, as did a mistake found in one when the form was posted: focus went to the condition's property list, which is hidden for such a collection. Focus now goes to the first control that is not hidden or disabled
+
 ## [1.0.0-rc.2] - 2026-12-05
 
 <small>[Compare to previous release][comp:1.0.0-rc.2]</small>
