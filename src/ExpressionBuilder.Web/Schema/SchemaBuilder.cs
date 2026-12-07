@@ -9,7 +9,12 @@ using System.Text.RegularExpressions;
 /// <summary>
 /// Works out, by reflection, what of a class can be filtered and how.
 /// </summary>
-sealed partial class SchemaBuilder(FilterBuilderOptions options)
+/// <param name="options">The settings, which leave things out for everyone</param>
+/// <param name="access">What this user may see, if the schema is built for one (the report builder's rules)</param>
+sealed partial class SchemaBuilder(
+    FilterBuilderOptions options,
+    SchemaAccess? access = null
+)
 {
     static readonly HashSet<Type> IntegralTypes =
     [
@@ -147,10 +152,14 @@ sealed partial class SchemaBuilder(FilterBuilderOptions options)
         var propertyType = property.PropertyType;
 
         if (TryGetCollectionItem(propertyType, out var itemType))
-            fields.Add(CollectionField(path, label, itemType));
+        {
+            // A collection of a class the user may not see would lead to it
+            if (!IsHidden(itemType))
+                fields.Add(CollectionField(path, label, itemType));
+        }
         else if (TryClassifyValue(propertyType, property, out var kind))
             fields.Add(ValueField(path, label, kind, propertyType));
-        else if (IsNavigation(propertyType))
+        else if (IsNavigation(propertyType) && !IsHidden(propertyType))
             // A relationship leads to the schema of the class it points to; a path follows them
             // one at a time, as far as MaxNavigationDepth allows
             fields.Add(
@@ -167,7 +176,14 @@ sealed partial class SchemaBuilder(FilterBuilderOptions options)
                 p.GetMethod is { IsPublic: true }
                 && p.GetIndexParameters().Length == 0
                 && !options.IsExcluded(p)
+                && (access?.AllowsProperty(type, p) ?? true)
             );
+
+    /// <summary>
+    /// Whether a class is one the user may not see, so that nothing leads to it.
+    /// </summary>
+    bool IsHidden(Type type) =>
+        access != null && IsNavigation(type) && !access.AllowsType(type);
 
     FieldSchema CollectionField(string path, string label, Type itemType)
     {
@@ -336,7 +352,7 @@ sealed partial class SchemaBuilder(FilterBuilderOptions options)
     /// <summary>
     /// A one-to-one relationship: a class of our own or the user's, not one of the framework's.
     /// </summary>
-    static bool IsNavigation(Type type) =>
+    internal static bool IsNavigation(Type type) =>
         !type.IsPrimitive
         && !type.IsPointer
         && !type.IsGenericTypeDefinition
