@@ -42,7 +42,7 @@ All notable changes to this project will be documented in this file.
     -   `ReportBuilderOptions`: `AddRoot<T>(key, label)`; `Restrict<T>(property, rule)` and `Restrict<T>(rule)`, which hide a property, or a whole class and everything that leads to it, from users a rule does not allow, wherever the class is reached; `Filter`, the filter's settings (30 conditions at most); and `Roots(context)`, the roots a user may use
     -   `ReportRootBuilder<T>`: `Source(ctx => query)` (required: the app's own scope, always applied first), `Key(x => x.Id)` (required) and `Authorise(ctx => …)`
     -   `ReportRoot` (`Key`, `Label`), `ReportContext` (the user and the request's services)
-    -   `ReportBuilderModel` (`Json`, `Build(context)`), `ReportBuildResult` (`Plan`, `Errors`, `Succeeded`) and `ReportPlan` (`Root`, `Source(context)`: the root's query with the user's filter as a `Where` of its own)
+    -   `ReportBuilderModel` (`Json`, `Build(context)`), `ReportBuildResult` (`Plan`, `Errors`, `Succeeded`) and `ReportPlan` (`Root`, `Source()`: the root's query with the user's filter as a `Where` of its own, always for the context the plan was built with, so a plan can't be run for another user)
     -   The posted report is a version 2 document (`version`, `root`, `filter`). Unlike version 1, a member it does not understand, at any level, refuses it, as do a member given twice and a `$type`. A root the user may not use is refused as one that does not exist, and a hidden property as a missing one
 
 #### Fixed

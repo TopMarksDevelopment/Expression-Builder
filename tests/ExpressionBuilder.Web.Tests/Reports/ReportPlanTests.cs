@@ -34,7 +34,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         List<int> Ids(IServiceProvider services)
         {
             var context = services.As(roles);
-            var rows = context.Plan(json).Source(context);
+            var rows = context.Plan(json).Source();
 
             return rows switch
             {
@@ -65,10 +65,10 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         var context = _database.As(Everyone);
         var accounts = context
             .Plan(Report("accounts", Cond("Name", "Equal", ["x"])))
-            .Source(context);
+            .Source();
         var orders = context
             .Plan(Report("orders", Cond("Reference", "Equal", ["x"])))
-            .Source(context);
+            .Source();
 
         Assert.Equal(typeof(Account), accounts.ElementType);
         Assert.Equal(typeof(Order), orders.ElementType);
@@ -210,7 +210,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         foreach (var services in new[] { _database, _memory })
         {
             var context = services.As();
-            var rows = context.Plan(TrueForEveryRow).Source(context);
+            var rows = context.Plan(TrueForEveryRow).Source();
 
             Assert.Equal(2, Queryable.Count((IQueryable<Account>)rows));
         }
@@ -222,7 +222,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
     public void FilterIsItsOwnWhere()
     {
         var context = _database.As();
-        var sql = context.Plan(TrueForEveryRow).Source(context).ToQueryString();
+        var sql = context.Plan(TrueForEveryRow).Source().ToQueryString();
         var where = sql[sql.IndexOf("WHERE", StringComparison.Ordinal)..];
 
         // The scope AND (a OR b OR c): the scope is never inside the user's Or
@@ -237,7 +237,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         var context = _database.As();
         var sql = context
             .Plan(Report("accounts", Cond("Name", "Equal", ["Alan Turing"])))
-            .Source(context)
+            .Source()
             .ToQueryString();
         var query = sql[sql.IndexOf("SELECT", StringComparison.Ordinal)..];
 
@@ -262,7 +262,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
                                     Cond("Name", "Equal", [name])
                                 )
                             )
-                            .Source(context)
+                            .Source()
                 ).Select(a => a.Id),
             ];
 
@@ -285,12 +285,43 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         var context = _database.As();
         var rows = await context
             .Plan(Report("accounts", Cond("Age", "GreaterThan", ["38"])))
-            .Source(context)
+            .Source()
             .Cast<object>()
             .Take(50)
             .ToListAsync();
 
         Assert.Equal(1, Assert.IsType<Account>(Assert.Single(rows)).Id);
+    }
+
+    [Fact(
+        DisplayName = "A plan runs only with the context it was built for: the one whose user it was checked for"
+    )]
+    public void PlanKeepsItsContext()
+    {
+        var given = new List<ReportContext>();
+        var services = ReportSetup.Services(new MemoryData(shop), r =>
+            r.AddRoot<Account>("accounts", "Accounts")
+                .Source(ctx =>
+                {
+                    given.Add(ctx);
+                    return shop.Accounts.AsQueryable();
+                })
+                .Key(a => a.Id)
+        );
+        var finance = services.As(Finance);
+        var plan = finance.Plan(
+            Report("accounts", Cond("Name", "Equal", ["x"]))
+        );
+
+        // Another user's context exists, but there is no way to hand it to the plan
+        _ = services.As();
+        plan.Source();
+        plan.Source();
+
+        Assert.Equal([finance, finance], given);
+        Assert.DoesNotContain(typeof(ReportPlan).GetMethods(), m =>
+            m.GetParameters().Any(p => p.ParameterType == typeof(ReportContext))
+        );
     }
 
     [Fact(
@@ -307,7 +338,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         var plan = context.Plan(Report("broken"));
 
         var error = Assert.Throws<InvalidOperationException>(() =>
-            plan.Source(context)
+            plan.Source()
         );
 
         Assert.Contains("\"broken\"", error.Message);

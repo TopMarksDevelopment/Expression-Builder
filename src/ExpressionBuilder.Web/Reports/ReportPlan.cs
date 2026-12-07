@@ -8,10 +8,17 @@ using TopMarksDevelopment.ExpressionBuilder.Api;
 /// </summary>
 public sealed class ReportPlan
 {
-    internal ReportPlan(ReportRoot root, ICollection<IFilterItem> filter)
+    readonly ReportContext _context;
+
+    internal ReportPlan(
+        ReportRoot root,
+        ICollection<IFilterItem> filter,
+        ReportContext context
+    )
     {
         Root = root;
         Filter = filter;
+        _context = context;
     }
 
     /// <summary>
@@ -25,19 +32,13 @@ public sealed class ReportPlan
     internal ICollection<IFilterItem> Filter { get; }
 
     /// <summary>
-    /// The rows of the report: the root's source for this request, then the filter, as a <c>Where</c> of its own
-    /// so it can only narrow the source. It is not run: run it as you run any query, such as with
-    /// <c>ToListAsync</c>.
+    /// The rows of the report: the root's source, then the filter, as a <c>Where</c> of its own so it can only
+    /// narrow the source. It is not run: run it as you run any query, such as with <c>ToListAsync</c>.
     /// </summary>
-    /// <param name="context">
-    /// The request the plan was built for. The filter was checked for its user, so don't build a plan for one user
-    /// and use it for another.
-    /// </param>
+    /// <remarks>
+    /// It always uses the <see cref="ReportContext"/> the plan was built with, because the filter was checked for
+    /// that user: a plan can't be run for anyone else. Build a plan for each request.
+    /// </remarks>
     /// <returns>An <see cref="IQueryable{T}"/> of the root's class</returns>
-    public IQueryable Source(ReportContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        return Root.Query(context, Filter);
-    }
+    public IQueryable Source() => Root.Query(_context, Filter);
 }

@@ -21,7 +21,7 @@ are in [architecture/report-builder.md](architecture/report-builder.md).
 - For each request, the report builder builds the root's [filter schema](web-filter-builder.md#how-it-works) **for that
   user**, leaving out what your rules say they may not see. That schema is the only gate: a posted report can only use what
   is in it.
-- A checked report is a `ReportPlan`. `plan.Source(context)` is your source with the user's filter applied after it, as a
+- A checked report is a `ReportPlan`. `plan.Source()` is your source with the user's filter applied after it, as a
   `Where` of its own, so the filter can narrow your query but never widen it. You run it, as you run any query.
 
 ## Register what can be reported on
@@ -98,7 +98,7 @@ public class ReportPage(ReportBuilderOptions reports) : PageModel
             return Page();
         }
 
-        Rows = await result.Plan!.Source(context).Cast<object>().Take(50).ToListAsync(HttpContext.RequestAborted);
+        Rows = await result.Plan!.Source().Cast<object>().Take(50).ToListAsync(HttpContext.RequestAborted);
 
         return Page();
     }
@@ -106,8 +106,9 @@ public class ReportPage(ReportBuilderOptions reports) : PageModel
 ```
 
 - `reports.Roots(context)` lists the roots this user may use, for links that choose one.
-- Build a plan for each request, and run it with the context it was built with: its filter was checked for that user.
-- `plan.Source(context)` is an `IQueryable` of the root's class; nothing has run yet. Use a read-only database login for
+- Build a plan for each request. It keeps the `ReportContext` it was built with and always runs with it, because its filter
+  was checked for that user: a plan can't be run for anyone else.
+- `plan.Source()` is an `IQueryable` of the root's class; nothing has run yet. Use a read-only database login for
   reports if you can.
 
 ## The posted format

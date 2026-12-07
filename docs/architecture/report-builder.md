@@ -559,7 +559,9 @@ lets a document gain `totals`, `groupBy` or computed columns later without a ver
 
 *Delivers:* `AddReportBuilder`, `AddRoot<T>(key, label)` with `Source`, `Key`, `Authorise`, `Restrict`, `Exclude`; the roots a
 user may use; `FilterSchema` built for a user and a root; `ReportBuilderModel.Build(context)` that returns a `ReportPlan` holding
-the checked filter; `plan.Source(context)`, the scoped and filtered query for the root as an untyped `IQueryable`. Useful alone:
+the checked filter; `plan.Source()`, the scoped and filtered query for the root as an untyped `IQueryable`. (Not
+`Source(context)`: the plan keeps the context it was checked for, so it can't be run for another user;
+decided on review of slice a, 2026-12-07. Slice d's `Compose` should follow it.) Useful alone:
 a page that filters one of several classes and shows the entities.
 
 *Tests:*

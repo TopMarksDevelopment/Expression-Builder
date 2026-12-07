@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 /// if (!result.Succeeded)
 ///     return BadRequest(result.Errors);
 ///
-/// var rows = await result.Plan!.Source(context).Cast&lt;object&gt;().Take(50).ToListAsync();
+/// var rows = await result.Plan!.Source().Cast&lt;object&gt;().Take(50).ToListAsync();
 /// </code>
 /// </example>
 public sealed class ReportBuilderModel
@@ -93,7 +93,7 @@ public sealed class ReportBuilderModel
         ).Compile(document.Filter, "filter");
 
         return new ReportBuildResult(
-            filter == null ? null : new ReportPlan(root, filter),
+            filter == null ? null : new ReportPlan(root, filter, context),
             errors
         );
     }
