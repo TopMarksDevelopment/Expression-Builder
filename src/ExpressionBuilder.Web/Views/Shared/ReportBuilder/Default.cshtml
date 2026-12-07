@@ -1,0 +1,35 @@
+@using TopMarksDevelopment.ExpressionBuilder.Web
+@model ReportBuilderViewModel
+@*
+    The markup of the report builder: the roots this user may use, then the filter builder for the current one.
+
+    To change how it looks, copy this file to Views/Shared/ReportBuilder/Default.cshtml in your own app (or
+    Pages/Shared/ReportBuilder/Default.cshtml for Razor Pages) and edit it: your copy is used instead of this one.
+    Change classes, wrapping elements and text freely, but keep the data-eb-* attributes - they are how the script
+    finds each part. The filter is the filter builder's own view, which can be replaced on its own.
+*@
+@{
+    var l = Model.Labels;
+}
+<div class="eb eb-report" id="@Model.Id" data-eb-report-builder data-eb-confirm="@l.ConfirmChange">
+    @if (Model.Current == null || Model.Filter == null)
+    {
+        <p class="eb-report-none">@l.NoRoots</p>
+    }
+    else
+    {
+        <input type="hidden" name="@Model.Name" data-eb-report-input data-eb-report-root="@Model.Current.Key" />
+
+        @* Links, not a list in the form: choosing a root is a page of its own, and a list would post the filter in the address *@
+        <nav class="eb-report-picker" aria-label="@l.ReportOn">
+            <ul class="eb-report-roots">
+                @foreach (var root in Model.Roots)
+                {
+                    <li><a class="eb-report-root" href="?root=@root.Key" aria-current="@(root == Model.Current ? "page" : null)" data-eb-report-link>@root.Label</a></li>
+                }
+            </ul>
+        </nav>
+
+        @await Html.PartialAsync("Components/FilterBuilder/Default", Model.Filter)
+    }
+</div>

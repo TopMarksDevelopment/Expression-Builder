@@ -14,6 +14,9 @@ static class BuilderAssets
     const string FilterRendered =
         "TopMarksDevelopment.ExpressionBuilder.Web.Assets";
 
+    const string ReportRendered =
+        "TopMarksDevelopment.ExpressionBuilder.Web.ReportAssets";
+
     // Cache busting: a new version of the package means new files
     static readonly string? Version = typeof(BuilderAssets)
         .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
@@ -27,6 +30,10 @@ static class BuilderAssets
             $"<link rel=\"stylesheet\" href=\"{Url(context, "css/filter-builder.css")}\" />"
                 + Script(context, "js/filter-builder.js")
         );
+
+    /// <summary>The report builder's script, unless the page has it already.</summary>
+    public static IHtmlContent ReportBuilder(ViewContext context) =>
+        Once(context, ReportRendered, Script(context, "js/report-builder.js"));
 
     static string Url(ViewContext context, string path) =>
         new Microsoft.AspNetCore.Mvc.Routing.UrlHelper(context).Content(
