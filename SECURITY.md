@@ -32,6 +32,8 @@ The library turns descriptions of a filter into expressions that run against you
 | Filters you build in code                                   | Yes                     |                                                                                                                                        |
 | A filter's own JSON or protobuf (`JsonSerializer`, `DeserializeFrom`) | **Only from storage you trust** | The JSON names a CLR type for each value (`propertyType`) and an operation or manipulator by name. Don't deserialise it from a request. |
 | What the web filter builder posts (`FilterBuilderModel.Json`) | **No**                 | Plain text only. Properties, operations and values are validated against the schema before anything is built; see below.               |
+| What the report builder posts (`ReportBuilderModel.Json`)   | **No**                  | A root key, property paths and text only, checked against a schema built for the user who posted it; see below.                         |
+| A report root key                                           | Looked up, never resolved | Found among the roots the app registered and this user may use; never a type name.                                                     |
 | Operation and manipulator names                             | Looked up, never created | `OperationRegistry`/`ManipulatorRegistry` only return types that implement the interface. A _method_ manipulator (`x => x.Name.Trim()`) is stored as a CLR type and method name and run on the value; static methods are refused when a filter is read, but that is a second reason to treat the library's own JSON as trusted-only. |
 
 ### Operations and manipulators of your own
@@ -52,11 +54,26 @@ to text only; and the sizes of a filter (conditions, values, value length, group
 (`FilterBuilderOptions`). Posted text is never rendered as markup, and the form is protected by ASP.NET Core's anti-forgery token
 in the usual way.
 
+### What the report builder enforces
+
+A root is chosen by its key among the roots the app registered (`AddReportBuilder`) and this user may use (`Authorise`, and
+any `Restrict<T>` on its class). The root's schema is built for the user on every request, leaving out what `Restrict<T>` says
+they may not see, wherever that class is reached; the report's filter is checked against that schema and nothing else. A member
+of the posted report that is not understood, at any level, a member given twice and a `$type` refuse it. The root's source is
+applied first and the user's filter as a `Where` of its own, so a filter can only narrow it. A root the user may not use and
+one that does not exist get the same refusal, as do a hidden property and a missing one. The filter's limits apply (a report
+allows 30 conditions), and the library caches no schema, plan or result.
+
 ### What it can't decide for you
 
 Which properties are safe to search. Being able to filter on a value reveals it ("Cost over 10", "Token starts with a"), even if it
 is never displayed. Mark such properties `[FilterBuilderIgnore]` (or `options.Exclude<T>(…)`), and apply your own authorisation to
 the data being filtered (`db.Orders.Where(mine).Where(filter)`) — a filter narrows a query, it must never be what widens it.
+
+For the report builder, the same holds for each root, and more is the app's job: **the scope** (`Source`: tenant, soft delete,
+the rows a user may see, `AsNoTracking`); **related rows** (an order's customer is not scoped by the orders' source, so use the
+`DbContext`'s global query filters on entities reached through a relationship); **which properties and classes to restrict**
+(`Restrict<T>`, `[FilterBuilderIgnore]`, `Exclude<T>`); and, ideally, a **read-only database login** for reports.
 
 A filter can also be expensive. The limits above bound the size of one, but a database should still have a command timeout and the
 page should be rate limited like any other search.

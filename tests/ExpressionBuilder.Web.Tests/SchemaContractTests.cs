@@ -15,7 +15,7 @@ using TopMarksDevelopment.ExpressionBuilder.Web;
 [Collection("Operation catalog")]
 public class SchemaContractTests
 {
-    static string FixturePath()
+    internal static string FixturePath()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
@@ -61,11 +61,11 @@ public class SchemaContractTests
         Assert.Equal(Normalise(current), Normalise(File.ReadAllText(path)));
     }
 
-    static string Format(string json) =>
+    internal static string Format(string json) =>
         JsonSerializer.Serialize(
             JsonDocument.Parse(json).RootElement,
             new JsonSerializerOptions { WriteIndented = true }
         ) + "\n";
 
-    static string Normalise(string text) => text.Replace("\r\n", "\n");
+    internal static string Normalise(string text) => text.Replace("\r\n", "\n");
 }

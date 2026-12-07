@@ -209,9 +209,9 @@ public class ResolveColumnsBenchmarks
 }
 
 /// <summary>
-/// What a hook that decides, for each property, whether the current user may see it adds to making a schema. The hook is
-/// not in the library yet; this is the work such a hook would do on its own (a lookup of the rule for a property, and of
-/// the permission among the user's), for every property of every class in the schema of <see cref="Large"/>.
+/// What a hook that decides, for each property, whether the current user may see it adds to making a schema: on its own
+/// (a lookup of the rule for a property, and of the permission among the user's, for every property of every class in
+/// the schema of <see cref="Large"/>), and inside the schema builder, as the report builder's <c>SchemaAccess</c>.
 /// </summary>
 [MemoryDiagnoser]
 public class AuthorisationHookBenchmarks
@@ -220,6 +220,8 @@ public class AuthorisationHookBenchmarks
     Dictionary<PropertyInfo, string> _rules = [];
     HashSet<string> _permissions = [];
     Func<PropertyInfo, bool> _hook = null!;
+    SchemaAccess _access = null!;
+    readonly FilterBuilderOptions _options = new();
 
     [GlobalSetup]
     public void Setup()
@@ -246,6 +248,7 @@ public class AuthorisationHookBenchmarks
         _hook = p =>
             !_rules.TryGetValue(p, out var permission)
             || _permissions.Contains(permission);
+        _access = new SchemaAccess(_ => true, (_, p) => _hook(p));
 
         Console.WriteLine(
             $"[{_properties.Length} properties, {_rules.Count} with a rule]"
@@ -253,7 +256,13 @@ public class AuthorisationHookBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public FilterSchema SchemaWithoutHook() => FilterSchema.For<Large>();
+    public FilterSchema SchemaWithoutHook() =>
+        FilterSchema.For(typeof(Large), _options);
+
+    /// <summary>The schema built with the hook, as the report builder builds one for a user.</summary>
+    [Benchmark]
+    public FilterSchema SchemaWithHook() =>
+        FilterSchema.For(typeof(Large), _options, _access);
 
     /// <summary>Only the hook, called once for each property.</summary>
     [Benchmark]
