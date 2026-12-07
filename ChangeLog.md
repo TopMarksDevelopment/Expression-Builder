@@ -38,6 +38,7 @@ All notable changes to this project will be documented in this file.
 #### Fixed
 
 -   Choosing a collection of plain values (such as a list of tags) for a condition sent focus to the top of the page, as did a mistake found in one when the form was posted: focus went to the condition's property list, which is hidden for such a collection. Focus now goes to the first control that is not hidden or disabled
+-   Arrowing through a condition's property list acted on every option it passed: the first collection turned the row into a group and the first relationship replaced the list, so the options below them could not be reached with the arrow keys, and typing a relationship's name followed it part way through (WCAG 3.2.2, On Input). A collection or relationship reached with the arrow keys or by typing now waits until it is committed with Enter or by leaving the list; one chosen with the mouse, or in an opened list, acts at once, and plain properties act as they did
 
 ## [1.0.0-rc.2] - 2026-12-05
 

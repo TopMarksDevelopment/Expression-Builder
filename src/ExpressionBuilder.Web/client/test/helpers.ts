@@ -104,6 +104,26 @@ export function choose(element: Element, value: string): void {
     select.dispatchEvent(new element.ownerDocument.defaultView!.Event("change", { bubbles: true }));
 }
 
+/**
+ * Presses a key on a closed list, as a browser does: the key goes down, the list moves to the option it leads to
+ * (if any), "change" is fired if that is a different option, and the key comes up. jsdom moves nothing itself.
+ */
+export function press(element: Element, key: string, to?: string): void {
+    const select = element as HTMLSelectElement;
+    const { KeyboardEvent, Event } = element.ownerDocument.defaultView!;
+
+    select.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+
+    if (to !== undefined && to !== select.value) {
+        select.value = to;
+        assert.equal(select.value, to, `"${to}" is not one of the choices`);
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    select.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true }));
+}
+
 export function type(element: Element, text: string): void {
     const input = element as HTMLInputElement;
 

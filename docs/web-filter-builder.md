@@ -138,6 +138,9 @@ var result = search.Filter.Build<Product>(options.Value);
 - **Pick a collection** to turn the row into a group that filters the *items* of that collection ("Any item of Reviews
   where…"). A collection reached through relationships shows the way (`Customer › Orders`), and one inside another collection's group shows the whole chain (`Orders › Lines`), so a nested group says what it is about. The group's switch says whether
   *any* item has to satisfy it or *every* item does; *every* is also true of a collection with no items, as in LINQ.
+- **From the keyboard**, the arrow keys and typing a name move through the closed property list without acting on a
+  collection or relationship they pass: it waits until **Enter**, or until you leave the list. So every option can be reached
+  by arrowing, as screen-reader users often do. One chosen with the mouse, or in an opened list (Alt+Down), acts at once.
 - **Pick a condition** that suits the property: text offers *contains*, *starts with*, *is blank*…; numbers and dates
   offer *greater than*, *between*…; booleans and enums offer *equals*; anything that can be missing offers *is set*.
 - **Enter a value** with the right input: text, number, date, date and time, time, yes/no, or a list of an enum's members.
