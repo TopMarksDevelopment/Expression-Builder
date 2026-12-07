@@ -1,9 +1,10 @@
 # Report builder: design
 
-**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); no slice is built yet.** The code written for
-it so far is measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)) and the changes that come
-[before the first slice](#delivery-in-slices). Names of types and members below
-are illustrative. What the review decided is in [Decisions](#decisions); the review also asked how computed columns, totals,
+**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slice a is built
+([#52](https://github.com/TopMarksDevelopment/Expression-Builder/issues/52)), b to d are not.** Besides slice a, the code written
+for it is measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)) and the changes that come
+[before the first slice](#delivery-in-slices). Names of types and members below are illustrative, except where slice a has
+built them; the guide ([../report-builder.md](../report-builder.md)) has the real ones. What the review decided is in [Decisions](#decisions); the review also asked how computed columns, totals,
 custom tables and charts would fit, which is answered in [Outputs beyond columns](#outputs-beyond-columns).
 
 A report builder lets a user pick **what to report on** (one of several classes), build the filter for it with the existing
@@ -65,7 +66,7 @@ are the project owner's to make are marked **DECISION** and collected [at the en
 
 | Piece | Today | In the report builder |
 | --- | --- | --- |
-| `FilterSchema.For(Type, FilterBuilderOptions)` | Builds, by reflection, what of one class can be filtered. Since `rc.2` a class holds only its own properties, collections and relationships; a relationship leads to the schema of the class it points to ([Relationships](#relationships-and-paths-from-rc2)). About 95 µs for a 126-field class, measured **before** relationships were followed rather than copied: the schema now holds every class it can reach, so measure again with slice a. Not cached on purpose (`RESULTS.md`, "Not cached") | Used as it is, once per root per request. It gains one internal input: whether a property is allowed for this user |
+| `FilterSchema.For(Type, FilterBuilderOptions)` | Builds, by reflection, what of one class can be filtered. Since `rc.2` a class holds only its own properties, collections and relationships; a relationship leads to the schema of the class it points to ([Relationships](#relationships-and-paths-from-rc2)). About 95 µs and 105 KB for a 126-field class, measured **before** relationships were followed rather than copied. Measured again with slice a ([below](#6-the-schema-again-with-slice-a)): the same class is now 96 fields in 8 classes, 29.3 KB of JSON and 82.6 KB allocated. Not cached on purpose (`RESULTS.md`, "Not cached") | Used as it is, once per root per request. It gains one internal input: whether a property is allowed for this user |
 | `FilterCompiler` | Checks a posted filter against a schema and makes statements. Reflection is already used for the property type of each statement | Used as it is. One mechanical change first: a method that takes the parsed filter node, so the report document can hand it its `filter` |
 | `FilterBuilderModel.Build<T>` | The typed entry point | Unchanged. A report has its own model (`ReportBuilderModel`) with a non-generic `Build` |
 | `Filter<T>.ToExpression()` | Values become variables, so a database sends parameters | Used as it is. The report adds nothing that carries a user's value into a query except through it |
@@ -558,7 +559,9 @@ lets a document gain `totals`, `groupBy` or computed columns later without a ver
 
 *Delivers:* `AddReportBuilder`, `AddRoot<T>(key, label)` with `Source`, `Key`, `Authorise`, `Restrict`, `Exclude`; the roots a
 user may use; `FilterSchema` built for a user and a root; `ReportBuilderModel.Build(context)` that returns a `ReportPlan` holding
-the checked filter; `plan.Source(context)`, the scoped and filtered query for the root as an untyped `IQueryable`. Useful alone:
+the checked filter; `plan.Source()`, the scoped and filtered query for the root as an untyped `IQueryable`. (Not
+`Source(context)`: the plan keeps the context it was checked for, so it can't be run for another user;
+decided on review of slice a, 2026-12-07. Slice d's `Compose` should follow it.) Useful alone:
 a page that filters one of several classes and shows the entities.
 
 *Tests:*
@@ -763,7 +766,7 @@ the order, the tie-break, the page, and the `object[]` projection.
   3.8 µs for 23, taken from the end of a 126-field class (the slowest place; the lookup is a linear scan).
 - The per-user hook that decides whether a property is allowed, measured on its own (a dictionary lookup of the rule and a set
   lookup of the permission) for the 94 properties of the classes in the 126-field schema: **1.3 µs**, against 222 µs and 105 KB
-  to build that schema (0.6%). Not measured inside the schema builder, because it is not written.
+  to build that schema (0.6%). Measured inside the schema builder once it was written, in [section 6](#6-the-schema-again-with-slice-a).
 
 ### 3. A request through EF Core
 
@@ -848,7 +851,33 @@ ORDER BY "o0"."Placed" DESC, "o0"."Id"
 (That query was taken from the first version of the experiment, which filtered on `Total`, a `decimal`; see the note above.
 The `SELECT` list, the parameters and the join are the same with the later filter.)
 
-### 6. Not measured
+### 6. The schema again, with slice a
+
+Measured 2026-12-07 for [#52](https://github.com/TopMarksDevelopment/Expression-Builder/issues/52), in a cloud container: Intel
+Xeon @ 2.10 GHz, 4 vCPUs, Ubuntu 24.04, .NET SDK 10.0.404 (runtime 10.0.15), BenchmarkDotNet 0.15.8 default job. **Not a quiet
+machine**: the load average was about 6 on 4 vCPUs when it started, and the error bars are wide (standard deviation about 10%).
+It is a third machine, so its times are not comparable with the two above.
+
+```powershell
+cd tools/ExpressionBuilder.Benchmarks
+dotnet run -c Release -- --filter "*SchemaBenchmarks.Build" "*AuthorisationHookBenchmarks*"
+```
+
+| What | Time | Allocated |
+| --- | ---: | ---: |
+| `FilterSchema.For`, the large class (96 fields in 8 classes, 29.3 KB of JSON) | 148 µs (± 15 µs) | 82.6 KB |
+| `FilterSchema.For`, the small class (7 fields) | 22 µs (± 2 µs) | 17.6 KB |
+| The large class with a per-user rule on every property (`SchemaAccess`) | 160 µs (± 16 µs) | 81.3 KB |
+| The rule alone, for its 94 properties | 0.8 µs | 0 |
+
+- **Allocation, which load does not change, fell** from 105 KB (before relationships were followed, `RESULTS.md`) to 82.6 KB:
+  the schema no longer copies a related class's properties under dotted names. Time is not compared: the 95 µs was another
+  machine.
+- **The rule inside the builder** (`SchemaWithHook` against `SchemaWithoutHook`, same run) came to a ratio of 1.08 ± 0.14:
+  **inconclusive** on this machine. The rule alone is 0.8 µs, about 0.5% of building the schema, so it is not where a request's
+  time goes. Re-run on a quiet machine before quoting a ratio.
+
+### 7. Not measured
 
 The CSV writer and the results table (they are not written, and are bounded by the row caps, not by a request); deep offsets and
 `COUNT` over a large table (they depend on the database); a real database server (SQL Server, PostgreSQL), including how it caches

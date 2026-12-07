@@ -91,6 +91,7 @@ See [docs/standards/testing.md](docs/standards/testing.md).
 | `docs/architecture/report-builder.md`                      | The report builder design: decisions, slices, security     |
 | `docs/adding-an-operation.md`                              | Adding an operation (and its tests) step by step           |
 | `docs/web-filter-builder.md`                               | The Razor/MVC filter builder: guide and reference          |
+| `docs/report-builder.md`                                   | The report builder: guide and reference                    |
 | `docs/standards/{git,code-style,testing,docs-conventions}.md` | The mechanics behind the conventions above              |
 
 ## Engineering principles

@@ -1,0 +1,230 @@
+namespace TopMarksDevelopment.ExpressionBuilder.Web;
+
+using System.Linq.Expressions;
+using System.Text.RegularExpressions;
+
+/// <summary>
+/// The report builder's settings: what can be reported on (its roots), who may see what, and the filter builder's
+/// settings for its filter. They are given to
+/// <see cref="Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtensions.AddReportBuilder"/> once, at start-up, and can't be changed
+/// after it.
+/// </summary>
+/// <remarks>
+/// A posted report is untrusted input. It chooses a root by its key and a property by its path, and each is looked
+/// up in what is registered here, for the user who posted it; it never names a class.
+/// </remarks>
+public sealed partial class ReportBuilderOptions
+{
+    readonly List<(string Key, Func<ReportRoot> Build)> _added = [];
+    readonly List<(Type Type, Func<ReportContext, bool> Rule)> _typeRules = [];
+    readonly List<(
+        Type Type,
+        string Property,
+        Func<ReportContext, bool> Rule
+    )> _propertyRules = [];
+    IReadOnlyList<ReportRoot>? _roots;
+
+    internal ReportBuilderOptions() { }
+
+    /// <summary>
+    /// The settings of the report's filter: its operations, its text, what is left out for everyone (
+    /// <see cref="FilterBuilderOptions.Exclude{T}"/>) and its limits. A report allows 30 conditions, not the
+    /// filter builder's 100, as it is run more often than a search is.
+    /// </summary>
+    public FilterBuilderOptions Filter { get; } = new() { MaxConditions = 30 };
+
+    /// <summary>
+    /// Adds something that can be reported on.
+    /// </summary>
+    /// <typeparam name="T">The class whose rows are reported on</typeparam>
+    /// <param name="key">
+    /// What the browser posts to choose it: a lower-case letter, then up to 39 lower-case letters, digits or
+    /// hyphens, such as <c>orders</c>. A saved report names its root by it, so don't change it once used.
+    /// </param>
+    /// <param name="label">What to call it, such as <c>Orders</c></param>
+    /// <returns>A builder to give its <c>Source</c> and <c>Key</c> (both required) and who may use it</returns>
+    /// <exception cref="ArgumentException">The key is not in the form above, or is already used</exception>
+    /// <exception cref="InvalidOperationException">The settings are already registered</exception>
+    public ReportRootBuilder<T> AddRoot<T>(string key, string label)
+        where T : class
+    {
+        ThrowIfRegistered();
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(label);
+
+        if (!KeyPattern().IsMatch(key))
+            throw new ArgumentException(
+                $"\"{key}\" can't be the key of a report root: use a lower-case letter, then up to 39 lower-case letters, digits or hyphens, such as \"orders\".",
+                nameof(key)
+            );
+
+        if (_added.Any(a => a.Key == key))
+            throw new ArgumentException(
+                $"There is already a report root with the key \"{key}\". Each root needs a key of its own.",
+                nameof(key)
+            );
+
+        if (!SchemaBuilder.IsNavigation(typeof(T)))
+            throw new ArgumentException(
+                $"The report root \"{key}\" can't report on {typeof(T).Name}: a root must be a class of the application's, such as an entity."
+            );
+
+        var builder = new ReportRootBuilder<T>(key, label);
+
+        _added.Add((key, builder.Build));
+
+        return builder;
+    }
+
+    /// <summary>
+    /// Shows a property only to the users a rule allows, wherever its class is reached: as a root, or through a
+    /// relationship from another root. To everyone else it is as if it did not exist.
+    /// </summary>
+    /// <typeparam name="T">The class that has the property (its subclasses are restricted too)</typeparam>
+    /// <param name="property">The property, such as <c>c => c.CreditLimit</c></param>
+    /// <param name="rule">Whether a user may see it; keep it to the user's claims and roles</param>
+    /// <returns>These settings, so calls can be chained</returns>
+    /// <exception cref="InvalidOperationException">The settings are already registered</exception>
+    public ReportBuilderOptions Restrict<T>(
+        Expression<Func<T, object?>> property,
+        Func<ReportContext, bool> rule
+    )
+        where T : class
+    {
+        ThrowIfRegistered();
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(rule);
+
+        var info = FilterBuilderOptions.PropertyOf(
+            property,
+            "The expression must be a property, such as c => c.CreditLimit",
+            nameof(property)
+        );
+
+        _propertyRules.Add((typeof(T), info.Name, rule));
+
+        return this;
+    }
+
+    /// <summary>
+    /// Shows a whole class only to the users a rule allows: to everyone else, its properties, every relationship and
+    /// collection that leads to it, and a root of it, are as if they did not exist.
+    /// </summary>
+    /// <typeparam name="T">The class (its subclasses are restricted too)</typeparam>
+    /// <param name="rule">Whether a user may see it; keep it to the user's claims and roles</param>
+    /// <returns>These settings, so calls can be chained</returns>
+    /// <exception cref="InvalidOperationException">The settings are already registered</exception>
+    public ReportBuilderOptions Restrict<T>(Func<ReportContext, bool> rule)
+        where T : class
+    {
+        ThrowIfRegistered();
+        ArgumentNullException.ThrowIfNull(rule);
+
+        _typeRules.Add((typeof(T), rule));
+
+        return this;
+    }
+
+    /// <summary>
+    /// The roots a user may use, in the order they were added.
+    /// </summary>
+    /// <param name="context">The user and their request</param>
+    /// <returns>The roots, such as for links to choose one</returns>
+    /// <exception cref="InvalidOperationException">The settings are not registered yet</exception>
+    public IReadOnlyList<ReportRoot> Roots(ReportContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var access = AccessFor(context);
+
+        return [.. RegisteredRoots.Where(r => IsAllowed(r, context, access))];
+    }
+
+    IReadOnlyList<ReportRoot> RegisteredRoots =>
+        _roots
+        ?? throw new InvalidOperationException(
+            "The report builder is not registered yet. Call services.AddReportBuilder(…) at start-up."
+        );
+
+    /// <summary>
+    /// The root a key chooses, if the user may use it. A root they may not use is not found, as a key that does not
+    /// exist is not.
+    /// </summary>
+    internal ReportRoot? Find(
+        string? key,
+        ReportContext context,
+        SchemaAccess access
+    ) =>
+        RegisteredRoots.FirstOrDefault(r =>
+            r.Key == key && IsAllowed(r, context, access)
+        );
+
+    static bool IsAllowed(
+        ReportRoot root,
+        ReportContext context,
+        SchemaAccess access
+    ) => access.AllowsType(root.Type) && root.IsAuthorised(context);
+
+    /// <summary>
+    /// What a user may see. Each rule is asked at most once, and only when something it covers is reached.
+    /// </summary>
+    internal SchemaAccess AccessFor(ReportContext context)
+    {
+        var answers = new Dictionary<Func<ReportContext, bool>, bool>(
+            ReferenceEqualityComparer.Instance
+        );
+
+        bool Allows(Func<ReportContext, bool> rule)
+        {
+            if (!answers.TryGetValue(rule, out var allowed))
+                answers[rule] = allowed = rule(context);
+
+            return allowed;
+        }
+
+        return new SchemaAccess(
+            type =>
+                _typeRules.All(r =>
+                    !r.Type.IsAssignableFrom(type) || Allows(r.Rule)
+                ),
+            (reachedOn, property) =>
+                _propertyRules.All(r =>
+                    r.Property != property.Name
+                    || !r.Type.IsAssignableFrom(reachedOn)
+                    || Allows(r.Rule)
+                )
+        );
+    }
+
+    /// <summary>
+    /// The schema of a root for a user: what they may filter on (and, later, show and sort by).
+    /// </summary>
+    internal FilterSchema SchemaFor(ReportRoot root, SchemaAccess access) =>
+        FilterSchema.For(root.Type, Filter, access);
+
+    /// <summary>
+    /// Checks every root is complete, and stops the settings from changing: they are shared by every request.
+    /// </summary>
+    internal void Register()
+    {
+        ThrowIfRegistered();
+
+        if (_added.Count == 0)
+            throw new InvalidOperationException(
+                "The report builder has nothing to report on. Add a root with reports.AddRoot<T>(key, label)."
+            );
+
+        _roots = [.. _added.Select(a => a.Build())];
+    }
+
+    void ThrowIfRegistered()
+    {
+        if (_roots != null)
+            throw new InvalidOperationException(
+                "The report builder's settings can't be changed once it is registered."
+            );
+    }
+
+    [GeneratedRegex(@"^[a-z][a-z0-9-]{0,39}\z")]
+    private static partial Regex KeyPattern();
+}

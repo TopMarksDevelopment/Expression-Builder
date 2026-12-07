@@ -127,6 +127,20 @@ See [web-filter-builder.md](../web-filter-builder.md) for use. Design points tha
 - **The compiled script is committed.** `client/` builds `wwwroot/js/filter-builder.js`; consumers and the .NET build never need
   node. CI rebuilds it and fails if it differs.
 
+## Reports
+
+The report builder lets a user filter one of several classes the app registers. Its design, decisions and measurements are
+in [report-builder.md](report-builder.md); its guide is [../report-builder.md](../report-builder.md). It lives in `Web`, under
+`Reports/` (D1), and adds to the filter builder rather than beside it:
+
+- **A root is registered with its class**, so the generic code (`Filter<T>`, `Where`) is closed once, at start-up, in
+  `ReportRoot<T>`; the rest sees the non-generic `ReportRoot`, and a post only ever chooses one by key.
+- **The schema is built for the user.** `SchemaBuilder` takes an internal `SchemaAccess` (the `Restrict<T>` rules for one
+  user); what it does not allow is left out as if ignored, so the same `FindField` lookup and `FilterCompiler` check the
+  report's filter. Without one, the schema is exactly what it was.
+- **The posted document is version 2**, read with unknown members refused; its `filter` is a version 1 `root`, handed to
+  `FilterCompiler.Compile(FilterNode)`.
+
 ## Known rough edges
 
 Not fixed here, because each is a behaviour change that needs its own decision:
