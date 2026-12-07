@@ -278,6 +278,22 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
     }
 
     [Fact(
+        DisplayName = "The rows can be read without naming the class, as the guide does"
+    )]
+    public async Task ReadAsObjects()
+    {
+        var context = _database.As();
+        var rows = await context
+            .Plan(Report("accounts", Cond("Age", "GreaterThan", ["38"])))
+            .Source(context)
+            .Cast<object>()
+            .Take(50)
+            .ToListAsync();
+
+        Assert.Equal(1, Assert.IsType<Account>(Assert.Single(rows)).Id);
+    }
+
+    [Fact(
         DisplayName = "A source that gives no query says which root and what to do"
     )]
     public void SourceGaveNull()
