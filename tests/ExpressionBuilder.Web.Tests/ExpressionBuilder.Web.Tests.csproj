@@ -13,5 +13,11 @@
 
     <!-- The sample app is also what the page tests run against -->
     <ProjectReference Include="..\..\samples\ExpressionBuilder.Web.Sample\ExpressionBuilder.Web.Sample.csproj" />
+
+    <!-- Run by ApiSnapshotTests on this project's output; only needs building first. -->
+    <ProjectReference
+      Include="..\..\tools\ExpressionBuilder.ApiSnapshot\ExpressionBuilder.ApiSnapshot.csproj"
+      ReferenceOutputAssembly="false"
+    />
   </ItemGroup>
 </Project>
