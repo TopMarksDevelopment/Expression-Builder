@@ -496,7 +496,33 @@ var FilterBuilder = class _FilterBuilder {
       if (!node.operation) chooseField(this.schema, typeId, node, implicitField);
     }
     fieldSelect.setAttribute("aria-label", `${labels.field} ${number}`);
+    let stepping = false;
+    let waiting = false;
+    const restructures = (value) => value.startsWith(COLLECTION_PREFIX) || value.startsWith(RELATIONSHIP_PREFIX);
+    const commit = (focus) => {
+      stepping = waiting = false;
+      if (parent.items.includes(node) && restructures(fieldSelect.value)) choose(focus);
+    };
+    fieldSelect.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && waiting) {
+        event.preventDefault();
+        commit(true);
+        return;
+      }
+      stepping = stepsThroughList(event);
+      if (!stepping) waiting = false;
+    });
+    fieldSelect.addEventListener("pointerdown", () => stepping = waiting = false);
+    fieldSelect.addEventListener("blur", () => commit(false));
     fieldSelect.addEventListener("change", () => {
+      waiting = stepping && restructures(fieldSelect.value);
+      if (waiting) {
+        chooseField(this.schema, typeId, node, void 0);
+        this.#fillCondition(element, node, typeId);
+        this.#changed();
+      } else choose(true);
+    });
+    const choose = (focus) => {
       const value = fieldSelect.value;
       const prefix = this.#paths.get(node) ?? "";
       if (value.startsWith(COLLECTION_PREFIX)) {
@@ -508,14 +534,14 @@ var FilterBuilder = class _FilterBuilder {
         this.#focusAfterRender = first;
         this.#render();
       } else if (value.startsWith(RELATIONSHIP_PREFIX)) {
-        this.#followTo(element, node, typeId, joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)));
+        this.#followTo(element, node, typeId, joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)), focus);
       } else {
         const path = value === ITSELF ? prefix : joinPath(prefix, value);
         chooseField(this.schema, typeId, node, value === "" ? void 0 : findField(this.schema, typeId, path));
         this.#fillCondition(element, node, typeId);
       }
       this.#changed();
-    });
+    };
     const operationSelect = query(element, "[data-eb-operation]");
     operationSelect.setAttribute("aria-label", `${labels.operation} ${number}`);
     operationSelect.addEventListener("change", () => {
@@ -615,13 +641,16 @@ var FilterBuilder = class _FilterBuilder {
     const value = chosen && pathOf(this.schema, typeId, node.field) === prefix ? chosen.kind === "object" ? ITSELF : splitPath(node.field).at(-1) ?? "" : "";
     select.value = [...select.options].some((o) => o.value === value) ? value : "";
   }
-  /** Moves the path to a relationship (or back up it), which leaves no property chosen. */
-  #followTo(element, node, typeId, path) {
+  /**
+   * Moves the path to a relationship (or back up it), which leaves no property chosen.
+   * @param focus whether to put focus on the list; not when the user has just left it
+   */
+  #followTo(element, node, typeId, path, focus = true) {
     this.#paths.set(node, path);
     chooseField(this.schema, typeId, node, void 0);
     this.#fillFields(element, typeId, node);
     this.#fillCondition(element, node, typeId);
-    query(element, "[data-eb-field]").focus();
+    if (focus) query(element, "[data-eb-field]").focus();
   }
   /** Brings the operation, values and options of a condition in line with its property and operation. */
   #fillCondition(element, node, typeId) {
@@ -901,6 +930,11 @@ function firstControl(scope) {
   return [...scope.querySelectorAll("select, input, button")].find(
     (control) => !control.closest("[hidden]") && !control.matches(":disabled")
   );
+}
+var STEP_KEYS = /* @__PURE__ */ new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+function stepsThroughList(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return false;
+  return STEP_KEYS.has(event.key) || event.key.length === 1 && event.key !== " ";
 }
 function template(root, name) {
   return query(root, `template[data-eb-template="${name}"]`);

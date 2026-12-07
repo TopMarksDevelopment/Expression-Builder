@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { FilterBuilder, tidyForInput } from "../src/builder.js";
-import { addCondition, all, choose, click, conditions, fill, one, optionTexts, personSchema, posted, render, type, viewHtml } from "./helpers.js";
+import { addCondition, all, choose, click, conditions, fill, one, optionTexts, personSchema, posted, press, render, type, viewHtml } from "./helpers.js";
 
 const schema = personSchema();
 
@@ -881,5 +881,160 @@ describe("working without a mouse", () => {
         addCondition(page);
 
         assert.equal(one(page.root, "[data-eb-error]").getAttribute("role"), "alert");
+    });
+});
+
+describe("choosing a collection or a relationship from the keyboard", () => {
+    /** The steps of the path above the list of properties, as the user reads them. */
+    function trail(row: HTMLElement): string[] {
+        const path = one(row, "[data-eb-path]");
+
+        return path.hidden ? [] : all(path, "[data-eb-path-step]").map((s) => s.textContent ?? "");
+    }
+
+    function field(row: HTMLElement): HTMLSelectElement {
+        return one<HTMLSelectElement>(row, "[data-eb-field]");
+    }
+
+    it("restructures nothing while the arrow keys pass every option, down to the last", () => {
+        const page = render();
+        const row = addCondition(page);
+        const list = field(row);
+        const values = [...list.options].map((o) => o.value);
+
+        list.focus();
+
+        for (const value of values.slice(1)) {
+            press(list, "ArrowDown", value);
+
+            assert.equal(row.isConnected, true, `the row was replaced at ${value}`);
+            assert.equal(all(page.root, "[data-eb-group] [data-eb-group]").length, 0, `a group was made at ${value}`);
+            assert.deepEqual(trail(row), [], `a relationship was followed at ${value}`);
+            assert.equal(list.value, value, "the list shows where the arrows are");
+            assert.equal(page.document.activeElement, list);
+        }
+
+        assert.equal(list.value, "relationship:Employer", "the last option was reached");
+    });
+
+    it("still fills in the condition list for a plain property it passes", () => {
+        const page = render();
+        const row = addCondition(page);
+
+        press(field(row), "ArrowDown", "Name");
+
+        assert.equal(one<HTMLSelectElement>(row, "[data-eb-operation]").disabled, false);
+        assert.equal(posted(page).root.items[0].field, "Name");
+
+        press(field(row), "ArrowDown", "collection:Contacts");
+
+        assert.equal(one<HTMLSelectElement>(row, "[data-eb-operation]").disabled, true, "until it is committed");
+        assert.equal(posted(page).root.items[0].field, "", "nothing is posted for a choice that isn't made yet");
+    });
+
+    it("turns the condition into a group when a collection is committed with Enter", () => {
+        const page = render();
+        const row = addCondition(page);
+
+        press(field(row), "ArrowDown", "collection:Contacts");
+        press(field(row), "Enter");
+
+        assert.equal(posted(page).root.items[0].collection, "Contacts");
+        assert.equal(page.document.activeElement, one(conditions(page)[0]!, "[data-eb-field]"), "focus is in the group");
+    });
+
+    it("ignores the blur that Chromium sends the old list as the group replaces it", () => {
+        const page = render();
+        const list = field(addCondition(page));
+
+        press(list, "ArrowDown", "collection:Contacts");
+        press(list, "Enter");
+
+        const focused = page.document.activeElement;
+
+        list.dispatchEvent(new page.dom.window.FocusEvent("blur"));
+
+        assert.equal(posted(page).root.items.length, 1);
+        assert.equal(posted(page).root.items[0].collection, "Contacts");
+        assert.equal(page.document.activeElement, focused, "focus stays in the new group");
+    });
+
+    it("turns the condition into a group when the list is left on a collection", () => {
+        const page = render();
+        const row = addCondition(page);
+
+        field(row).focus();
+        press(field(row), "End", "collection:Tags");
+        field(row).blur();
+
+        assert.equal(posted(page).root.items[0].collection, "Tags");
+        assert.ok(page.root.contains(page.document.activeElement), "focus is in the group, not lost with the row");
+    });
+
+    it("follows a relationship when it is committed with Enter, or by leaving the list", () => {
+        const page = render();
+        const row = addCondition(page);
+
+        press(field(row), "ArrowUp", "relationship:Home");
+        press(field(row), "Enter");
+
+        assert.deepEqual(trail(row), ["Person", "Home address"]);
+        assert.equal(page.document.activeElement, field(row));
+
+        const other = addCondition(page);
+        const remove = one(other, "[data-eb-remove]");
+
+        field(other).focus();
+        press(field(other), "End", "relationship:Employer");
+        remove.focus();
+
+        assert.deepEqual(trail(other), ["Person", "Employer"]);
+        assert.equal(page.document.activeElement, remove, "focus stays where the user moved it");
+    });
+
+    it("doesn't follow a relationship part way through typing its name", () => {
+        const page = render();
+        const row = addCondition(page);
+        const list = field(row);
+
+        // Type-ahead moves the list as the name is typed: "E" is Email, "Emp" is Employer
+        press(list, "E", "Email");
+        press(list, "m");
+        press(list, "p", "relationship:Employer");
+        press(list, "l");
+
+        assert.deepEqual(trail(row), [], "the rest of the name didn't land in the employer's list");
+        assert.equal(list.value, "relationship:Employer");
+
+        press(list, "o");
+        press(list, "y");
+        press(list, "Enter");
+
+        assert.deepEqual(trail(row), ["Person", "Employer"]);
+        assert.equal(field(row).value, "", "nothing is chosen in the new list yet");
+    });
+
+    it("acts at once on a choice made with the pointer, even after the arrow keys", () => {
+        const page = render();
+        const row = addCondition(page);
+
+        press(field(row), "ArrowDown", "Id");
+        field(row).dispatchEvent(new page.dom.window.Event("pointerdown", { bubbles: true }));
+        choose(field(row), "relationship:Home");
+
+        assert.deepEqual(trail(row), ["Person", "Home address"]);
+    });
+
+    it("acts at once when the list was opened from the keyboard and closed on a choice", () => {
+        const page = render();
+        const row = addCondition(page);
+
+        press(field(row), "ArrowDown", "Id");
+        // Alt+Down opens the list; the keys inside an open list go to the browser's popup, and its Enter closes it
+        // with one "change"
+        field(row).dispatchEvent(new page.dom.window.KeyboardEvent("keydown", { key: "ArrowDown", altKey: true }));
+        choose(field(row), "collection:Contacts");
+
+        assert.equal(posted(page).root.items[0].collection, "Contacts");
     });
 });

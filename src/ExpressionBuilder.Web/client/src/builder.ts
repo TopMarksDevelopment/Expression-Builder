@@ -337,7 +337,53 @@ export class FilterBuilder {
         }
 
         fieldSelect.setAttribute("aria-label", `${labels.field} ${number}`);
+
+        // On a closed list the arrow keys and type-ahead change the value, and fire "change", at every option they
+        // pass. A collection or a relationship restructures the row, so one reached that way waits to be committed
+        // (Enter, or leaving the list) instead of acting under the cursor (WCAG 3.2.2). A choice made with the
+        // pointer, or in an open list, is committed when it is made.
+        let stepping = false;
+        let waiting = false;
+
+        const restructures = (value: string): boolean =>
+            value.startsWith(COLLECTION_PREFIX) || value.startsWith(RELATIONSHIP_PREFIX);
+
+        const commit = (focus: boolean): void => {
+            stepping = waiting = false;
+
+            // Committing a collection replaces the condition, and Chromium blurs the old list while it is removed
+            if (parent.items.includes(node) && restructures(fieldSelect.value)) choose(focus);
+        };
+
+        fieldSelect.addEventListener("keydown", (event) => {
+            // Only a choice that is waiting takes Enter, which otherwise opens the list (Chromium) or closes an open
+            // one on its choice (Firefox)
+            if (event.key === "Enter" && waiting) {
+                event.preventDefault();
+                commit(true);
+
+                return;
+            }
+
+            stepping = stepsThroughList(event);
+
+            // A key that opens the list starts a choice of its own, made when the list closes
+            if (!stepping) waiting = false;
+        });
+        fieldSelect.addEventListener("pointerdown", () => (stepping = waiting = false));
+        fieldSelect.addEventListener("blur", () => commit(false));
         fieldSelect.addEventListener("change", () => {
+            waiting = stepping && restructures(fieldSelect.value);
+
+            if (waiting) {
+                // Not chosen yet: the condition list waits, as it does with nothing chosen
+                M.chooseField(this.schema, typeId, node, undefined);
+                this.#fillCondition(element, node, typeId);
+                this.#changed();
+            } else choose(true);
+        });
+
+        const choose = (focus: boolean): void => {
             const value = fieldSelect.value;
             const prefix = this.#paths.get(node) ?? "";
 
@@ -353,7 +399,7 @@ export class FilterBuilder {
                 this.#render();
             } else if (value.startsWith(RELATIONSHIP_PREFIX)) {
                 // Follow the relationship: it moves into the path above, and the list now offers what it leads to
-                this.#followTo(element, node, typeId, M.joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)));
+                this.#followTo(element, node, typeId, M.joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)), focus);
             } else {
                 const path = value === ITSELF ? prefix : M.joinPath(prefix, value);
 
@@ -362,7 +408,7 @@ export class FilterBuilder {
             }
 
             this.#changed();
-        });
+        };
 
         const operationSelect = query<HTMLSelectElement>(element, "[data-eb-operation]");
 
@@ -506,13 +552,17 @@ export class FilterBuilder {
         select.value = [...select.options].some((o) => o.value === value) ? value : "";
     }
 
-    /** Moves the path to a relationship (or back up it), which leaves no property chosen. */
-    #followTo(element: HTMLElement, node: ConditionNode, typeId: string, path: string): void {
+    /**
+     * Moves the path to a relationship (or back up it), which leaves no property chosen.
+     * @param focus whether to put focus on the list; not when the user has just left it
+     */
+    #followTo(element: HTMLElement, node: ConditionNode, typeId: string, path: string, focus = true): void {
         this.#paths.set(node, path);
         M.chooseField(this.schema, typeId, node, undefined);
         this.#fillFields(element, typeId, node);
         this.#fillCondition(element, node, typeId);
-        query<HTMLSelectElement>(element, "[data-eb-field]").focus();
+
+        if (focus) query<HTMLSelectElement>(element, "[data-eb-field]").focus();
     }
 
     /** Brings the operation, values and options of a condition in line with its property and operation. */
@@ -924,6 +974,19 @@ function firstControl(scope: HTMLElement): HTMLElement | undefined {
     return [...scope.querySelectorAll<HTMLElement>("select, input, button")].find(
         (control) => !control.closest("[hidden]") && !control.matches(":disabled"),
     );
+}
+
+/** Keys that move the choice of a closed list by one option, or to the one whose name is being typed. */
+const STEP_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+
+/**
+ * Whether a key changes the value of a closed list as it passes. Alt+Down, F4 and Space open the list instead, and
+ * Enter commits it.
+ */
+function stepsThroughList(event: KeyboardEvent): boolean {
+    if (event.altKey || event.ctrlKey || event.metaKey) return false;
+
+    return STEP_KEYS.has(event.key) || (event.key.length === 1 && event.key !== " ");
 }
 
 function template(root: HTMLElement, name: string): HTMLTemplateElement {
