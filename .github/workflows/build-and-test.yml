@@ -1,12 +1,15 @@
 name: build and test
 
 # Every pull request and push runs this workflow, so its checks can be required by branch protection. A change to
-# documentation alone runs only the first job; the others are then skipped, which counts as passing.
+# documentation alone runs only the first job; the others are then skipped, which counts as passing. The weekly
+# schedule runs everything on main, macOS included (see the dotnet job).
 on:
     pull_request:
         branches: [main]
     push:
         branches: [main]
+    schedule:
+        - cron: "17 5 * * 1"
     workflow_dispatch:
 
 # CI only reads the repository; no job needs a token that can write.
@@ -92,8 +95,13 @@ jobs:
         timeout-minutes: 20
         strategy:
             fail-fast: false
+            # macOS runs on pushes to main, the weekly schedule and a manual run, never on a pull request (issue #89).
+            # GitHub's hosted macOS runners were often too busy to take the job, which cancelled it and failed "all
+            # checks passed" with nothing wrong in the code, so pull requests needed a manual re-run. Linux and Windows
+            # still gate every pull request; a macOS-only fault is found on main, after the merge, and still fails
+            # "all checks passed" there.
             matrix:
-                os: [ubuntu-latest, windows-latest, macos-latest]
+                os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') }}
 
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
