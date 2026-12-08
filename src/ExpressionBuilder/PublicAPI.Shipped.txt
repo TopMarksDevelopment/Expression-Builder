@@ -1,0 +1,27 @@
+#nullable enable
+static TopMarksDevelopment.ExpressionBuilder.Operation.Between.get -> TopMarksDevelopment.ExpressionBuilder.Operations.Between
+static TopMarksDevelopment.ExpressionBuilder.Operation.BetweenExclusive.get -> TopMarksDevelopment.ExpressionBuilder.Operations.BetweenExclusive
+static TopMarksDevelopment.ExpressionBuilder.Operation.Contains.get -> TopMarksDevelopment.ExpressionBuilder.Operations.Contains
+static TopMarksDevelopment.ExpressionBuilder.Operation.DoesNotContain.get -> TopMarksDevelopment.ExpressionBuilder.Operations.DoesNotContain
+static TopMarksDevelopment.ExpressionBuilder.Operation.DoesNotEndWith.get -> TopMarksDevelopment.ExpressionBuilder.Operations.DoesNotEndWith
+static TopMarksDevelopment.ExpressionBuilder.Operation.DoesNotStartWith.get -> TopMarksDevelopment.ExpressionBuilder.Operations.DoesNotStartWith
+static TopMarksDevelopment.ExpressionBuilder.Operation.EndsWith.get -> TopMarksDevelopment.ExpressionBuilder.Operations.EndsWith
+static TopMarksDevelopment.ExpressionBuilder.Operation.Equal.get -> TopMarksDevelopment.ExpressionBuilder.Operations.Equal
+static TopMarksDevelopment.ExpressionBuilder.Operation.GreaterThan.get -> TopMarksDevelopment.ExpressionBuilder.Operations.GreaterThan
+static TopMarksDevelopment.ExpressionBuilder.Operation.GreaterThanOrEqual.get -> TopMarksDevelopment.ExpressionBuilder.Operations.GreaterThanOrEqual
+static TopMarksDevelopment.ExpressionBuilder.Operation.In.get -> TopMarksDevelopment.ExpressionBuilder.Operations.In
+static TopMarksDevelopment.ExpressionBuilder.Operation.IsEmpty.get -> TopMarksDevelopment.ExpressionBuilder.Operations.IsEmpty
+static TopMarksDevelopment.ExpressionBuilder.Operation.IsNotEmpty.get -> TopMarksDevelopment.ExpressionBuilder.Operations.IsNotEmpty
+static TopMarksDevelopment.ExpressionBuilder.Operation.IsNotNull.get -> TopMarksDevelopment.ExpressionBuilder.Operations.IsNotNull
+static TopMarksDevelopment.ExpressionBuilder.Operation.IsNotNullOrWhiteSpace.get -> TopMarksDevelopment.ExpressionBuilder.Operations.IsNotNullOrWhiteSpace
+static TopMarksDevelopment.ExpressionBuilder.Operation.IsNull.get -> TopMarksDevelopment.ExpressionBuilder.Operations.IsNull
+static TopMarksDevelopment.ExpressionBuilder.Operation.IsNullOrWhiteSpace.get -> TopMarksDevelopment.ExpressionBuilder.Operations.IsNullOrWhiteSpace
+static TopMarksDevelopment.ExpressionBuilder.Operation.LessThan.get -> TopMarksDevelopment.ExpressionBuilder.Operations.LessThan
+static TopMarksDevelopment.ExpressionBuilder.Operation.LessThanOrEqual.get -> TopMarksDevelopment.ExpressionBuilder.Operations.LessThanOrEqual
+static TopMarksDevelopment.ExpressionBuilder.Operation.NotBetween.get -> TopMarksDevelopment.ExpressionBuilder.Operations.NotBetween
+static TopMarksDevelopment.ExpressionBuilder.Operation.NotBetweenExclusive.get -> TopMarksDevelopment.ExpressionBuilder.Operations.NotBetweenExclusive
+static TopMarksDevelopment.ExpressionBuilder.Operation.NotEqual.get -> TopMarksDevelopment.ExpressionBuilder.Operations.NotEqual
+static TopMarksDevelopment.ExpressionBuilder.Operation.NotIn.get -> TopMarksDevelopment.ExpressionBuilder.Operations.NotIn
+static TopMarksDevelopment.ExpressionBuilder.Operation.SmartSearch.get -> TopMarksDevelopment.ExpressionBuilder.Operations.SmartSearch
+static TopMarksDevelopment.ExpressionBuilder.Operation.StartsWith.get -> TopMarksDevelopment.ExpressionBuilder.Operations.StartsWith
+TopMarksDevelopment.ExpressionBuilder.Operation

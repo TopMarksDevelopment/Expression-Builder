@@ -97,23 +97,35 @@ it, and what each class measures, is in its [README](../../tools/ExpressionBuild
 
 ## Public API check
 
-Before a refactor, and again before opening the pull request, snapshot the public API (one member per line, sorted) and
-compare. The snapshot reads built assemblies without loading them, so take it from a build of the base commit and one of your
-branch:
+Every package declares its public API, one symbol per line, in two files beside its project, read by
+[Microsoft.CodeAnalysis.PublicApiAnalyzers](https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/PublicApiAnalyzers/PublicApiAnalyzers.Help.md)
+(set up once for every package in `src/Directory.Build.props`):
 
-```powershell
-dotnet build ExpressionBuilder.sln
-dotnet run --project tools/ExpressionBuilder.ApiSnapshot -- tests/ExpressionBuilder.Web.Tests/bin/Debug/net10.0 > api-after.txt
-# ...the same on the base commit, into api-before.txt, then:
-git diff --no-index api-before.txt api-after.txt
-```
+- `PublicAPI.Shipped.txt`: what the last release published.
+- `PublicAPI.Unshipped.txt`: what has changed since. A line is an addition; `*REMOVED*` before a line removes a shipped one.
 
-The Web tests' output is the folder that holds every package, Web included; `ApiSnapshotTests` fails if a package is missing
-from it or the snapshot cannot read it. The tool finds the shared frameworks the folder runs on (ASP.NET Core, for Web) itself,
-and fails rather than print an empty snapshot when no assembly matches.
+A public type or member that the files do not list is warning **RS0016**; one they list that is gone or no longer public is
+**RS0017**. Warnings are errors in CI, so an unreviewed change fails the build. The generated fluent methods are checked like
+any other code, so a template change shows every method it adds or removes. The reviewer reads the `PublicAPI.*.txt` diff of a
+pull request; that diff is the API change.
 
-Additions are fine (note them in the changelog); anything removed or changed is a breaking change. This is how the restructure and
-the move to generated fluent methods were shown to change nothing.
+To accept a change, once you mean it:
+
+- **An addition:** the IDE's "Add to public API" fix on the warning, or from the command line (repeat for each project that warns):
+  ```powershell
+  dotnet format analyzers src/ExpressionBuilder.Web --diagnostics RS0016 --severity warn
+  ```
+  Neither reaches the generated fluent methods. For those, copy the text between the quotes of each `Symbol '…'` warning into
+  that project's `PublicAPI.Unshipped.txt`; the warning's text is the line the file needs.
+- **A removal or a changed signature:** an `Unshipped` line that is gone, delete it; a `Shipped` line that is gone, leave it
+  and add it to `PublicAPI.Unshipped.txt` with `*REMOVED*` in front. Removing or changing a shipped line is a breaking change.
+
+Additions go in the changelog too. At a release, the entries move from `Unshipped` to `Shipped`
+([release skill](../../ai/skills/release.md)).
+
+`tools/ExpressionBuilder.ApiSnapshot` prints the surface of built assemblies (`dotnet run --project
+tools/ExpressionBuilder.ApiSnapshot -- tests/ExpressionBuilder.Web.Tests/bin/Debug/net10.0`), which can still help compare two
+builds, but the analyzer is the check.
 
 ## Running tests
 

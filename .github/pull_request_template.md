@@ -15,7 +15,7 @@
 - [ ] `dotnet csharpier check .`
 - [ ] Web client changed: `npm run check` in `src/ExpressionBuilder.Web/client`, and the rebuilt `wwwroot/js/filter-builder.js` is committed
 - [ ] A bug fix has a regression test that fails without the fix
-- [ ] Public API: additions and removals reviewed (see `docs/standards/testing.md`)
+- [ ] Public API: the `PublicAPI.*.txt` changes are intended (see `docs/standards/testing.md`)
 
 ## Security
 
