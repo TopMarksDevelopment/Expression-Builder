@@ -1,0 +1,369 @@
+#nullable enable
+Microsoft.Extensions.DependencyInjection.FilterBuilderServiceCollectionExtensions
+override TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Equals(object? obj) -> bool
+override TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.GetHashCode() -> int
+override TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.ToString() -> string!
+static Microsoft.Extensions.DependencyInjection.FilterBuilderServiceCollectionExtensions.AddFilterBuilder(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.EnumOption? left, TopMarksDevelopment.ExpressionBuilder.Web.EnumOption? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.EnumOption? left, TopMarksDevelopment.ExpressionBuilder.Web.EnumOption? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel.FromFilter<TClass>(TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>! filter, TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel!
+static TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError left, TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError left, TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResultExtensions.AddFilterErrors<TClass>(this Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary! modelState, string! key, TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass!>! result) -> void
+static TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.For(System.Type! type, TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema!
+static TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.For<T>(TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema!
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorCatalog.GetAvailable() -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor!>!
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorCatalog.Register(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor! descriptor) -> void
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorCatalog.Register<TManipulator>(string! label, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>? parameters = null, System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>? kinds = null, string? group = null) -> void
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorCatalog.Unregister(string! name) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.For<TManipulator>(string! label, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>? parameters = null, System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>? kinds = null, string? group = null) -> TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor!
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter? left, TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter? left, TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationCatalog.GetAvailable() -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor!>!
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationCatalog.Register(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor! descriptor) -> void
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationCatalog.Register<TOperation>(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor! descriptor) -> void
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationCatalog.TryGet(string! name, out TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor! descriptor) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationCatalog.Unregister(string! name) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor? left, TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor? left, TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.operator !=(TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema? right) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.operator ==(TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema? left, TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema? right) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.EnumOption!
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Deconstruct(out string! Value, out string! Label) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.EnumOption(string! Value, string! Label) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Equals(TopMarksDevelopment.ExpressionBuilder.Web.EnumOption? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Value.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.EnumOption.Value.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Boolean = 5 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Collection = 9 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Date = 2 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.DateTime = 3 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Enum = 6 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Guid = 7 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Number = 1 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Object = 8 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.String = 0 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldKind.Time = 4 -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema!
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Deconstruct(out string! Path, out string! Label, out TopMarksDevelopment.ExpressionBuilder.Web.FieldKind Kind, out bool Nullable, out string! Input, out System.Collections.Generic.IReadOnlyList<string!>! Operations, out string? Step, out System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.EnumOption!>? Options, out string? ItemType) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Equals(TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.FieldSchema(string! Path, string! Label, TopMarksDevelopment.ExpressionBuilder.Web.FieldKind Kind, bool Nullable, string! Input, System.Collections.Generic.IReadOnlyList<string!>! Operations, string? Step = null, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.EnumOption!>? Options = null, string? ItemType = null) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Input.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Input.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.ItemType.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.ItemType.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Kind.get -> TopMarksDevelopment.ExpressionBuilder.Web.FieldKind
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Kind.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Nullable.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Nullable.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Operations.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Operations.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Options.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.EnumOption!>?
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Options.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Path.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Path.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Step.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema.Step.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderIgnoreAttribute
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderIgnoreAttribute.FilterBuilderIgnoreAttribute() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.AddCondition.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.AddCondition.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.AddGroup.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.AddGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.AddValue.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.AddValue.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.And.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.And.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.CollectionGroup.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.CollectionGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Collections.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Collections.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Conditions.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Conditions.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Connector.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Connector.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.CustomGroup.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.CustomGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.EmptyGroup.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.EmptyGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Field.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Field.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.FieldPlaceholder.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.FieldPlaceholder.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.FilterBuilderLabels() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Group.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Group.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.GroupMatch.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.GroupMatch.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.GroupMatchAll.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.GroupMatchAll.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.GroupMatchAny.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.GroupMatchAny.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Incomplete.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Incomplete.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Manipulators.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Manipulators.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Match.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Match.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.MatchAll.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.MatchAll.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.MatchAny.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.MatchAny.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.NeedsScript.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.NeedsScript.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.No.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.No.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Operation.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Operation.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.OperationPlaceholder.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.OperationPlaceholder.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Options.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Options.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Or.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Or.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.PathBack.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.PathBack.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Properties.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Properties.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RelationshipItself.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RelationshipItself.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Relationships.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Relationships.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RemoveCondition.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RemoveCondition.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RemoveGroup.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RemoveGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RemoveValue.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.RemoveValue.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Replace.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Replace.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ReplaceFind.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ReplaceFind.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ReplaceWith.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ReplaceWith.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Required.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Required.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.StandardGroup.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.StandardGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.SummaryEmpty.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.SummaryEmpty.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ToLower.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ToLower.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ToUpper.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ToUpper.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Trim.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Trim.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Value.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Value.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ValueFrom.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ValueFrom.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ValueTo.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.ValueTo.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Yes.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels.Yes.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel.Build<TClass>(TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel.FilterBuilderModel() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel.IsEmpty.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel.Json.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderModel.Json.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.AddManipulator(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor! descriptor) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.AddOperation(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor! descriptor) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.AddOperation<TOperation>(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor! descriptor) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.Exclude<T>(params System.Linq.Expressions.Expression<System.Func<T, object?>!>![]! properties) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.ExcludeManipulators(params string![]! names) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.ExcludeOperations(params string![]! names) -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.FilterBuilderOptions() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.Labels.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.ManipulatorLabels.get -> System.Collections.Generic.IDictionary<string!, string!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxConditions.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxConditions.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxGroupDepth.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxGroupDepth.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxManipulatorsPerCondition.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxManipulatorsPerCondition.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxNavigationDepth.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxNavigationDepth.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxPayloadLength.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxPayloadLength.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxValueLength.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxValueLength.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxValuesPerCondition.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.MaxValuesPerCondition.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions.OperationLabels.get -> System.Collections.Generic.IDictionary<string!, string!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Deconstruct(out string! Path, out string! Message) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Equals(TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.FilterBuildError() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.FilterBuildError(string! Path, string! Message) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Message.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Message.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Path.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Path.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.FilterBuilderTagHelper(Microsoft.AspNetCore.Mvc.IViewComponentHelper! viewComponents) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.For.get -> Microsoft.AspNetCore.Mvc.ViewFeatures.ModelExpression?
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.For.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.IncludeAssets.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.IncludeAssets.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.ModelType.get -> System.Type?
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.ModelType.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.Options.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions?
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.Options.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderTagHelper.ViewContext.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewComponent
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewComponent.FilterBuilderViewComponent(Microsoft.Extensions.Options.IOptions<TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!>! defaults) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewComponent.Invoke(string! name, System.Type! modelType, string? json = null, TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions? options = null, string? id = null) -> Microsoft.AspNetCore.Mvc.IViewComponentResult!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.FilterBuilderViewModel() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Id.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Id.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Json.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Json.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Labels.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.Name.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.SchemaJson.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel.SchemaJson.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass>
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass>.Errors.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass>.Filter.get -> TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>?
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass>.GetFilterOrThrow() -> TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResult<TClass>.Succeeded.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildResultExtensions
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderLabels!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.Manipulators.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.MaxNavigationDepth.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.Operations.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema!>!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.Root.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.ToJson() -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.FilterSchema.Types.get -> System.Collections.Generic.IReadOnlyDictionary<string!, TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorCatalog
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.Group.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.IsBuiltIn.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.Kinds.get -> System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.ManipulatorDescriptor(string! name, string! label, System.Func<System.Collections.Generic.IReadOnlyList<string!>!, TopMarksDevelopment.ExpressionBuilder.Api.IEntityManipulator!>! create, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>? parameters = null, System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>? kinds = null, string? group = null, System.Func<TopMarksDevelopment.ExpressionBuilder.Api.IEntityManipulator!, System.Collections.Generic.IReadOnlyList<string!>?>? read = null) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorDescriptor.Parameters.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Deconstruct(out string! Label, out bool Required) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Equals(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.ManipulatorParameter(string! Label, bool Required = true) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Required.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter.Required.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Deconstruct(out string! Name, out string! Label, out System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>! Parameters, out System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>! Kinds, out string? Group) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Equals(TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Group.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Group.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Kinds.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Kinds.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.ManipulatorSchema(string! Name, string! Label, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>! Parameters, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>! Kinds, string? Group = null) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Name.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Parameters.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorParameter!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ManipulatorSchema.Parameters.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationCatalog
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.AppliesTo(TopMarksDevelopment.ExpressionBuilder.Web.FieldKind kind, bool nullable) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Arity.get -> TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Arity.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Deconstruct(out string! Name, out string! Label, out TopMarksDevelopment.ExpressionBuilder.Web.ValueArity Arity, out System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>! Kinds, out bool NullableOnly, out bool SupportsMatch, out string? Group) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Equals(TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Group.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Group.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.IsBuiltIn.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Kinds.get -> System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Kinds.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.Name.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.NullableOnly.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.NullableOnly.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.OperationDescriptor(string! Name, string! Label, TopMarksDevelopment.ExpressionBuilder.Web.ValueArity Arity, System.Collections.Generic.IReadOnlySet<TopMarksDevelopment.ExpressionBuilder.Web.FieldKind>! Kinds, bool NullableOnly = false, bool SupportsMatch = false, string? Group = null) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.SupportsMatch.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationDescriptor.SupportsMatch.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Arity.get -> TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Arity.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Deconstruct(out string! Name, out string! Label, out TopMarksDevelopment.ExpressionBuilder.Web.ValueArity Arity, out bool SupportsMatch, out string! DefaultMatch, out string? Group) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.DefaultMatch.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.DefaultMatch.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Equals(TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Group.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Group.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.Name.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.OperationSchema(string! Name, string! Label, TopMarksDevelopment.ExpressionBuilder.Web.ValueArity Arity, bool SupportsMatch, string! DefaultMatch, string? Group = null) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.SupportsMatch.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.OperationSchema.SupportsMatch.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.<Clone>$() -> TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema!
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Deconstruct(out string! Id, out string! Label, out System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema!>! Fields) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Equals(TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema? other) -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Fields.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema!>!
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Fields.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Id.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Id.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Label.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.Label.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.TypeSchema.TypeSchema(string! Id, string! Label, System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema!>! Fields) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+TopMarksDevelopment.ExpressionBuilder.Web.ValueArity.Many = 3 -> TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+TopMarksDevelopment.ExpressionBuilder.Web.ValueArity.None = 0 -> TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+TopMarksDevelopment.ExpressionBuilder.Web.ValueArity.One = 1 -> TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+TopMarksDevelopment.ExpressionBuilder.Web.ValueArity.Two = 2 -> TopMarksDevelopment.ExpressionBuilder.Web.ValueArity
+~override TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError.Equals(object obj) -> bool

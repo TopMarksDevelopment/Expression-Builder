@@ -1,0 +1,186 @@
+#nullable enable
+override TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.FilterGroup.ToString() -> string!
+override TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.ToString() -> string!
+static TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.GetAll<T>(System.Linq.Expressions.Expression<System.Func<T, object!>!>! expression) -> System.Collections.Generic.IEnumerable<TopMarksDevelopment.ExpressionBuilder.Api.IEntityManipulator!>!
+static TopMarksDevelopment.ExpressionBuilder.Extensions.DictionaryExtensions.GetMeaningfulUnique(this System.Collections.Generic.Dictionary<string!, uint>! dictionary, string! baseLetter) -> string!
+static TopMarksDevelopment.ExpressionBuilder.Factories.FilterFactory.Create(System.Type! type) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter!
+static TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.DeserializeFrom(byte[]! bytes) -> TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>!
+static TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.DeserializeFrom(System.IO.Stream! stream) -> TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>!
+static TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.implicit operator System.Func<TClass!, bool>!(TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>! filter) -> System.Func<TClass!, bool>!
+static TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.implicit operator System.Linq.Expressions.Expression<System.Func<TClass!, bool>!>!(TopMarksDevelopment.ExpressionBuilder.Filter<TClass!>! filter) -> System.Linq.Expressions.Expression<System.Func<TClass!, bool>!>!
+static TopMarksDevelopment.ExpressionBuilder.FilterExpressionExtensions.InlineValues<TClass>(this System.Linq.Expressions.Expression<System.Func<TClass!, bool>!>! expression) -> System.Linq.Expressions.Expression<System.Func<TClass!, bool>!>!
+static TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Create<TClass>(System.Linq.Expressions.Expression<System.Func<TClass!, TPropertyType?>!>! propertyExpression, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TPropertyType?[]? values = null, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null, TopMarksDevelopment.ExpressionBuilder.Connector connector = TopMarksDevelopment.ExpressionBuilder.Connector.And) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatement<TPropertyType>!
+static TopMarksDevelopment.ExpressionBuilder.IFilterableExtensions.Filter<TClass, TSubClass>(this TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>! list, System.Linq.Expressions.Expression<System.Func<TClass!, System.Collections.Generic.IEnumerable<TSubClass!>!>!>! child, System.Linq.Expressions.Expression<System.Func<TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TSubClass!>!, TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TSubClass!>!>!>! func) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TClass!>!
+static TopMarksDevelopment.ExpressionBuilder.IFilterableExtensions.Filter<TClass>(this System.Collections.Generic.IEnumerable<TClass!>! list, System.Linq.Expressions.Expression<System.Func<TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>!, TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TClass!>!>!>! func) -> System.Collections.Generic.IEnumerable<TClass!>!
+static TopMarksDevelopment.ExpressionBuilder.IFilterableExtensions.ToFilterable<T>(this System.Collections.Generic.IEnumerable<T!>! list) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<T!>!
+static TopMarksDevelopment.ExpressionBuilder.IQueryFilterable_TClass_Extensions.AsFilterable<TClass>(this System.Linq.IQueryable<TClass!>! list) -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterable<TClass!>!
+static TopMarksDevelopment.ExpressionBuilder.ManipulatorRegistry.Register<TManipulator>() -> void
+static TopMarksDevelopment.ExpressionBuilder.ManipulatorRegistry.RegisterAssembly(System.Reflection.Assembly! assembly) -> void
+static TopMarksDevelopment.ExpressionBuilder.ManipulatorRegistry.TryGet(string! name, out TopMarksDevelopment.ExpressionBuilder.Api.IEntityManipulator! manipulator) -> bool
+static TopMarksDevelopment.ExpressionBuilder.OperationRegistry.Get(string! name) -> TopMarksDevelopment.ExpressionBuilder.Api.IOperation!
+static TopMarksDevelopment.ExpressionBuilder.OperationRegistry.GetAll() -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Api.IOperation!>!
+static TopMarksDevelopment.ExpressionBuilder.OperationRegistry.Register<TOperation>() -> void
+static TopMarksDevelopment.ExpressionBuilder.OperationRegistry.RegisterAssembly(System.Reflection.Assembly! assembly) -> void
+static TopMarksDevelopment.ExpressionBuilder.OperationRegistry.TryGet(string! name, out TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation) -> bool
+static TopMarksDevelopment.ExpressionBuilder.Serialization.TypeTracker.ManipulatorTypes.get -> System.Collections.Generic.ICollection<System.Type!>!
+static TopMarksDevelopment.ExpressionBuilder.Serialization.TypeTracker.ManipulatorTypes.set -> void
+static TopMarksDevelopment.ExpressionBuilder.Serialization.TypeTracker.Operations.get -> System.Collections.Generic.ICollection<System.Type!>!
+static TopMarksDevelopment.ExpressionBuilder.Serialization.TypeTracker.Operations.set -> void
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.Add<TPropertyType>(string! propertyExpression, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TPropertyType?[]! values, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.Add<TPropertyType>(System.Linq.Expressions.Expression<System.Func<TClass!, TPropertyType?>!>! propertyExpression, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TPropertyType?[]! values, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.Add<TPropertyType>(TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatement<TPropertyType>! statement) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.CloseCollection() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.CloseCollection<T>() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<T!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.CloseCollection<T>(System.Func<TClass!, T!>! expression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<T!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.CloseGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.Filter.get -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.Filter.set -> void
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.Filterable(System.Collections.Generic.IEnumerable<TClass!>! list) -> void
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.GetEnumerator() -> System.Collections.Generic.IEnumerator<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.OpenCollection(string! propertyExpression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.OpenCollection<T>(System.Linq.Expressions.Expression<System.Func<TClass!, System.Collections.Generic.IEnumerable<T!>!>!>! propertyExpression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<T!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.OpenGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.SetConnector(TopMarksDevelopment.ExpressionBuilder.Connector connector) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.ToExpression() -> System.Linq.Expressions.Expression<System.Func<TClass!, bool>!>!
+TopMarksDevelopment.ExpressionBuilder.Enumerables.Filterable<TClass>.ToExpression<TClass1>() -> System.Linq.Expressions.Expression<System.Func<TClass1, bool>!>!
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.Arguments.get -> object?[]!
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.Arguments.set -> void
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.ExpectedTypes.get -> System.Type![]!
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.ExpressionMethodManipulator() -> void
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.ExpressionMethodManipulator(System.Reflection.MethodInfo! methodInfo, System.Collections.Generic.IEnumerable<System.Linq.Expressions.ConstantExpression!>! arguments) -> void
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.ManipulateMember(System.Linq.Expressions.Expression! member) -> System.Linq.Expressions.Expression!
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.ManipulateValue<TPropertyType>(TPropertyType? value) -> object?
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.ExpressionMethodManipulator.Validate() -> void
+TopMarksDevelopment.ExpressionBuilder.Extensions.DictionaryExtensions
+TopMarksDevelopment.ExpressionBuilder.Factories.FilterFactory
+TopMarksDevelopment.ExpressionBuilder.Factories.FilterFactory.FilterFactory() -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Add<TPropertyType>(string! propertyExpression, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TPropertyType?[]! values, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Add<TPropertyType>(System.Linq.Expressions.Expression<System.Func<TClass!, TPropertyType?>!>! propertyExpression, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TPropertyType?[]! values, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Add<TPropertyType>(TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatement<TPropertyType>! statement) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.CloseCollection() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.CloseGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Current.get -> System.Collections.Generic.ICollection<TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Current.set -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Filter() -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Items.get -> System.Collections.Generic.ICollection<TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.Items.set -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.OpenCollection(string! propertyExpression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.OpenGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.SerializeTo(out byte[]! bytes) -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.SerializeTo(System.IO.Stream! stream) -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.SetLastConnector(TopMarksDevelopment.ExpressionBuilder.Connector connector) -> void
+TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.ToExpression() -> System.Linq.Expressions.Expression<System.Func<TClass!, bool>!>!
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>.And() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>.CloseCollection<TParentClass>() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TParentClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>.CloseCollection<TParentClass>(System.Func<TClass!, TParentClass!>! expression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TParentClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>.CloseGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterableConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>.FilterableConnection(TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>! filterable) -> void
+TopMarksDevelopment.ExpressionBuilder.FilterableConnection<TClass>.Or() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.And() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.CloseCollection() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection!
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.CloseCollection<T>() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<T!>!
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.CloseCollection<TParentClass>(System.Func<TClass!, TParentClass!>! expression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<TParentClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.CloseGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.FilterConnection(TopMarksDevelopment.ExpressionBuilder.Api.IFilter<TClass!>! filter, TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem! item) -> void
+TopMarksDevelopment.ExpressionBuilder.FilterConnection<TClass>.Or() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.FilterExpressionExtensions
+TopMarksDevelopment.ExpressionBuilder.FilterGroup
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Build(System.Linq.Expressions.Expression! member, System.Collections.Generic.Dictionary<string!, uint>! parameterLog) -> System.Linq.Expressions.Expression!
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Close() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterGroup!
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Connector.get -> TopMarksDevelopment.ExpressionBuilder.Connector
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Connector.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.FilterGroup() -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.FilterGroup(string! parentExpression) -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Items.get -> System.Collections.Generic.ICollection<TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!>!
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Items.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.LastGroup.get -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterGroup?
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.LastGroup.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Match.get -> TopMarksDevelopment.ExpressionBuilder.Matches?
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Match.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Pack() -> TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem!
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.ParentPropertyExpression.get -> string?
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.ParentPropertyExpression.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.typeRef.get -> string!
+TopMarksDevelopment.ExpressionBuilder.FilterGroup.Unpack() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Build(System.Linq.Expressions.Expression! member, System.Collections.Generic.Dictionary<string!, uint>! parameterLog) -> System.Linq.Expressions.Expression!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Connector.get -> TopMarksDevelopment.ExpressionBuilder.Connector
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Connector.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.FilterStatement() -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.FilterStatement(string! propertyId, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TopMarksDevelopment.ExpressionBuilder.Api.IFilterCollection<TPropertyType?>! values, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null, TopMarksDevelopment.ExpressionBuilder.Connector connector = TopMarksDevelopment.ExpressionBuilder.Connector.And) -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.FilterStatement(string! propertyId, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TopMarksDevelopment.ExpressionBuilder.Connector connector) -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.FilterStatement(string! propertyId, TopMarksDevelopment.ExpressionBuilder.Api.IOperation! operation, TPropertyType?[]? values, TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions? options = null, TopMarksDevelopment.ExpressionBuilder.Connector connector = TopMarksDevelopment.ExpressionBuilder.Connector.And) -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Operation.get -> TopMarksDevelopment.ExpressionBuilder.Api.IOperation!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Operation.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Options.get -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterStatementOptions?
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Options.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Pack() -> TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.PropertyId.get -> string!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.PropertyId.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.propertyType.get -> string!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.propertyType.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.typeRef.get -> string!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Unpack() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Values.get -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterCollection<TPropertyType?>!
+TopMarksDevelopment.ExpressionBuilder.FilterStatement<TPropertyType>.Values.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions
+TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions.FilterStatementOptions() -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions.Manipulators.get -> System.Collections.Generic.IEnumerable<TopMarksDevelopment.ExpressionBuilder.Api.IEntityManipulator!>?
+TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions.Manipulators.set -> void
+TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions.Match.get -> TopMarksDevelopment.ExpressionBuilder.Matches?
+TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions.Match.set -> void
+TopMarksDevelopment.ExpressionBuilder.IFilterableExtensions
+TopMarksDevelopment.ExpressionBuilder.IQueryFilterable_TClass_Extensions
+TopMarksDevelopment.ExpressionBuilder.ManipulatorRegistry
+TopMarksDevelopment.ExpressionBuilder.OperationRegistry
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.And() -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.CloseCollection<T>() -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterableConnection<T!>!
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.CloseCollection<T>(System.Func<TClass!, T!>! expression) -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterableConnection<T!>!
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.CloseGroup() -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterableConnection<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.End() -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.Or() -> TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterable<TClass!>!
+TopMarksDevelopment.ExpressionBuilder.QueryFilterableConnection<TClass>.QueryFilterableConnection(TopMarksDevelopment.ExpressionBuilder.Api.IQueryFilterable<TClass!>! filterable) -> void
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.Arguments.get -> object?[]!
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.Arguments.set -> void
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.ExpectedTypes.get -> System.Type![]!
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.ManipulateMember(System.Linq.Expressions.Expression! member) -> System.Linq.Expressions.Expression!
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.ManipulateValue<TPropertyType>(TPropertyType? value) -> object?
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.ReplaceManipulator() -> void
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.ReplaceManipulator(string! searchterm, string! replacementTerm) -> void
+TopMarksDevelopment.ExpressionBuilder.ReplaceManipulator.Validate() -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoConverter
+TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoConverter.Pack() -> byte[]!
+TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoConverter.UnPack(byte[]! bytes) -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem
+TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem.Pack() -> TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem!
+TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem.Unpack() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.ByteValues.get -> System.Collections.Generic.List<byte[]?>!
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.ByteValues.set -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Connector.get -> TopMarksDevelopment.ExpressionBuilder.Connector
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Connector.set -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Operation.get -> TopMarksDevelopment.ExpressionBuilder.Api.IOperation!
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Operation.set -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Options.get -> TopMarksDevelopment.ExpressionBuilder.FilterStatementOptions?
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Options.set -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Pack() -> TopMarksDevelopment.ExpressionBuilder.Serialization.IProtoFilterItem!
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.PropertyId.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.PropertyId.set -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.propertyType.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.propertyType.set -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.ProtoFilterStatement() -> void
+TopMarksDevelopment.ExpressionBuilder.Serialization.ProtoFilterStatement.Unpack() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterItem!
+TopMarksDevelopment.ExpressionBuilder.Serialization.TypeTracker
+virtual TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.CloseCollection<T>() -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<T!>!
+virtual TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.CloseCollection<T>(System.Func<TClass!, T!>! expression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilterConnection<T!>!
+virtual TopMarksDevelopment.ExpressionBuilder.Filter<TClass>.OpenCollection<T>(System.Linq.Expressions.Expression<System.Func<TClass!, System.Collections.Generic.IEnumerable<T!>!>!>! propertyExpression) -> TopMarksDevelopment.ExpressionBuilder.Api.IFilter<T!>!

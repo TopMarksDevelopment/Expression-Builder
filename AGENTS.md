@@ -46,9 +46,10 @@ operation's title, description and references come from its project name), `test
   filters depend on it. Don't look types up with `AppDomain` scans of your own; use the registries.
 - **A posted or stored filter is untrusted input.** The web builder's JSON names properties, operations and text only,
   never .NET types; it is validated against the schema. Don't add a path that lets a browser name a type or a method.
-- **Don't break the public API silently.** The public surface of the packages is compared before and after a refactor
-  (see [docs/standards/testing.md](docs/standards/testing.md)); additions go in the changelog, removals are breaking
-  changes.
+- **Don't break the public API silently.** Each package lists its public API in `PublicAPI.Shipped.txt` and
+  `PublicAPI.Unshipped.txt`, and CI fails on a change they don't list (see
+  [docs/standards/testing.md](docs/standards/testing.md#public-api-check)); additions go in the changelog, removals are
+  breaking changes.
 - **Never commit secrets** (NuGet API keys, tokens, `.env` files). No NuGet key is stored anywhere: releases publish by
   nuget.org Trusted Publishing (see [docs/standards/git.md](docs/standards/git.md#releases)).
 
