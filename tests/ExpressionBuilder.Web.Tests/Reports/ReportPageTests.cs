@@ -139,7 +139,12 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
         var html = await factory.CreateClient().GetStringAsync("/Reports");
 
         Assert.Equal(
-            [("products", "Products", true), ("suppliers", "Suppliers", false)],
+            [
+                ("products", "Products", true),
+                ("suppliers", "Suppliers", false),
+                ("orders", "Orders", false),
+                ("customers", "Customers", false),
+            ],
             Picker(html)
         );
         Assert.Contains(
@@ -168,7 +173,12 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
         var schema = Schema().Match(html).Groups[1].Value;
 
         Assert.Equal(
-            [("products", "Products", false), ("suppliers", "Suppliers", true)],
+            [
+                ("products", "Products", false),
+                ("suppliers", "Suppliers", true),
+                ("orders", "Orders", false),
+                ("customers", "Customers", false),
+            ],
             Picker(html)
         );
         Assert.Contains("\"Country\"", schema);
@@ -226,6 +236,11 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
                         },
                     },
                 },
+                columns = new[]
+                {
+                    new { field = "Name" },
+                    new { field = "Country" },
+                },
             }
         );
 
@@ -253,24 +268,52 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(
-            [("products", "Products", false), ("suppliers", "Suppliers", true)],
+            [
+                ("products", "Products", false),
+                ("suppliers", "Suppliers", true),
+                ("orders", "Orders", false),
+                ("customers", "Customers", false),
+            ],
             Picker(html)
         );
         Assert.Contains($"&quot;values&quot;:[&quot;{country}&quot;]", html);
-        Assert.Equal(
-            expected,
-            [
-                .. Regex
-                    .Matches(
-                        html,
-                        @"<tr>\s*<td>([^<]+)</td>\s*<td>"
-                            + Regex.Escape(country)
-                    )
-                    .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))
-                    .Order(),
-            ]
-        );
+        Assert.All(Cells(html), r => Assert.Equal(country, r[1]));
+        Assert.Equal(expected, Cells(html).Select(r => r[0]).Order());
         Assert.NotEmpty(expected);
+    }
+
+    /// <summary>The headings of the results table.</summary>
+    static List<string> Headings(string html) =>
+        [
+            .. Regex
+                .Matches(html, "<th scope=\"col\"[^>]*>([^<]*)</th>")
+                .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)),
+        ];
+
+    /// <summary>The cells of the results table, row by row, as text.</summary>
+    static List<List<string>> Cells(string html)
+    {
+        var body = Regex.Match(
+            html,
+            "<tbody>(.*?)</tbody>",
+            RegexOptions.Singleline
+        );
+
+        return
+        [
+            .. Regex
+                .Matches(
+                    body.Groups[1].Value,
+                    "<tr>(.*?)</tr>",
+                    RegexOptions.Singleline
+                )
+                .Select(row =>
+                    Regex
+                        .Matches(row.Groups[1].Value, "<td[^>]*>([^<]*)</td>")
+                        .Select(c => WebUtility.HtmlDecode(c.Groups[1].Value))
+                        .ToList()
+                ),
+        ];
     }
 
     /// <summary>Posts a report from the page, with its anti-forgery token, and gives back the page that comes back.</summary>
@@ -348,18 +391,8 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
             .Select(s => s.Name)
             .ToList();
 
-        Assert.Equal(
-            ["Country", "Name"],
-            Regex
-                .Matches(html, "<th scope=\"col\">([^<]+)</th>")
-                .Select(m => m.Groups[1].Value)
-        );
-        Assert.Equal(
-            expected,
-            Regex
-                .Matches(html, @"<tr>\s*<td>[^<]+</td>\s*<td>([^<]+)</td>")
-                .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))
-        );
+        Assert.Equal(["Country", "Name"], Headings(html));
+        Assert.Equal(expected, Cells(html).Select(r => r[1]));
         Assert.NotEmpty(expected);
 
         // The report is given back to the script, to show its columns and sort again
@@ -390,7 +423,7 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
             "is not a property that can be sorted by.",
             WebUtility.HtmlDecode(html)
         );
-        Assert.DoesNotContain("results-heading", html);
+        Assert.DoesNotContain("data-eb-report-results", html);
     }
 
     #endregion

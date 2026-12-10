@@ -196,4 +196,33 @@ public class AccessibilityTests(SampleApp app)
             );
         }
     }
+
+    [Theory(
+        DisplayName = "Accessibility: a report's results, their table and the pager, with the buttons that run and download it"
+    )]
+    [MemberData(nameof(BrowsersAndSchemes))]
+    public async Task ReportResults(string engine, ColorScheme scheme)
+    {
+        var page = await app.OpenAsync(engine, "/Reports?root=orders", scheme);
+
+        foreach (var field in new[] { "Reference", "Total", "Status", "Notes" })
+        {
+            await page.Locator("[data-eb-columns] [data-eb-field]")
+                .SelectOptionAsync(field);
+            await page.Locator("[data-eb-columns] [data-eb-add]").ClickAsync();
+        }
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Run" })
+            .ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Next page" })
+            .ClickAsync();
+        await Expect(page.Locator(".eb-report-summary"))
+            .ToHaveTextAsync("Rows 51 to 100 of 106");
+
+        await AssertNoViolationsAsync(
+            page,
+            "results, second page",
+            "[data-eb-report-builder]"
+        );
+    }
 }

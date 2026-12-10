@@ -1,107 +1,116 @@
 namespace ExpressionBuilder.Web.Sample.Pages;
 
-using System.ComponentModel;
+using ExpressionBuilder.Web.Sample.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using TopMarksDevelopment.ExpressionBuilder.Web;
 
 /// <summary>
-/// The report builder: choose what to report on, filter it, choose its columns and order, and see what matches. The
-/// roots are registered in Program.cs; the page only checks what is posted, for this user, and runs it.
+/// The report builder: choose what to report on, filter it, choose its columns and order, and see a page of what
+/// matches or download all of it. The roots are registered in Program.cs; the page only checks what is posted, for
+/// this user, and runs it.
 /// </summary>
 public class ReportsModel : PageModel
 {
-    /// <summary>How many rows the sample shows.</summary>
-    public const int Shown = 50;
-
-    /// <summary>The columns of a root when the user has chosen none.</summary>
-    static readonly Dictionary<
-        string,
-        (string Path, string Heading)[]
-    > Defaults = new()
-    {
-        ["products"] =
-        [
-            ("Id", "Id"),
-            ("Name", "Name"),
-            ("Price", "Price"),
-            ("Supplier.Name", "Supplier"),
-        ],
-        ["suppliers"] = [("Name", "Name"), ("Country", "Country")],
-    };
-
     [BindProperty]
     public ReportBuilderModel Report { get; set; } = new();
 
-    /// <summary>What was reported on, once a report has run.</summary>
-    public ReportRoot? Root { get; private set; }
+    /// <summary>The page of results, once a report has run.</summary>
+    public ReportPage? Results { get; private set; }
 
-    /// <summary>The headings of the columns, in order.</summary>
-    public List<string> Headings { get; private set; } = [];
+    /// <summary>Who the user is, of the sample's people.</summary>
+    public string Who => User.Identity?.Name ?? "";
 
-    /// <summary>The rows, each a cell for each heading.</summary>
-    public List<object?[]> Rows { get; private set; } = [];
+    public async Task OnPostAsync()
+    {
+        if (Check() is not { } plan)
+            return;
 
-    public void OnPost()
+        // The library makes the queries; the app runs them, with its own database's methods
+        var query = plan.Compose();
+        using var limit = query.LinkToken(HttpContext.RequestAborted);
+
+        var rows = await Rows.ToList(query.Page, limit.Token);
+        var total = await Rows.Count(query.Matching, limit.Token);
+
+        Results = query.ToPage(rows, total);
+    }
+
+    /// <summary>The download button: every row, as a CSV file, unless there are too many.</summary>
+    public async Task<IActionResult> OnPostCsvAsync()
+    {
+        if (Check() is not { } plan)
+            return Page();
+
+        var query = plan.Compose();
+
+        using (var limit = query.LinkToken(HttpContext.RequestAborted))
+        {
+            // Counted first: a file cut short at the limit would look complete
+            var refused = query.CheckExport(
+                await Rows.Count(query.Matching, limit.Token)
+            );
+
+            if (refused is { } error)
+            {
+                ModelState.AddModelError("", error.Message);
+
+                return Page();
+            }
+        }
+
+        return query.Csv(Rows.Stream(query.Export));
+    }
+
+    /// <summary>Switches between the sample's people (a real app signs users in).</summary>
+    public IActionResult OnPostSignIn(string who)
+    {
+        Response.Cookies.Append(
+            SampleUser.Cookie,
+            SampleUser.People.ContainsKey(who) ? who : "sam",
+            new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax }
+        );
+
+        return RedirectToPage();
+    }
+
+    ReportPlan? Check()
     {
         var result = Report.Build(
             new ReportContext(User, HttpContext.RequestServices)
         );
 
-        if (!result.Succeeded)
-        {
-            foreach (var error in result.Errors)
-                ModelState.AddModelError("", error.Message);
+        foreach (var error in result.Errors)
+            ModelState.AddModelError("", error.Message);
 
-            return;
-        }
-
-        var plan = result.Plan!;
-
-        // The plan's columns and sort are checked for this user: each is a path the schema offers them. The sample
-        // reads them from objects in memory; an application on a database would project them in its query.
-        var columns =
-            plan.Columns.Count > 0
-                ? [.. plan.Columns.Select(c => (c.Path, Heading: c.Label))]
-                : Defaults[plan.Root.Key];
-        IEnumerable<object> rows = plan.Source().Cast<object>();
-
-        if (plan.Sort.Count > 0)
-        {
-            var ordered = Order(rows, plan.Sort[0]);
-
-            foreach (var key in plan.Sort.Skip(1))
-                ordered =
-                    key.Direction == ListSortDirection.Descending
-                        ? ordered.ThenByDescending(r => Read(r, key.Field.Path))
-                        : ordered.ThenBy(r => Read(r, key.Field.Path));
-
-            rows = ordered;
-        }
-
-        Root = plan.Root;
-        Headings = [.. columns.Select(c => c.Heading)];
-        Rows =
-        [
-            .. rows.Take(Shown)
-                .Select(r => columns.Select(c => Read(r, c.Path)).ToArray()),
-        ];
+        return result.Plan;
     }
 
-    static IOrderedEnumerable<object> Order(
-        IEnumerable<object> rows,
-        ReportSort key
-    ) =>
-        key.Direction == ListSortDirection.Descending
-            ? rows.OrderByDescending(r => Read(r, key.Field.Path))
-            : rows.OrderBy(r => Read(r, key.Field.Path));
-
-    /// <summary>The value at a path (<c>Supplier.Name</c>), or null if a related object on the way is missing.</summary>
-    static object? Read(object? item, string path)
+    /// <summary>
+    /// Runs a report's query. Orders and customers are in a database, so they are read with Entity Framework's
+    /// asynchronous methods; products and suppliers are lists in memory, which have none.
+    /// </summary>
+    static class Rows
     {
-        foreach (var name in path.Split('.'))
-            item = item?.GetType().GetProperty(name)?.GetValue(item);
+        public static async Task<List<object?[]>> ToList(
+            IQueryable<object?[]> query,
+            CancellationToken token
+        ) =>
+            query is IAsyncEnumerable<object?[]>
+                ? await query.ToListAsync(token)
+                : [.. query];
 
-        return item;
+        public static async Task<int> Count(
+            IQueryable<object?[]> query,
+            CancellationToken token
+        ) =>
+            query is IAsyncEnumerable<object?[]>
+                ? await query.CountAsync(token)
+                : query.Count();
+
+        public static IAsyncEnumerable<object?[]> Stream(
+            IQueryable<object?[]> query
+        ) => query as IAsyncEnumerable<object?[]> ?? query.ToAsyncEnumerable();
     }
 }
