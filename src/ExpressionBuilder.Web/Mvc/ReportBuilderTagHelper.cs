@@ -7,9 +7,10 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.DependencyInjection;
 
 /// <summary>
-/// <c>&lt;report-builder for="Report" /&gt;</c>: the report builder for a <see cref="ReportBuilderModel"/> on your
-/// model. It lists the roots the user may use, as links that choose one with <c>?root=key</c>, and shows the filter
-/// builder, the columns and the sort for the chosen root, with only what this user may see.
+/// <c>&lt;report-builder for="Report" results="Model.Results" download-action="?handler=Csv" /&gt;</c>: the report
+/// builder for a <see cref="ReportBuilderModel"/> on your model. It lists the roots the user may use, as links that
+/// choose one with <c>?root=key</c>, and shows the filter builder, the columns and the sort for the chosen root, with
+/// only what this user may see; then the buttons that run and download the report, and a page of its results.
 /// </summary>
 /// <remarks>
 /// Add it to your views with <c>@addTagHelper *, TopMarksDevelopment.ExpressionBuilder.Web</c> in
@@ -33,6 +34,22 @@ public class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
     /// </summary>
     [HtmlAttributeName("for")]
     public ModelExpression? For { get; set; }
+
+    /// <summary>
+    /// A page of the report's results to show under it, with a pager whose buttons post the form again with a page
+    /// number (<see cref="ReportBuilderModel.Page"/>): what <see cref="ReportQuery.ToPage"/> made. Leave it out
+    /// before a report has run.
+    /// </summary>
+    [HtmlAttributeName("results")]
+    public ReportPage? Results { get; set; }
+
+    /// <summary>
+    /// Where the <em>Download CSV</em> button posts the report to, such as <c>?handler=Csv</c> for a Razor Page
+    /// handler or the URL of an action; that handler returns <see cref="ReportQuery.Csv"/>. Leave it out for no
+    /// download button.
+    /// </summary>
+    [HtmlAttributeName("download-action")]
+    public string? DownloadAction { get; set; }
 
     /// <summary>
     /// Whether to add the stylesheet and scripts (once per page). Turn it off if you bundle them yourself.
@@ -77,7 +94,12 @@ public class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
             name,
             (For.Model as ReportBuilderModel)?.Json,
             http.Request.Query[RootParameter].ToString(),
-            id
+            id,
+            ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(
+                For.Name + "." + nameof(ReportBuilderModel.Page)
+            ),
+            Results,
+            DownloadAction
         );
 
         ((IViewContextAware)html).Contextualize(ViewContext);
@@ -107,7 +129,10 @@ public class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
         string name,
         string? json,
         string? requested,
-        string? id = null
+        string? id = null,
+        string pageName = "",
+        ReportPage? results = null,
+        string? downloadAction = null
     )
     {
         var access = reports.AccessFor(context);
@@ -139,6 +164,11 @@ public class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
             MaxColumns = reports.MaxColumns,
             MaxSorts = reports.MaxSorts,
             Labels = reports.Labels,
+            PageName = pageName,
+            DownloadAction = downloadAction,
+            // Only with the report they are the results of: not after a change of root
+            Results =
+                current != null && current.Key == postedRoot ? results : null,
         };
     }
 
