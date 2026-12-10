@@ -154,12 +154,8 @@ protection:
   `docs/`, `ai/`, the issue templates and the Markdown files at the root other than `README.md` (which every package
   packs).
 - **The rest runs only when something else changed,** and is skipped otherwise, which branch protection counts as
-  passing: the .NET build, tests and pack on Linux and Windows (and macOS, but not on a pull request: see below); the
-  CSharpier check; the browser tests; and the client checks, including that the committed bundle is current.
-- **macOS runs on main, not on pull requests:** on every push to `main`, every Monday and on a manual run. Hosted macOS
-  runners were often too busy to take the job, which failed pull requests with nothing wrong in the code. A macOS-only
-  fault therefore shows up on `main` after the merge, where it still fails **all checks passed**; fix it in a new pull
-  request.
+  passing: the .NET build, tests and pack on Linux, Windows and macOS; the CSharpier check; the browser tests; and the
+  client checks, including that the committed bundle is current.
 - **All checks passed runs last.** It is the one check branch protection requires, and fails unless the secret scan
   passed and every other job passed or was skipped.
 - **Every job has `timeout-minutes`**, so a hung job cannot run for six hours, and a newer push to the same branch
