@@ -48,6 +48,12 @@ All notable changes to this project will be documented in this file.
     -   `ReportBuilderTagHelper` (`for`, `include-assets`)
     -   `ReportBuilderViewModel`, the model of its view (`Views/Shared/ReportBuilder/Default.cshtml`), which an app can replace as it can the filter builder's
     -   `ReportBuilderLabels` (`ReportOn`, `ConfirmChange`, `NoRoots`) and `ReportBuilderOptions.Labels`, for its text
+-   The report builder's columns and sort: a user chooses the columns of a report, in order, and up to three properties to sort it by, each with the filter builder's path picker, and each checked through the schema built for that user, as the filter is. Columns are reordered with move up and move down buttons, and every change can be made with the keyboard alone. The sample app's Reports page shows the chosen columns, sorted
+    -   The posted report gains `columns` (`[{ "field": "Customer.Name" }]`) and `sort` (`[{ "field": "Placed", "direction": "Desc" }]`), both optional. A column or sort key must be a value the user may see (not a relationship or a collection, nor a path through one); anything else gets the message a missing property gets. Duplicates, and more than the limits allow, are refused
+    -   `ReportPlan.Columns` (the schema's `FieldSchema` of each column: its path, label and kind) and `ReportPlan.Sort` (a `ReportSort` for each key: `Field` and `Direction`, a `ListSortDirection`), for an app's own projection
+    -   `ReportBuilderOptions.MaxColumns` (25) and `MaxSorts` (3)
+    -   `ReportBuilderViewModel.Json` (the posted report, so its columns and sort are shown again), `MaxColumns` and `MaxSorts`
+    -   `ReportBuilderLabels`: `Columns`, `ColumnField`, `AddColumn`, `MoveUp`, `MoveDown`, `RemoveColumn`, `ColumnLimit`, `ColumnAdded`, `ColumnRemoved`, `ColumnMoved`, `Sort`, `SortField`, `AddSort`, `Ascending`, `Descending`, `SortDirection`, `RemoveSort`, `SortLimit`, `SortAdded` and `SortRemoved`
 
 #### Changed
 
