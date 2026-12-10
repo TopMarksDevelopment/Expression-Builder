@@ -17,7 +17,7 @@ Node's built-in test runner with jsdom for the web client. Use the cheapest laye
 | `ExpressionBuilder.Tests.Probe`                     | A console app those tests run in a **separate process** (see below)                             |
 | `ExpressionBuilder.Generators.Tests`                | The source generator, run in-process against sample code                                        |
 | `ExpressionBuilder.Web.Tests`                       | The web builder: schema, compiler, round trip, and the sample app over HTTP; `Reports/` for the report builder |
-| `ExpressionBuilder.Web.E2E`                         | Real browsers (Chromium, Firefox, WebKit): clicking, posting, axe, keyboard, published apps; `ReportBuilderTests` and `ReportColumnsTests` for the report builder |
+| `ExpressionBuilder.Web.E2E`                         | Real browsers (Chromium, Firefox, WebKit): clicking, posting, axe, keyboard, published apps; `ReportBuilderTests`, `ReportColumnsTests` and `ReportRunTests` for the report builder |
 | `ExpressionBuilder.TestBase`                        | Shared models (`Product`, `Category`…), seed data and the `TestBuilder` record                  |
 | `src/ExpressionBuilder.Web/client/test`             | The scripts: pure model tests and DOM tests against the real Razor views (`report.test.ts` and `report-columns.test.ts` for the report builder's) |
 
@@ -88,6 +88,10 @@ The contract also runs the other way: `client/test/contract.test.ts` fills in th
 it posts to `client/test/fixtures/posted/*.json`; `PostedFixtureTests` builds each one on the server and checks it finds the right
 people. The report builder's (`report-*.json`) are built by `ReportFixtureTests`, which also checks their columns and sort.
 Regenerate those with `UPDATE_FIXTURES=1 npm test` in the client folder.
+
+A report's CSV download is compared byte for byte with `ExpressionBuilder.Web.Tests/Reports/Golden/lines.csv` (`*.csv` is
+`-text` in `.gitattributes`, so git never changes its line endings). If a change to the file is meant, read the difference and
+replace the file with what the test produced.
 
 ## Performance checks
 
