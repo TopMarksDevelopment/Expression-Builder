@@ -7,6 +7,7 @@
  */
 
 import * as M from "./model.js";
+import { clone, option, PathPicker, query } from "./picker.js";
 import type {
     ConditionNode,
     FieldSchema,
@@ -19,15 +20,6 @@ import type {
     OperationSchema,
     Schema,
 } from "./types.js";
-
-/** Prefix of the value of a field choice that adds a collection group instead of choosing a property. */
-const COLLECTION_PREFIX = "collection:";
-
-/** Prefix of the value of a field choice that follows a relationship instead of choosing a property. */
-const RELATIONSHIP_PREFIX = "relationship:";
-
-/** The value of the choice of the relationship the path has followed to, to ask whether it is set. */
-const ITSELF = "@itself";
 
 const CHANGE_EVENT = "eb:change";
 
@@ -370,7 +362,40 @@ export class FilterBuilder {
         this.#elements.set(node, element);
         this.#numbers.set(node, number);
 
-        this.#fillFields(element, typeId, node);
+        const picker = new PathPicker(element, {
+            schema: this.schema,
+            typeId,
+            pathStep: this.#templates.pathStep,
+            prefix: this.#paths.get(node),
+            remember: (prefix) => this.#paths.set(node, prefix),
+            chosen: () => node.field,
+            live: () => parent.items.includes(node),
+            choose: (choice) => {
+                if ("collection" in choice) {
+                    // A collection is filtered in a group of its own, so this condition becomes one
+                    const group = M.newGroup(choice.collection);
+                    const first = M.newCondition();
+
+                    group.connector = node.connector ?? "And";
+                    group.items.push(first);
+                    parent.items[parent.items.indexOf(node)] = group;
+                    this.#focusAfterRender = first;
+                    this.#render();
+                } else {
+                    M.chooseField(
+                        this.schema,
+                        typeId,
+                        node,
+                        choice.field === undefined ? undefined : M.findField(this.schema, typeId, choice.field),
+                    );
+                    this.#fillCondition(element, node, typeId);
+                }
+
+                this.#changed();
+            },
+        });
+
+        picker.render();
 
         // The items of a collection of plain values have nothing to choose between: the "property" is
         // the item itself, so there is nothing to ask
@@ -384,78 +409,6 @@ export class FilterBuilder {
         }
 
         fieldSelect.setAttribute("aria-label", `${labels.field} ${number}`);
-
-        // On a closed list the arrow keys and type-ahead change the value, and fire "change", at every option they
-        // pass. A collection or a relationship restructures the row, so one reached that way waits to be committed
-        // (Enter, or leaving the list) instead of acting under the cursor (WCAG 3.2.2). A choice made with the
-        // pointer, or in an open list, is committed when it is made.
-        let stepping = false;
-        let waiting = false;
-
-        const restructures = (value: string): boolean =>
-            value.startsWith(COLLECTION_PREFIX) || value.startsWith(RELATIONSHIP_PREFIX);
-
-        const commit = (focus: boolean): void => {
-            stepping = waiting = false;
-
-            // Committing a collection replaces the condition, and Chromium blurs the old list while it is removed
-            if (parent.items.includes(node) && restructures(fieldSelect.value)) choose(focus);
-        };
-
-        fieldSelect.addEventListener("keydown", (event) => {
-            // Only a choice that is waiting takes Enter, which otherwise opens the list (Chromium) or closes an open
-            // one on its choice (Firefox)
-            if (event.key === "Enter" && waiting) {
-                event.preventDefault();
-                commit(true);
-
-                return;
-            }
-
-            stepping = stepsThroughList(event);
-
-            // A key that opens the list starts a choice of its own, made when the list closes
-            if (!stepping) waiting = false;
-        });
-        fieldSelect.addEventListener("pointerdown", () => (stepping = waiting = false));
-        fieldSelect.addEventListener("blur", () => commit(false));
-        fieldSelect.addEventListener("change", () => {
-            waiting = stepping && restructures(fieldSelect.value);
-
-            if (waiting) {
-                // Not chosen yet: the condition list waits, as it does with nothing chosen
-                M.chooseField(this.schema, typeId, node, undefined);
-                this.#fillCondition(element, node, typeId);
-                this.#changed();
-            } else choose(true);
-        });
-
-        const choose = (focus: boolean): void => {
-            const value = fieldSelect.value;
-            const prefix = this.#paths.get(node) ?? "";
-
-            if (value.startsWith(COLLECTION_PREFIX)) {
-                // A collection is filtered in a group of its own, so this condition becomes one
-                const group = M.newGroup(M.joinPath(prefix, value.slice(COLLECTION_PREFIX.length)));
-                const first = M.newCondition();
-
-                group.connector = node.connector ?? "And";
-                group.items.push(first);
-                parent.items[parent.items.indexOf(node)] = group;
-                this.#focusAfterRender = first;
-                this.#render();
-            } else if (value.startsWith(RELATIONSHIP_PREFIX)) {
-                // Follow the relationship: it moves into the path above, and the list now offers what it leads to
-                this.#followTo(element, node, typeId, M.joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)), focus);
-            } else {
-                const path = value === ITSELF ? prefix : M.joinPath(prefix, value);
-
-                M.chooseField(this.schema, typeId, node, value === "" ? undefined : M.findField(this.schema, typeId, path));
-                this.#fillCondition(element, node, typeId);
-            }
-
-            this.#changed();
-        };
 
         const operationSelect = query<HTMLSelectElement>(element, "[data-eb-operation]");
 
@@ -496,120 +449,6 @@ export class FilterBuilder {
         this.#fillCondition(element, node, typeId);
 
         return { element, name: `${labels.operation} ${number}` };
-    }
-
-    /**
-     * Fills in the choice of property, and the path of relationships above it that leads to the class the choice is
-     * about. The relationships already followed are in the path, so the list only ever shows one class.
-     */
-    #fillFields(element: HTMLElement, typeId: string, node: ConditionNode): void {
-        const labels = this.schema.labels;
-        const select = query<HTMLSelectElement>(element, "[data-eb-field]");
-        const path = query(element, "[data-eb-path]");
-        const prefix = this.#paths.get(node) ?? M.pathOf(this.schema, typeId, node.field);
-        const steps = M.followRelationships(this.schema, typeId, prefix)?.steps ?? [];
-
-        this.#paths.set(node, prefix);
-
-        // The path: where the list is looking, each step a way back
-        path.replaceChildren();
-        path.hidden = steps.length === 0;
-
-        // The class being filtered comes first, so there is a way back to its own properties
-        const crumbs =
-            steps.length === 0
-                ? []
-                : [
-                      { label: M.typeOf(this.schema, typeId).label, to: "" },
-                      ...steps.map((step, index) => ({
-                          label: step.label,
-                          to: steps
-                              .slice(0, index + 1)
-                              .map((s) => s.path)
-                              .join("."),
-                      })),
-                  ];
-
-        crumbs.forEach((crumb, index) => {
-            const item = clone(this.#templates.pathStep);
-            const button = query<HTMLButtonElement>(item, "[data-eb-path-step]");
-            const current = index === crumbs.length - 1;
-
-            button.textContent = crumb.label;
-            button.disabled = current;
-
-            if (current) button.setAttribute("aria-current", "step");
-            else button.setAttribute("aria-label", labels.pathBack.replace("{0}", crumb.label));
-
-            button.addEventListener("click", () => {
-                this.#followTo(element, node, typeId, crumb.to);
-                this.#changed();
-            });
-
-            path.append(item);
-        });
-
-        // What can be chosen here
-        const choices = M.choicesAt(this.schema, typeId, prefix);
-        const properties: HTMLOptionElement[] = [];
-
-        if (choices?.itself)
-            properties.push(option(ITSELF, labels.relationshipItself.replace("{0}", steps.at(-1)?.label ?? "")));
-
-        for (const field of choices?.properties ?? []) properties.push(option(field.path, field.label));
-
-        const groups: [string, HTMLOptionElement[]][] = [
-            [labels.properties, properties],
-            [
-                labels.collections,
-                (choices?.collections ?? []).map((f) => option(COLLECTION_PREFIX + f.path, f.label)),
-            ],
-            [
-                labels.relationships,
-                (choices?.relationships ?? []).map((f) => option(RELATIONSHIP_PREFIX + f.path, f.label)),
-            ],
-        ];
-        const offered = groups.filter(([, options]) => options.length > 0);
-
-        select.replaceChildren(option("", labels.fieldPlaceholder));
-
-        for (const [heading, options] of offered) {
-            // A class with nothing but properties has no need of a heading
-            if (offered.length === 1) {
-                select.append(...options);
-
-                continue;
-            }
-
-            const group = document.createElement("optgroup");
-
-            group.label = heading;
-            group.append(...options);
-            select.append(group);
-        }
-
-        const chosen = M.findField(this.schema, typeId, node.field);
-        const value =
-            chosen && M.pathOf(this.schema, typeId, node.field) === prefix
-                ? chosen.kind === "object"
-                    ? ITSELF
-                    : (M.splitPath(node.field).at(-1) ?? "")
-                : "";
-
-        select.value = [...select.options].some((o) => o.value === value) ? value : "";
-    }
-
-    /**
-     * Moves the path to a relationship (or back up it), which leaves no property chosen.
-     * @param focus whether to put focus on the list; not when the user has just left it
-     */
-    #followTo(element: HTMLElement, node: ConditionNode, typeId: string, path: string, focus = true): void {
-        this.#paths.set(node, path);
-        M.chooseField(this.schema, typeId, node, undefined);
-        this.#fillFields(element, typeId, node);
-        this.#fillCondition(element, node, typeId);
-
-        if (focus) query<HTMLSelectElement>(element, "[data-eb-field]").focus();
     }
 
     /** Brings the operation, values and options of a condition in line with its property and operation. */
@@ -1006,17 +845,6 @@ export class FilterBuilder {
 
 // -- Small helpers ------------------------------------------------------------------------
 
-function query<T extends HTMLElement = HTMLElement>(scope: ParentNode, selector: string): T {
-    const found = scope.querySelector<T>(selector);
-
-    if (!found)
-        throw new Error(
-            `The filter builder could not find "${selector}". If the view was customised, keep its data-eb-* attributes.`,
-        );
-
-    return found;
-}
-
 /**
  * The first control in an element that can take focus. One that is hidden or disabled ignores focus() and leaves
  * it on the page, as the property list of a collection of plain values does.
@@ -1027,44 +855,14 @@ function firstControl(scope: HTMLElement): HTMLElement | undefined {
     );
 }
 
-/** Keys that move the choice of a closed list by one option, or to the one whose name is being typed. */
-const STEP_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
-
-/**
- * Whether a key changes the value of a closed list as it passes. Alt+Down, F4 and Space open the list instead, and
- * Enter commits it.
- */
-function stepsThroughList(event: KeyboardEvent): boolean {
-    if (event.altKey || event.ctrlKey || event.metaKey) return false;
-
-    return STEP_KEYS.has(event.key) || (event.key.length === 1 && event.key !== " ");
-}
-
 function template(root: HTMLElement, name: string): HTMLTemplateElement {
     return query<HTMLTemplateElement>(root, `template[data-eb-template="${name}"]`);
-}
-
-function clone<T extends HTMLElement = HTMLElement>(source: HTMLTemplateElement): T {
-    const element = source.content.firstElementChild?.cloneNode(true);
-
-    if (!(element instanceof HTMLElement)) throw new Error("A filter builder template is empty.");
-
-    return element as T;
 }
 
 function readSchema(root: HTMLElement): Schema {
     const script = query(root, "script[data-eb-schema]");
 
     return JSON.parse(script.textContent ?? "") as Schema;
-}
-
-function option(value: string, text: string): HTMLOptionElement {
-    const element = document.createElement("option");
-
-    element.value = value;
-    element.textContent = text;
-
-    return element;
 }
 
 /** Puts a value in the form that a date or time input accepts. */

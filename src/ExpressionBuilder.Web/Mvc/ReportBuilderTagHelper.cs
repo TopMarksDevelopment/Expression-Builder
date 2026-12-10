@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 /// <summary>
 /// <c>&lt;report-builder for="Report" /&gt;</c>: the report builder for a <see cref="ReportBuilderModel"/> on your
 /// model. It lists the roots the user may use, as links that choose one with <c>?root=key</c>, and shows the filter
-/// builder for the chosen root, with only what this user may see.
+/// builder, the columns and the sort for the chosen root, with only what this user may see.
 /// </summary>
 /// <remarks>
 /// Add it to your views with <c>@addTagHelper *, TopMarksDevelopment.ExpressionBuilder.Web</c> in
@@ -135,6 +135,9 @@ public class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
                         current.Key == postedRoot ? filter : null,
                         id + "-filter"
                     ),
+            Json = current != null && current.Key == postedRoot ? json : null,
+            MaxColumns = reports.MaxColumns,
+            MaxSorts = reports.MaxSorts,
             Labels = reports.Labels,
         };
     }

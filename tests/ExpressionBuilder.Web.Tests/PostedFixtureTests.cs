@@ -10,7 +10,7 @@ using TopMarksDevelopment.ExpressionBuilder.Web;
 [Collection("Operation catalog")]
 public class PostedFixtureTests
 {
-    static string FixtureFolder()
+    internal static string FixtureFolder()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
@@ -77,6 +77,8 @@ public class PostedFixtureTests
         var written = Directory
             .GetFiles(FixtureFolder(), "*.json")
             .Select(f => Path.GetFileNameWithoutExtension(f))
+            // The report builder's, which ReportFixtureTests builds
+            .Where(f => !f.StartsWith("report-", StringComparison.Ordinal))
             .Order()
             .ToList();
 
