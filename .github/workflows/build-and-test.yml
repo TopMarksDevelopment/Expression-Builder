@@ -92,6 +92,7 @@ jobs:
         timeout-minutes: 20
         strategy:
             fail-fast: false
+            # When no macOS runner is free the job is cancelled; rerun-macos.yml re-runs it (issue #89).
             matrix:
                 os: [ubuntu-latest, windows-latest, macos-latest]
 
