@@ -187,8 +187,33 @@ public class ReportExportTests
         }
     }
 
-    static string GoldenFile([CallerFilePath] string here = "") =>
-        Path.Combine(Path.GetDirectoryName(here)!, "Golden", "lines.csv");
+    /// <summary>
+    /// The golden file in the source tree, found from the test's output folder as the other fixtures are (a path from
+    /// the compiler is rewritten by a deterministic build, as CI's is).
+    /// </summary>
+    static string GoldenFile()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+
+        while (
+            directory != null
+            && !File.Exists(
+                Path.Combine(directory.FullName, "ExpressionBuilder.sln")
+            )
+        )
+            directory = directory.Parent;
+
+        Assert.NotNull(directory);
+
+        return Path.Combine(
+            directory.FullName,
+            "tests",
+            "ExpressionBuilder.Web.Tests",
+            "Reports",
+            "Golden",
+            "lines.csv"
+        );
+    }
 
     [Fact(
         DisplayName = "Export: a golden file, with commas, quotes, line breaks, Unicode, a byte order mark and every formula trigger"
