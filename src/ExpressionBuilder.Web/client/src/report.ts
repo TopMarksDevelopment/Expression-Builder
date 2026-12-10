@@ -5,7 +5,7 @@
  *
  * It writes the report (version 2: the root's key, the filter, the columns and the sort) into the input that is
  * posted, lets the columns and the sort be chosen with the filter builder's path picker, and asks before a link to
- * another root discards the filter's conditions.
+ * another root discards what has been chosen: the filter's conditions, the columns or the sort.
  */
 
 import * as M from "./model.js";
@@ -65,6 +65,14 @@ export function reportJson(
 /** Whether a filter builder's document has anything that leaving the page would lose. */
 export function hasConditions(filterJson: string | null | undefined): boolean {
     return filterOf(filterJson).items.length > 0;
+}
+
+/**
+ * Whether choosing another root would discard anything: a condition, a column or a sort key. Each takes as long to
+ * choose as the others, so losing any of them is worth a question.
+ */
+export function discards(filterJson: string | null | undefined, layout: ReportLayout): boolean {
+    return hasConditions(filterJson) || layout.columns.length > 0 || layout.sort.length > 0;
 }
 
 /**
@@ -320,7 +328,7 @@ export class ReportBuilder {
 
         for (const link of root.querySelectorAll<HTMLAnchorElement>("[data-eb-report-link]"))
             link.addEventListener("click", (event) => {
-                if (this.hasConditions && !root.ownerDocument.defaultView!.confirm(root.dataset.ebConfirm ?? "")) event.preventDefault();
+                if (discards(this.#filterInput.value, this.layout) && !root.ownerDocument.defaultView!.confirm(root.dataset.ebConfirm ?? "")) event.preventDefault();
             });
     }
 

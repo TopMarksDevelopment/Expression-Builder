@@ -237,6 +237,9 @@ function reportJson(root, filterJson, layout = { columns: [], sort: [] }) {
 function hasConditions(filterJson) {
   return filterOf(filterJson).items.length > 0;
 }
+function discards(filterJson, layout) {
+  return hasConditions(filterJson) || layout.columns.length > 0 || layout.sort.length > 0;
+}
 function isValue(schema, path) {
   const field = path === "" ? void 0 : findField(schema, schema.root, path);
   return field !== void 0 && field.kind !== "object" && field.kind !== "collection";
@@ -414,7 +417,7 @@ var ReportBuilder = class _ReportBuilder {
     root.closest("form")?.addEventListener("submit", () => this.#write());
     for (const link of root.querySelectorAll("[data-eb-report-link]"))
       link.addEventListener("click", (event) => {
-        if (this.hasConditions && !root.ownerDocument.defaultView.confirm(root.dataset.ebConfirm ?? "")) event.preventDefault();
+        if (discards(this.#filterInput.value, this.layout) && !root.ownerDocument.defaultView.confirm(root.dataset.ebConfirm ?? "")) event.preventDefault();
       });
   }
   /** Starts the report builder on an element rendered by the view. Safe to call more than once. */

@@ -96,7 +96,8 @@ builder.Services.AddReportBuilder(reports =>
 - The root shown is the posted report's, else the one `?root=` names, else the first. A `?root=` the user may not use is
   treated as one that does not exist: they see their first root, and nothing says which it was. A user who may use no
   root is told so (`ReportBuilderLabels.NoRoots`).
-- If the filter has conditions, choosing a root asks first (`ReportBuilderLabels.ConfirmChange`).
+- If the report has conditions, columns or a sort, choosing a root asks first (`ReportBuilderLabels.ConfirmChange`), as they
+  would be lost.
 - A report that was posted is shown again with its filter, columns and sort, so it can be changed and run again.
 - It adds the filter builder's stylesheet and script and its own `report-builder.js`, once per page; `include-assets="false"`
   leaves them to you. Like the filter builder, it uses no inline script, style or event handler.

@@ -14,10 +14,11 @@ public sealed class ReportBuilderLabels
     public string ReportOn { get; set; } = "Report on";
 
     /// <summary>
-    /// Asked before choosing something else to report on would discard the filter's conditions.
+    /// Asked before choosing something else to report on would discard what has been chosen: the filter's
+    /// conditions, the columns or the sort.
     /// </summary>
     public string ConfirmChange { get; set; } =
-        "Your conditions will be discarded. Report on something else?";
+        "Your report will be discarded. Report on something else?";
 
     /// <summary>Shown instead of the report builder to a user who may not use any of its roots.</summary>
     public string NoRoots { get; set; } = "There is nothing you can report on.";
