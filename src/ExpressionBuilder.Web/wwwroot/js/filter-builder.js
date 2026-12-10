@@ -283,10 +283,164 @@ function countConditions(group) {
   return group.items.reduce((total, item) => total + (item.type === "group" ? countConditions(item) : 1), 0);
 }
 
-// src/builder.ts
+// src/picker.ts
 var COLLECTION_PREFIX = "collection:";
 var RELATIONSHIP_PREFIX = "relationship:";
 var ITSELF = "@itself";
+var PathPicker = class {
+  select;
+  #path;
+  #options;
+  #prefix;
+  constructor(scope, options) {
+    this.select = query(scope, "[data-eb-field]");
+    this.#path = query(scope, "[data-eb-path]");
+    this.#options = options;
+    this.#prefix = options.prefix ?? pathOf(options.schema, options.typeId, options.chosen());
+    options.remember?.(this.#prefix);
+    this.#bindKeyboard();
+  }
+  /** The relationships the list is looking through ("" for the class itself). */
+  get prefix() {
+    return this.#prefix;
+  }
+  /**
+   * Fills in the choice of property, and the path of relationships above it that leads to the class the choice is
+   * about. The relationships already followed are in the path, so the list only ever shows one class.
+   */
+  render() {
+    const { schema, typeId } = this.#options;
+    const labels = schema.labels;
+    const select = this.select;
+    const path = this.#path;
+    const prefix = this.#prefix;
+    const steps = followRelationships(schema, typeId, prefix)?.steps ?? [];
+    path.replaceChildren();
+    path.hidden = steps.length === 0;
+    const crumbs = steps.length === 0 ? [] : [
+      { label: typeOf(schema, typeId).label, to: "" },
+      ...steps.map((step, index) => ({
+        label: step.label,
+        to: steps.slice(0, index + 1).map((s) => s.path).join(".")
+      }))
+    ];
+    crumbs.forEach((crumb, index) => {
+      const item = clone(this.#options.pathStep);
+      const button = query(item, "[data-eb-path-step]");
+      const current = index === crumbs.length - 1;
+      button.textContent = crumb.label;
+      button.disabled = current;
+      if (current) button.setAttribute("aria-current", "step");
+      else button.setAttribute("aria-label", labels.pathBack.replace("{0}", crumb.label));
+      button.addEventListener("click", () => this.followTo(crumb.to));
+      path.append(item);
+    });
+    const choices = choicesAt(schema, typeId, prefix);
+    const properties = [];
+    if (choices?.itself)
+      properties.push(option(ITSELF, labels.relationshipItself.replace("{0}", steps.at(-1)?.label ?? "")));
+    for (const field2 of choices?.properties ?? []) properties.push(option(field2.path, field2.label));
+    const groups = [
+      [labels.properties, properties],
+      [
+        labels.collections,
+        (choices?.collections ?? []).map((f) => option(COLLECTION_PREFIX + f.path, f.label))
+      ],
+      [
+        labels.relationships,
+        (choices?.relationships ?? []).map((f) => option(RELATIONSHIP_PREFIX + f.path, f.label))
+      ]
+    ];
+    const offered = groups.filter(([, options]) => options.length > 0);
+    select.replaceChildren(option("", labels.fieldPlaceholder));
+    for (const [heading, options] of offered) {
+      if (offered.length === 1) {
+        select.append(...options);
+        continue;
+      }
+      const group = document.createElement("optgroup");
+      group.label = heading;
+      group.append(...options);
+      select.append(group);
+    }
+    const field = this.#options.chosen();
+    const chosen = findField(schema, typeId, field);
+    const value = chosen && pathOf(schema, typeId, field) === prefix ? chosen.kind === "object" ? ITSELF : splitPath(field).at(-1) ?? "" : "";
+    select.value = [...select.options].some((o) => o.value === value) ? value : "";
+  }
+  /**
+   * Moves the path to a relationship (or back up it), which leaves no property chosen.
+   * @param focus whether to put focus on the list; not when the user has just left it
+   */
+  followTo(path, focus = true) {
+    this.#prefix = path;
+    this.#options.remember?.(path);
+    this.#options.choose({ field: void 0 });
+    this.render();
+    if (focus) this.select.focus();
+  }
+  #bindKeyboard() {
+    const select = this.select;
+    let stepping = false;
+    let waiting = false;
+    const restructures = (value) => value.startsWith(COLLECTION_PREFIX) || value.startsWith(RELATIONSHIP_PREFIX);
+    const commit = (focus) => {
+      stepping = waiting = false;
+      if ((this.#options.live?.() ?? true) && restructures(select.value)) this.#choose(focus);
+    };
+    select.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && waiting) {
+        event.preventDefault();
+        commit(true);
+        return;
+      }
+      stepping = stepsThroughList(event);
+      if (!stepping) waiting = false;
+    });
+    select.addEventListener("pointerdown", () => stepping = waiting = false);
+    select.addEventListener("blur", () => commit(false));
+    select.addEventListener("change", () => {
+      waiting = stepping && restructures(select.value);
+      if (waiting) this.#options.choose({ field: void 0 });
+      else this.#choose(true);
+    });
+  }
+  #choose(focus) {
+    const value = this.select.value;
+    const prefix = this.#prefix;
+    if (value.startsWith(COLLECTION_PREFIX))
+      this.#options.choose({ collection: joinPath(prefix, value.slice(COLLECTION_PREFIX.length)) });
+    else if (value.startsWith(RELATIONSHIP_PREFIX))
+      this.followTo(joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)), focus);
+    else this.#options.choose({ field: value === "" ? void 0 : value === ITSELF ? prefix : joinPath(prefix, value) });
+  }
+};
+var STEP_KEYS = /* @__PURE__ */ new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+function stepsThroughList(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return false;
+  return STEP_KEYS.has(event.key) || event.key.length === 1 && event.key !== " ";
+}
+function query(scope, selector) {
+  const found = scope.querySelector(selector);
+  if (!found)
+    throw new Error(
+      `The filter builder could not find "${selector}". If the view was customised, keep its data-eb-* attributes.`
+    );
+  return found;
+}
+function clone(source) {
+  const element = source.content.firstElementChild?.cloneNode(true);
+  if (!(element instanceof HTMLElement)) throw new Error("A filter builder template is empty.");
+  return element;
+}
+function option(value, text) {
+  const element = document.createElement("option");
+  element.value = value;
+  element.textContent = text;
+  return element;
+}
+
+// src/builder.ts
 var CHANGE_EVENT = "eb:change";
 var DEFAULT_INVALID_CLASS = "eb-invalid";
 var REQUIRED_PARTS = {
@@ -524,7 +678,36 @@ var FilterBuilder = class _FilterBuilder {
     const number = this.#numbers.size + 1;
     this.#elements.set(node, element);
     this.#numbers.set(node, number);
-    this.#fillFields(element, typeId, node);
+    const picker = new PathPicker(element, {
+      schema: this.schema,
+      typeId,
+      pathStep: this.#templates.pathStep,
+      prefix: this.#paths.get(node),
+      remember: (prefix) => this.#paths.set(node, prefix),
+      chosen: () => node.field,
+      live: () => parent.items.includes(node),
+      choose: (choice) => {
+        if ("collection" in choice) {
+          const group = newGroup(choice.collection);
+          const first = newCondition();
+          group.connector = node.connector ?? "And";
+          group.items.push(first);
+          parent.items[parent.items.indexOf(node)] = group;
+          this.#focusAfterRender = first;
+          this.#render();
+        } else {
+          chooseField(
+            this.schema,
+            typeId,
+            node,
+            choice.field === void 0 ? void 0 : findField(this.schema, typeId, choice.field)
+          );
+          this.#fillCondition(element, node, typeId);
+        }
+        this.#changed();
+      }
+    });
+    picker.render();
     const fields = typeOf(this.schema, typeId).fields;
     const implicitField = fields.length === 1 && fields[0].path === "" ? fields[0] : void 0;
     if (implicitField) {
@@ -532,52 +715,6 @@ var FilterBuilder = class _FilterBuilder {
       if (!node.operation) chooseField(this.schema, typeId, node, implicitField);
     }
     fieldSelect.setAttribute("aria-label", `${labels.field} ${number}`);
-    let stepping = false;
-    let waiting = false;
-    const restructures = (value) => value.startsWith(COLLECTION_PREFIX) || value.startsWith(RELATIONSHIP_PREFIX);
-    const commit = (focus) => {
-      stepping = waiting = false;
-      if (parent.items.includes(node) && restructures(fieldSelect.value)) choose(focus);
-    };
-    fieldSelect.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && waiting) {
-        event.preventDefault();
-        commit(true);
-        return;
-      }
-      stepping = stepsThroughList(event);
-      if (!stepping) waiting = false;
-    });
-    fieldSelect.addEventListener("pointerdown", () => stepping = waiting = false);
-    fieldSelect.addEventListener("blur", () => commit(false));
-    fieldSelect.addEventListener("change", () => {
-      waiting = stepping && restructures(fieldSelect.value);
-      if (waiting) {
-        chooseField(this.schema, typeId, node, void 0);
-        this.#fillCondition(element, node, typeId);
-        this.#changed();
-      } else choose(true);
-    });
-    const choose = (focus) => {
-      const value = fieldSelect.value;
-      const prefix = this.#paths.get(node) ?? "";
-      if (value.startsWith(COLLECTION_PREFIX)) {
-        const group = newGroup(joinPath(prefix, value.slice(COLLECTION_PREFIX.length)));
-        const first = newCondition();
-        group.connector = node.connector ?? "And";
-        group.items.push(first);
-        parent.items[parent.items.indexOf(node)] = group;
-        this.#focusAfterRender = first;
-        this.#render();
-      } else if (value.startsWith(RELATIONSHIP_PREFIX)) {
-        this.#followTo(element, node, typeId, joinPath(prefix, value.slice(RELATIONSHIP_PREFIX.length)), focus);
-      } else {
-        const path = value === ITSELF ? prefix : joinPath(prefix, value);
-        chooseField(this.schema, typeId, node, value === "" ? void 0 : findField(this.schema, typeId, path));
-        this.#fillCondition(element, node, typeId);
-      }
-      this.#changed();
-    };
     const operationSelect = query(element, "[data-eb-operation]");
     operationSelect.setAttribute("aria-label", `${labels.operation} ${number}`);
     operationSelect.addEventListener("change", () => {
@@ -610,83 +747,6 @@ var FilterBuilder = class _FilterBuilder {
     this.#bindOptions(element, node, number);
     this.#fillCondition(element, node, typeId);
     return { element, name: `${labels.operation} ${number}` };
-  }
-  /**
-   * Fills in the choice of property, and the path of relationships above it that leads to the class the choice is
-   * about. The relationships already followed are in the path, so the list only ever shows one class.
-   */
-  #fillFields(element, typeId, node) {
-    const labels = this.schema.labels;
-    const select = query(element, "[data-eb-field]");
-    const path = query(element, "[data-eb-path]");
-    const prefix = this.#paths.get(node) ?? pathOf(this.schema, typeId, node.field);
-    const steps = followRelationships(this.schema, typeId, prefix)?.steps ?? [];
-    this.#paths.set(node, prefix);
-    path.replaceChildren();
-    path.hidden = steps.length === 0;
-    const crumbs = steps.length === 0 ? [] : [
-      { label: typeOf(this.schema, typeId).label, to: "" },
-      ...steps.map((step, index) => ({
-        label: step.label,
-        to: steps.slice(0, index + 1).map((s) => s.path).join(".")
-      }))
-    ];
-    crumbs.forEach((crumb, index) => {
-      const item = clone(this.#templates.pathStep);
-      const button = query(item, "[data-eb-path-step]");
-      const current = index === crumbs.length - 1;
-      button.textContent = crumb.label;
-      button.disabled = current;
-      if (current) button.setAttribute("aria-current", "step");
-      else button.setAttribute("aria-label", labels.pathBack.replace("{0}", crumb.label));
-      button.addEventListener("click", () => {
-        this.#followTo(element, node, typeId, crumb.to);
-        this.#changed();
-      });
-      path.append(item);
-    });
-    const choices = choicesAt(this.schema, typeId, prefix);
-    const properties = [];
-    if (choices?.itself)
-      properties.push(option(ITSELF, labels.relationshipItself.replace("{0}", steps.at(-1)?.label ?? "")));
-    for (const field of choices?.properties ?? []) properties.push(option(field.path, field.label));
-    const groups = [
-      [labels.properties, properties],
-      [
-        labels.collections,
-        (choices?.collections ?? []).map((f) => option(COLLECTION_PREFIX + f.path, f.label))
-      ],
-      [
-        labels.relationships,
-        (choices?.relationships ?? []).map((f) => option(RELATIONSHIP_PREFIX + f.path, f.label))
-      ]
-    ];
-    const offered = groups.filter(([, options]) => options.length > 0);
-    select.replaceChildren(option("", labels.fieldPlaceholder));
-    for (const [heading, options] of offered) {
-      if (offered.length === 1) {
-        select.append(...options);
-        continue;
-      }
-      const group = document.createElement("optgroup");
-      group.label = heading;
-      group.append(...options);
-      select.append(group);
-    }
-    const chosen = findField(this.schema, typeId, node.field);
-    const value = chosen && pathOf(this.schema, typeId, node.field) === prefix ? chosen.kind === "object" ? ITSELF : splitPath(node.field).at(-1) ?? "" : "";
-    select.value = [...select.options].some((o) => o.value === value) ? value : "";
-  }
-  /**
-   * Moves the path to a relationship (or back up it), which leaves no property chosen.
-   * @param focus whether to put focus on the list; not when the user has just left it
-   */
-  #followTo(element, node, typeId, path, focus = true) {
-    this.#paths.set(node, path);
-    chooseField(this.schema, typeId, node, void 0);
-    this.#fillFields(element, typeId, node);
-    this.#fillCondition(element, node, typeId);
-    if (focus) query(element, "[data-eb-field]").focus();
   }
   /** Brings the operation, values and options of a condition in line with its property and operation. */
   #fillCondition(element, node, typeId) {
@@ -955,41 +1015,17 @@ var FilterBuilder = class _FilterBuilder {
     });
   }
 };
-function query(scope, selector) {
-  const found = scope.querySelector(selector);
-  if (!found)
-    throw new Error(
-      `The filter builder could not find "${selector}". If the view was customised, keep its data-eb-* attributes.`
-    );
-  return found;
-}
 function firstControl(scope) {
   return [...scope.querySelectorAll("select, input, button")].find(
     (control) => !control.closest("[hidden]") && !control.matches(":disabled")
   );
 }
-var STEP_KEYS = /* @__PURE__ */ new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
-function stepsThroughList(event) {
-  if (event.altKey || event.ctrlKey || event.metaKey) return false;
-  return STEP_KEYS.has(event.key) || event.key.length === 1 && event.key !== " ";
-}
 function template(root, name) {
   return query(root, `template[data-eb-template="${name}"]`);
-}
-function clone(source) {
-  const element = source.content.firstElementChild?.cloneNode(true);
-  if (!(element instanceof HTMLElement)) throw new Error("A filter builder template is empty.");
-  return element;
 }
 function readSchema(root) {
   const script = query(root, "script[data-eb-schema]");
   return JSON.parse(script.textContent ?? "");
-}
-function option(value, text) {
-  const element = document.createElement("option");
-  element.value = value;
-  element.textContent = text;
-  return element;
 }
 function tidyForInput(input, value) {
   if (input === "date") return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : value;
