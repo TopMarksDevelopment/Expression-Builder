@@ -226,7 +226,7 @@ public class ReportExportTests
         // To see what changed: Encoding.UTF8.GetString(body)
         Assert.Null(error);
         Assert.Equal(golden, body);
-        Assert.Equal("text/csv; charset=utf-8", http.Response.ContentType);
+        Assert.Equal("application/octet-stream", http.Response.ContentType);
         Assert.Equal("nosniff", http.Response.Headers.XContentTypeOptions);
         Assert.Matches(
             @"^attachment; filename\*=UTF-8''lines-\d{4}-\d{2}-\d{2}\.csv; filename=lines-\d{4}-\d{2}-\d{2}\.csv$",

@@ -274,11 +274,11 @@ public partial class ReportSampleTests(WebApplicationFactory<Program> factory)
         var text = Encoding.UTF8.GetString(bytes);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // A type a browser downloads rather than shows: WebKit shows any text/* in the page, attachment or not
         Assert.Equal(
-            "text/csv",
+            "application/octet-stream",
             response.Content.Headers.ContentType?.MediaType
         );
-        Assert.Equal("utf-8", response.Content.Headers.ContentType?.CharSet);
         Assert.Equal(
             "attachment",
             response.Content.Headers.ContentDisposition?.DispositionType

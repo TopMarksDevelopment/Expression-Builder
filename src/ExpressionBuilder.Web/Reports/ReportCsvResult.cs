@@ -23,7 +23,10 @@ sealed class ReportCsvResult(
         var http = context.HttpContext;
         var response = http.Response;
 
-        response.ContentType = "text/csv; charset=utf-8";
+        // Not text/csv: WebKit shows a text/* response it can display in the page, even when it is an attachment,
+        // so the user would see the rows rather than get the file. The file's name says it is CSV, and its byte
+        // order mark that it is UTF-8
+        response.ContentType = "application/octet-stream";
         response.Headers[HeaderNames.ContentDisposition] =
             new ContentDispositionHeaderValue("attachment")
             {

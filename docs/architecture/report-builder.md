@@ -649,6 +649,9 @@ a soft-delete global filter, a Finance-only column, a customer from another tena
   provider. A refusal is logged at `RefusalLogLevel` (`Warning`) with which root or property and why; a page and a download
   at `Information` with the root, the user, an id that is a hash of the definition, the rows and the duration; never a
   value. The hash stands in for the "report id" until saved reports (slice f) have ids of their own.
+- The download is typed `application/octet-stream`, not `text/csv`: WebKit (the browser tests' engine) shows any `text/*`
+  response it can display in the page, `Content-Disposition: attachment` or not, so its users would have seen the rows
+  rather than got the file. The `.csv` name and the byte order mark say what it is.
 - Found while building it: SQLite can't `ORDER BY` a `decimal` (the guide says to convert it), and it checks a
   cancellation token between rows, not inside one long step such as a count. The time-limit test therefore reads rows.
 

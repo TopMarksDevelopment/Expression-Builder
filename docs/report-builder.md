@@ -228,7 +228,9 @@ public class ReportsModel : PageModel
   - neutralises formulas: a text cell (a heading or an enum's label too) that starts with `=`, `+`, `-`, `@`, a tab or a
     carriage return starts with `'` instead, so a spreadsheet shows it as text. Numbers are written as numbers;
   - is named after the root's key and the date (`orders-2026-12-10.csv`), never after anything the user typed, and is sent
-    with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`;
+    with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and the type `application/octet-stream`
+    (WebKit shows a `text/csv` response in the page, attachment or not, so the user would see the rows instead of getting
+    the file);
   - stops, and drops the connection so that no file that looks complete is left, if it takes longer than
     `ExportTimeLimit` or more rows turn up than `MaxExportRows` (rows added since the count).
 
