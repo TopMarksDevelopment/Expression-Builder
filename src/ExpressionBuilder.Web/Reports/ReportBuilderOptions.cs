@@ -34,6 +34,22 @@ public sealed partial class ReportBuilderOptions
     public FilterBuilderOptions Filter { get; } = new() { MaxConditions = 30 };
 
     /// <summary>
+    /// The text of the report builder around its filter (whose text is <see cref="FilterBuilderOptions.Labels"/>
+    /// of <see cref="Filter"/>), so it can be translated or reworded.
+    /// </summary>
+    public ReportBuilderLabels Labels { get; } = new();
+
+    /// <summary>
+    /// The most columns a report can show. Each is read for every row, so width is cost.
+    /// </summary>
+    public int MaxColumns { get; set; } = 25;
+
+    /// <summary>
+    /// The most properties a report's rows can be ordered by.
+    /// </summary>
+    public int MaxSorts { get; set; } = 3;
+
+    /// <summary>
     /// Adds something that can be reported on.
     /// </summary>
     /// <typeparam name="T">The class whose rows are reported on</typeparam>
@@ -135,10 +151,13 @@ public sealed partial class ReportBuilderOptions
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var access = AccessFor(context);
-
-        return [.. RegisteredRoots.Where(r => IsAllowed(r, context, access))];
+        return Roots(context, AccessFor(context));
     }
+
+    internal IReadOnlyList<ReportRoot> Roots(
+        ReportContext context,
+        SchemaAccess access
+    ) => [.. RegisteredRoots.Where(r => IsAllowed(r, context, access))];
 
     IReadOnlyList<ReportRoot> RegisteredRoots =>
         _roots
@@ -197,7 +216,7 @@ public sealed partial class ReportBuilderOptions
     }
 
     /// <summary>
-    /// The schema of a root for a user: what they may filter on (and, later, show and sort by).
+    /// The schema of a root for a user: what they may filter on, show and sort by.
     /// </summary>
     internal FilterSchema SchemaFor(ReportRoot root, SchemaAccess access) =>
         FilterSchema.For(root.Type, Filter, access);

@@ -1,0 +1,56 @@
+@page
+@model ExpressionBuilder.Web.Sample.Pages.ReportsModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<h1>Reports</h1>
+
+@*
+    The report builder needs the <form> and one tag: report-builder, for a ReportBuilderModel property. It lists what
+    this user may report on (links that choose one with ?root=), and the filter builder, the columns and the sort for
+    the chosen one.
+*@
+<form method="post">
+    <div asp-validation-summary="All" class="validation"></div>
+
+    <report-builder for="Report" />
+
+    <p class="actions">
+        <button type="submit" class="primary">Run</button>
+    </p>
+</form>
+
+@if (Model.Root != null)
+{
+    <section aria-labelledby="results-heading">
+        <h2 id="results-heading">@Model.Rows.Count @Model.Root.Label.ToLowerInvariant()@(Model.Rows.Count == ReportsModel.Shown ? " (the first " + ReportsModel.Shown + ")" : "")</h2>
+
+        @if (Model.Rows.Count > 0)
+        {
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            @foreach (var heading in Model.Headings)
+                            {
+                                <th scope="col">@heading</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                @foreach (var cell in row)
+                                {
+                                    <td>@(cell ?? "-")</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

@@ -32,6 +32,30 @@ builder.Services.AddFilterBuilder(options =>
     );
 });
 
+// Optional. What the report builder (the Reports page) can report on: each root is chosen by its key, and its rows
+// come from the app's own query, with its own rules (a tenant, soft deletes) applied before the user's filter.
+builder.Services.AddReportBuilder(reports =>
+{
+    reports
+        .AddRoot<Product>("products", "Products")
+        .Source(ctx =>
+            ctx.Services.GetRequiredService<ProductCatalog>()
+                .Products.AsQueryable()
+        )
+        .Key(p => p.Id);
+
+    reports
+        .AddRoot<Supplier>("suppliers", "Suppliers")
+        .Source(ctx =>
+            ctx.Services.GetRequiredService<ProductCatalog>()
+                .Products.Select(p => p.Supplier)
+                .OfType<Supplier>()
+                .DistinctBy(s => s.Name)
+                .AsQueryable()
+        )
+        .Key(s => s.Name);
+});
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

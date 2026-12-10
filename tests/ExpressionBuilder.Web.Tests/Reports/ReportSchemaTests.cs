@@ -114,6 +114,84 @@ public class ReportSchemaTests
         Assert.True(compared >= everything.Types[everything.Root].Fields.Count);
     }
 
+    [Theory(
+        DisplayName = "Every value of every class a root reaches through relationships is accepted as a column and a sort if and only if the user may see it"
+    )]
+    [MemberData(nameof(RootsAndUsers))]
+    public void ColumnsAndSortIfAndOnlyIfAllowed(string key, string[] roles)
+    {
+        var reports = Services.Options();
+        var type = reports
+            .Roots(Services.As(roles))
+            .Single(r => r.Key == key)
+            .Type;
+        var everything = FilterSchema.For(type, reports.Filter);
+        var context = Services.As(roles);
+        var tried = 0;
+
+        // Every path to a value that anyone could be offered, with whether this user may see each step on the way,
+        // worked out from the rules (Sees, SeesType) and not from the schema built for the user
+        void Walk(
+            string typeId,
+            Type clr,
+            string prefix,
+            bool visible,
+            int depth
+        )
+        {
+            foreach (var field in everything.Types[typeId].Fields)
+            {
+                var path =
+                    prefix.Length == 0 ? field.Path : prefix + "." + field.Path;
+                var target = TargetOf(clr, field);
+                var seen =
+                    visible
+                    && Sees(clr, field.Path, roles)
+                    && (target == null || SeesType(target, roles));
+
+                if (field.Kind == FieldKind.Object)
+                {
+                    if (target != null && depth < everything.MaxNavigationDepth)
+                        Walk(field.ItemType!, target, path, seen, depth + 1);
+
+                    continue;
+                }
+
+                if (field.Kind == FieldKind.Collection)
+                    continue;
+
+                var result = context.Post(Shown(key, [path], (path, "Desc")));
+
+                tried++;
+                Assert.True(
+                    seen == result.Succeeded,
+                    $"{key}/{path} for [{string.Join(", ", roles)}]: expected {(seen ? "accepted" : "refused")}; {string.Join("; ", result.Errors)}"
+                );
+
+                if (seen)
+                {
+                    Assert.Equal(
+                        path,
+                        Assert.Single(result.Plan!.Columns).Path
+                    );
+                    Assert.Equal(
+                        path,
+                        Assert.Single(result.Plan.Sort).Field.Path
+                    );
+                }
+                else
+                    Assert.Equal(
+                        ["columns[0]", "sort[0]"],
+                        result.Errors.Select(e => e.Path)
+                    );
+            }
+        }
+
+        Walk(everything.Root, type, "", true, 1);
+
+        Assert.True(tried > 0);
+    }
+
     /// <summary>The class a relationship or a collection leads to, if it is one of the application's.</summary>
     static Type? TargetOf(Type owner, FieldSchema field)
     {

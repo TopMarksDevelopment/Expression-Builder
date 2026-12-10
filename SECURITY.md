@@ -58,11 +58,14 @@ in the usual way.
 
 A root is chosen by its key among the roots the app registered (`AddReportBuilder`) and this user may use (`Authorise`, and
 any `Restrict<T>` on its class). The root's schema is built for the user on every request, leaving out what `Restrict<T>` says
-they may not see, wherever that class is reached; the report's filter is checked against that schema and nothing else. A member
+they may not see, wherever that class is reached; the report's filter, its columns and its sort keys are checked against that
+schema and nothing else, so a hidden property can't be filtered on, shown or sorted by. A column or sort key must be a value (not
+a relationship or a collection, nor a path through one), and anything else gets the message a missing property gets. A member
 of the posted report that is not understood, at any level, a member given twice and a `$type` refuse it. The root's source is
 applied first and the user's filter as a `Where` of its own, so a filter can only narrow it. A root the user may not use and
 one that does not exist get the same refusal, as do a hidden property and a missing one. The filter's limits apply (a report
-allows 30 conditions), and the library caches no schema, plan or result.
+allows 30 conditions), as do limits on columns (25) and sort keys (3), checked before any is looked up, and the library caches
+no schema, plan or result.
 
 ### What it can't decide for you
 

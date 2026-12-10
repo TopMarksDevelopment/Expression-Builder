@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "root": "people",
+  "filter": {
+    "type": "group",
+    "connector": "And",
+    "items": [
+      {
+        "type": "condition",
+        "connector": "And",
+        "field": "Age",
+        "operation": "GreaterThan",
+        "values": [
+          "30"
+        ]
+      }
+    ]
+  },
+  "columns": [
+    {
+      "field": "Name"
+    },
+    {
+      "field": "Home.Country.Name"
+    },
+    {
+      "field": "Employer.Name"
+    }
+  ],
+  "sort": [
+    {
+      "field": "Home.Country.Name",
+      "direction": "Desc"
+    },
+    {
+      "field": "Age",
+      "direction": "Asc"
+    }
+  ]
+}

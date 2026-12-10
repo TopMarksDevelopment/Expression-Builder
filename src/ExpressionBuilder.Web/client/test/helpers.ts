@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { FilterBuilder } from "../src/builder.js";
+import { ReportBuilder } from "../src/report.js";
 import type { Schema } from "../src/types.js";
 
 const viewUrl = new URL("../../../Views/Shared/Components/FilterBuilder/Default.cshtml", import.meta.url);
@@ -33,7 +34,8 @@ export function viewHtml(schema: Schema, json: string, name = "Filter.Json"): st
         .replace(/^@using .*$/gm, "")
         .replace(/^@model .*$/gm, "")
         .replace(/@\{[\s\S]*?\n\}/g, "")
-        .replace(/@Html\.Raw\(Model\.SchemaJson\)/g, () => JSON.stringify(schema))
+        // As System.Text.Json writes it on the server: "<" escaped, so no text in the schema can end the script block
+        .replace(/@Html\.Raw\(Model\.SchemaJson\)/g, () => JSON.stringify(schema).replace(/</g, "\\u003c"))
         .replace(/@Model\.Id/g, "eb-test")
         .replace(/@Model\.Name/g, name)
         .replace(/@Model\.Json/g, () => escapeAttribute(json))
@@ -48,6 +50,116 @@ export function viewHtml(schema: Schema, json: string, name = "Filter.Json"): st
     const leftover = /@[A-Za-z{(]/.exec(html);
 
     if (leftover) throw new Error(`The view uses Razor this helper can't turn into HTML: ${html.slice(leftover.index, leftover.index + 40)}`);
+
+    return html;
+}
+
+const reportViewUrl = new URL("../../../Views/Shared/ReportBuilder/Default.cshtml", import.meta.url);
+
+export interface ReportRootView {
+    key: string;
+    label: string;
+}
+
+/** The report builder's text, as ReportBuilderLabels has it (but a short question before discarding conditions). */
+export const REPORT_LABELS: Record<string, string> = {
+    reportOn: "Report on",
+    confirmChange: "Discard?",
+    noRoots: "Nothing",
+    columns: "Columns",
+    columnField: "Column to add",
+    addColumn: "Add column",
+    moveUp: "Move {0} up",
+    moveDown: "Move {0} down",
+    removeColumn: "Remove column {0}",
+    columnLimit: "A report can show up to {0} columns.",
+    columnAdded: "Column {0} added.",
+    columnRemoved: "Column {0} removed.",
+    columnMoved: "{0} is now column {1} of {2}.",
+    sort: "Sort",
+    sortField: "Sort by",
+    addSort: "Add sort",
+    ascending: "Ascending",
+    descending: "Descending",
+    sortDirection: "Direction of {0}",
+    removeSort: "Remove sort by {0}",
+    sortLimit: "A report can be sorted by up to {0} properties.",
+    sortAdded: "Sorted by {0}.",
+    sortRemoved: "No longer sorted by {0}.",
+};
+
+export interface ReportViewOptions {
+    /** The report that was posted, which the view gives the script to show again */
+    reportJson?: string;
+    maxColumns?: number;
+    maxSorts?: number;
+    labels?: Record<string, string>;
+}
+
+/**
+ * Turns the report builder's real Razor view into HTML for a user with at least one root, as `viewHtml` does for the
+ * filter builder's (whose HTML it puts where the view renders it). Razor it doesn't know makes it throw.
+ */
+export function reportViewHtml(
+    schema: Schema,
+    roots: ReportRootView[],
+    current: string,
+    filterJson = "",
+    options: ReportViewOptions = {},
+): string {
+    const { reportJson = "", maxColumns = 25, maxSorts = 3, labels = REPORT_LABELS } = options;
+    const model: Record<string, number> = { MaxColumns: maxColumns, MaxSorts: maxSorts };
+    const label = (key: string): string => {
+        const text = labels[camel(key)];
+
+        if (text === undefined) throw new Error(`The report view uses a label this helper doesn't have: ${key}`);
+
+        return text;
+    };
+
+    let html = readFileSync(reportViewUrl, "utf8")
+        .replace(/@\*[\s\S]*?\*@/g, "")
+        .replace(/^@using .*$/gm, "")
+        .replace(/^@model .*$/gm, "")
+        .replace(/@\{[\s\S]*?\n\}/g, "");
+
+    // The branch for a user with roots
+    const branch = /@if \(Model\.Current == null[^\n]*\n\s*\{[\s\S]*?\n\s*\}\s*else\s*\{([\s\S]*)\n\s*\}\s*\n<\/div>/.exec(html);
+
+    if (!branch) throw new Error("The report view no longer has the branch for a user with roots this helper expects.");
+
+    html = html.replace(branch[0], () => `${branch[1]}\n</div>`);
+
+    const loop = /@foreach \(var root in Model\.Roots\)\s*\{([\s\S]*?)\n\s*\}/.exec(html);
+
+    if (!loop) throw new Error("The report view no longer lists Model.Roots the way this helper expects.");
+
+    html = html.replace(loop[0], () =>
+        roots
+            .map((root) =>
+                loop[1]!
+                    .replace(/ aria-current="@\(root == Model\.Current \? "page" : null\)"/, root.key === current ? ' aria-current="page"' : "")
+                    .replace(/@root\.Key/g, escapeAttribute(root.key))
+                    .replace(/@root\.Label/g, escapeAttribute(root.label)),
+            )
+            .join(""),
+    );
+
+    html = html
+        .replace(/@await Html\.PartialAsync\("Components\/FilterBuilder\/Default", Model\.Filter\)/, () => viewHtml(schema, filterJson, ""))
+        .replace(/@Model\.Id/g, "eb-report")
+        .replace(/@Model\.Name/g, "Report.Json")
+        .replace(/@Model\.Current\.Key/g, escapeAttribute(current))
+        .replace(/@Model\.Json/g, () => escapeAttribute(reportJson))
+        .replace(/@Model\.(MaxColumns|MaxSorts)/g, (_, key: string) => String(model[key]))
+        .replace(/@l\.(\w+)\.Replace\("\{0\}", Model\.(\w+)\.ToString\(\)\)/g, (_, key: string, limit: string) =>
+            escapeAttribute(label(key).replace("{0}", String(model[limit]))),
+        )
+        .replace(/@l\.(\w+)/g, (_, key: string) => escapeAttribute(label(key)));
+
+    const leftover = /@[A-Za-z{(]/.exec(html);
+
+    if (leftover) throw new Error(`The report view uses Razor this helper can't turn into HTML: ${html.slice(leftover.index, leftover.index + 40)}`);
 
     return html;
 }
@@ -199,4 +311,78 @@ export function fill(row: HTMLElement, field: string, operation?: string, ...val
             else type(control, value);
         }
     });
+}
+
+// -- The report builder ---------------------------------------------------------------------
+
+export const REPORT_ROOTS: ReportRootView[] = [
+    { key: "people", label: "People" },
+    { key: "places", label: "Places" },
+];
+
+/** The report view in a form, with its filter builder and report builder started, as the two scripts do. */
+export function renderReport(filter?: unknown, options: ReportViewOptions & { schema?: Schema } = {}) {
+    const json = filter === undefined ? "" : JSON.stringify({ version: 1, root: filter });
+    const dom = new JSDOM(
+        `<!doctype html><body><form>${reportViewHtml(options.schema ?? personSchema(), REPORT_ROOTS, "people", json, options)}<button id="submit">Go</button></form></body>`,
+    );
+    const { window } = dom;
+
+    Object.assign(globalThis, {
+        document: window.document,
+        HTMLElement: window.HTMLElement,
+        CustomEvent: window.CustomEvent,
+        Event: window.Event,
+    });
+
+    const report = window.document.querySelector<HTMLElement>("[data-eb-report-builder]")!;
+    const filterRoot = one(report, "[data-eb-filter-builder]");
+    const asked: string[] = [];
+    let answer = true;
+
+    window.confirm = (message?: string) => {
+        asked.push(message ?? "");
+
+        return answer;
+    };
+
+    // jsdom can't navigate: note whether a click on a link would have, and stop it
+    let followed: boolean | undefined;
+
+    window.document.addEventListener("click", (event) => {
+        followed = !event.defaultPrevented;
+        event.preventDefault();
+    });
+
+    const filterBuilder = FilterBuilder.attach(filterRoot);
+    const builder = ReportBuilder.attach(report);
+
+    // The filter builder inside it, for the helpers that fill a filter in
+    const filterPage: Page = {
+        dom,
+        document: window.document,
+        form: window.document.querySelector("form")!,
+        root: filterRoot,
+        input: one<HTMLInputElement>(filterRoot, "[data-eb-input]"),
+        builder: filterBuilder,
+    };
+
+    return {
+        filterPage,
+        window,
+        document: window.document,
+        form: window.document.querySelector("form")!,
+        report,
+        filterBuilder,
+        builder,
+        asked,
+        answer: (value: boolean) => (answer = value),
+        input: one<HTMLInputElement>(report, "[data-eb-report-input]"),
+        followLink(key: string): boolean | undefined {
+            followed = undefined;
+            click(one(report, `[data-eb-report-link][href="?root=${key}"]`));
+
+            return followed;
+        },
+    };
 }

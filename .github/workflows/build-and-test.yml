@@ -219,7 +219,7 @@ jobs:
             # The bundle is committed so consumers (and the .NET build) never need node. If this fails,
             # run `npm run build` and commit the result.
             - name: The committed bundle is up to date
-              run: git diff --exit-code -- ../wwwroot/js/filter-builder.js
+              run: git diff --exit-code -- ../wwwroot/js/
 
     # The one check branch protection requires. A matrix job skipped for a documentation-only change reports a check
     # under its unexpanded name, so requiring each job by name would leave such a pull request waiting for ever.
