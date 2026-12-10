@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { FilterBuilder } from "../src/builder.js";
+import { ReportBuilder } from "../src/report.js";
 import type { Schema } from "../src/types.js";
 
 const viewUrl = new URL("../../../Views/Shared/Components/FilterBuilder/Default.cshtml", import.meta.url);
@@ -33,7 +34,8 @@ export function viewHtml(schema: Schema, json: string, name = "Filter.Json"): st
         .replace(/^@using .*$/gm, "")
         .replace(/^@model .*$/gm, "")
         .replace(/@\{[\s\S]*?\n\}/g, "")
-        .replace(/@Html\.Raw\(Model\.SchemaJson\)/g, () => JSON.stringify(schema))
+        // As System.Text.Json writes it on the server: "<" escaped, so no text in the schema can end the script block
+        .replace(/@Html\.Raw\(Model\.SchemaJson\)/g, () => JSON.stringify(schema).replace(/</g, "\\u003c"))
         .replace(/@Model\.Id/g, "eb-test")
         .replace(/@Model\.Name/g, name)
         .replace(/@Model\.Json/g, () => escapeAttribute(json))
@@ -59,6 +61,41 @@ export interface ReportRootView {
     label: string;
 }
 
+/** The report builder's text, as ReportBuilderLabels has it (but a short question before discarding conditions). */
+export const REPORT_LABELS: Record<string, string> = {
+    reportOn: "Report on",
+    confirmChange: "Discard?",
+    noRoots: "Nothing",
+    columns: "Columns",
+    columnField: "Column to add",
+    addColumn: "Add column",
+    moveUp: "Move {0} up",
+    moveDown: "Move {0} down",
+    removeColumn: "Remove column {0}",
+    columnLimit: "A report can show up to {0} columns.",
+    columnAdded: "Column {0} added.",
+    columnRemoved: "Column {0} removed.",
+    columnMoved: "{0} is now column {1} of {2}.",
+    sort: "Sort",
+    sortField: "Sort by",
+    addSort: "Add sort",
+    ascending: "Ascending",
+    descending: "Descending",
+    sortDirection: "Direction of {0}",
+    removeSort: "Remove sort by {0}",
+    sortLimit: "A report can be sorted by up to {0} properties.",
+    sortAdded: "Sorted by {0}.",
+    sortRemoved: "No longer sorted by {0}.",
+};
+
+export interface ReportViewOptions {
+    /** The report that was posted, which the view gives the script to show again */
+    reportJson?: string;
+    maxColumns?: number;
+    maxSorts?: number;
+    labels?: Record<string, string>;
+}
+
 /**
  * Turns the report builder's real Razor view into HTML for a user with at least one root, as `viewHtml` does for the
  * filter builder's (whose HTML it puts where the view renders it). Razor it doesn't know makes it throw.
@@ -68,8 +105,18 @@ export function reportViewHtml(
     roots: ReportRootView[],
     current: string,
     filterJson = "",
-    labels: Record<string, string> = { reportOn: "Report on", confirmChange: "Discard?", noRoots: "Nothing" },
+    options: ReportViewOptions = {},
 ): string {
+    const { reportJson = "", maxColumns = 25, maxSorts = 3, labels = REPORT_LABELS } = options;
+    const model: Record<string, number> = { MaxColumns: maxColumns, MaxSorts: maxSorts };
+    const label = (key: string): string => {
+        const text = labels[camel(key)];
+
+        if (text === undefined) throw new Error(`The report view uses a label this helper doesn't have: ${key}`);
+
+        return text;
+    };
+
     let html = readFileSync(reportViewUrl, "utf8")
         .replace(/@\*[\s\S]*?\*@/g, "")
         .replace(/^@using .*$/gm, "")
@@ -103,13 +150,12 @@ export function reportViewHtml(
         .replace(/@Model\.Id/g, "eb-report")
         .replace(/@Model\.Name/g, "Report.Json")
         .replace(/@Model\.Current\.Key/g, escapeAttribute(current))
-        .replace(/@l\.(\w+)/g, (_, key: string) => {
-            const label = labels[camel(key)];
-
-            if (label === undefined) throw new Error(`The report view uses a label this helper doesn't have: ${key}`);
-
-            return escapeAttribute(label);
-        });
+        .replace(/@Model\.Json/g, () => escapeAttribute(reportJson))
+        .replace(/@Model\.(MaxColumns|MaxSorts)/g, (_, key: string) => String(model[key]))
+        .replace(/@l\.(\w+)\.Replace\("\{0\}", Model\.(\w+)\.ToString\(\)\)/g, (_, key: string, limit: string) =>
+            escapeAttribute(label(key).replace("{0}", String(model[limit]))),
+        )
+        .replace(/@l\.(\w+)/g, (_, key: string) => escapeAttribute(label(key)));
 
     const leftover = /@[A-Za-z{(]/.exec(html);
 
@@ -265,4 +311,78 @@ export function fill(row: HTMLElement, field: string, operation?: string, ...val
             else type(control, value);
         }
     });
+}
+
+// -- The report builder ---------------------------------------------------------------------
+
+export const REPORT_ROOTS: ReportRootView[] = [
+    { key: "people", label: "People" },
+    { key: "places", label: "Places" },
+];
+
+/** The report view in a form, with its filter builder and report builder started, as the two scripts do. */
+export function renderReport(filter?: unknown, options: ReportViewOptions & { schema?: Schema } = {}) {
+    const json = filter === undefined ? "" : JSON.stringify({ version: 1, root: filter });
+    const dom = new JSDOM(
+        `<!doctype html><body><form>${reportViewHtml(options.schema ?? personSchema(), REPORT_ROOTS, "people", json, options)}<button id="submit">Go</button></form></body>`,
+    );
+    const { window } = dom;
+
+    Object.assign(globalThis, {
+        document: window.document,
+        HTMLElement: window.HTMLElement,
+        CustomEvent: window.CustomEvent,
+        Event: window.Event,
+    });
+
+    const report = window.document.querySelector<HTMLElement>("[data-eb-report-builder]")!;
+    const filterRoot = one(report, "[data-eb-filter-builder]");
+    const asked: string[] = [];
+    let answer = true;
+
+    window.confirm = (message?: string) => {
+        asked.push(message ?? "");
+
+        return answer;
+    };
+
+    // jsdom can't navigate: note whether a click on a link would have, and stop it
+    let followed: boolean | undefined;
+
+    window.document.addEventListener("click", (event) => {
+        followed = !event.defaultPrevented;
+        event.preventDefault();
+    });
+
+    const filterBuilder = FilterBuilder.attach(filterRoot);
+    const builder = ReportBuilder.attach(report);
+
+    // The filter builder inside it, for the helpers that fill a filter in
+    const filterPage: Page = {
+        dom,
+        document: window.document,
+        form: window.document.querySelector("form")!,
+        root: filterRoot,
+        input: one<HTMLInputElement>(filterRoot, "[data-eb-input]"),
+        builder: filterBuilder,
+    };
+
+    return {
+        filterPage,
+        window,
+        document: window.document,
+        form: window.document.querySelector("form")!,
+        report,
+        filterBuilder,
+        builder,
+        asked,
+        answer: (value: boolean) => (answer = value),
+        input: one<HTMLInputElement>(report, "[data-eb-report-input]"),
+        followLink(key: string): boolean | undefined {
+            followed = undefined;
+            click(one(report, `[data-eb-report-link][href="?root=${key}"]`));
+
+            return followed;
+        },
+    };
 }

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "root": "people",
+  "filter": {
+    "type": "group",
+    "connector": "And",
+    "items": []
+  },
+  "columns": [],
+  "sort": []
+}

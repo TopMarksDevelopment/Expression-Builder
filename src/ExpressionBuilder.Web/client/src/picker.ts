@@ -36,6 +36,12 @@ export interface PickerOptions {
     choose(choice: PickerChoice): void;
     /** Whether the picker is still on the page; committing a choice can replace it */
     live?(): boolean;
+    /** Whether to offer collections, which the filter groups on; a column or a sort key can't be one. Offered unless false */
+    collections?: boolean;
+    /** Whether to offer a relationship that has been followed, to ask whether it is set; it is not a value. Offered unless false */
+    itself?: boolean;
+    /** Whether to leave a property out of the list, by its whole path, such as one that is already a column */
+    hides?(path: string): boolean;
 }
 
 export class PathPicker {
@@ -109,16 +115,19 @@ export class PathPicker {
         const choices = M.choicesAt(schema, typeId, prefix);
         const properties: HTMLOptionElement[] = [];
 
-        if (choices?.itself)
+        const { collections = true, itself = true, hides } = this.#options;
+
+        if (choices?.itself && itself)
             properties.push(option(ITSELF, labels.relationshipItself.replace("{0}", steps.at(-1)?.label ?? "")));
 
-        for (const field of choices?.properties ?? []) properties.push(option(field.path, field.label));
+        for (const field of choices?.properties ?? [])
+            if (!hides?.(M.joinPath(prefix, field.path))) properties.push(option(field.path, field.label));
 
         const groups: [string, HTMLOptionElement[]][] = [
             [labels.properties, properties],
             [
                 labels.collections,
-                (choices?.collections ?? []).map((f) => option(COLLECTION_PREFIX + f.path, f.label)),
+                (collections ? (choices?.collections ?? []) : []).map((f) => option(COLLECTION_PREFIX + f.path, f.label)),
             ],
             [
                 labels.relationships,

@@ -337,14 +337,16 @@ var PathPicker = class {
     });
     const choices = choicesAt(schema, typeId, prefix);
     const properties = [];
-    if (choices?.itself)
+    const { collections = true, itself = true, hides } = this.#options;
+    if (choices?.itself && itself)
       properties.push(option(ITSELF, labels.relationshipItself.replace("{0}", steps.at(-1)?.label ?? "")));
-    for (const field2 of choices?.properties ?? []) properties.push(option(field2.path, field2.label));
+    for (const field2 of choices?.properties ?? [])
+      if (!hides?.(joinPath(prefix, field2.path))) properties.push(option(field2.path, field2.label));
     const groups = [
       [labels.properties, properties],
       [
         labels.collections,
-        (choices?.collections ?? []).map((f) => option(COLLECTION_PREFIX + f.path, f.label))
+        (collections ? choices?.collections ?? [] : []).map((f) => option(COLLECTION_PREFIX + f.path, f.label))
       ],
       [
         labels.relationships,

@@ -1,12 +1,14 @@
 @using TopMarksDevelopment.ExpressionBuilder.Web
 @model ReportBuilderViewModel
 @*
-    The markup of the report builder: the roots this user may use, then the filter builder for the current one.
+    The markup of the report builder: the roots this user may use, then the filter builder, the columns and the sort
+    for the current one.
 
     To change how it looks, copy this file to Views/Shared/ReportBuilder/Default.cshtml in your own app (or
     Pages/Shared/ReportBuilder/Default.cshtml for Razor Pages) and edit it: your copy is used instead of this one.
     Change classes, wrapping elements and text freely, but keep the data-eb-* attributes - they are how the script
-    finds each part. The filter is the filter builder's own view, which can be replaced on its own.
+    finds each part - and the <template>s, which the script copies for every column, sort and step of a path. The
+    filter is the filter builder's own view, which can be replaced on its own.
 *@
 @{
     var l = Model.Labels;
@@ -18,7 +20,7 @@
     }
     else
     {
-        <input type="hidden" name="@Model.Name" data-eb-report-input data-eb-report-root="@Model.Current.Key" />
+        <input type="hidden" name="@Model.Name" value="@Model.Json" data-eb-report-input data-eb-report-root="@Model.Current.Key" />
 
         @* Links, not a list in the form: choosing a root is a page of its own, and a list would post the filter in the address *@
         <nav class="eb-report-picker" aria-label="@l.ReportOn">
@@ -31,5 +33,70 @@
         </nav>
 
         @await Html.PartialAsync("Components/FilterBuilder/Default", Model.Filter)
+
+        @* The columns, in order. A property is chosen with the same picker as the filter's (a path of relationships
+           above a list), then added; each column can be moved up or down, or removed *@
+        <fieldset class="eb-report-part eb-report-columns" data-eb-columns data-eb-max="@Model.MaxColumns"
+                  data-eb-move-up="@l.MoveUp" data-eb-move-down="@l.MoveDown" data-eb-remove-label="@l.RemoveColumn"
+                  data-eb-added="@l.ColumnAdded" data-eb-removed="@l.ColumnRemoved" data-eb-moved="@l.ColumnMoved">
+            <legend class="eb-report-part-title">@l.Columns</legend>
+            <div class="eb-report-add">
+                <div class="eb-picker" data-eb-picker>
+                    <ol class="eb-path" data-eb-path hidden></ol>
+                    <select class="eb-select eb-field" data-eb-field aria-label="@l.ColumnField"></select>
+                </div>
+                <button type="button" class="eb-btn" data-eb-add>@l.AddColumn</button>
+            </div>
+            <p class="eb-report-limit" data-eb-limit hidden>@l.ColumnLimit.Replace("{0}", Model.MaxColumns.ToString())</p>
+            <ol class="eb-report-list" data-eb-list></ol>
+        </fieldset>
+
+        @* The order of the rows, the first key first: a property and its direction, up to the limit *@
+        <fieldset class="eb-report-part eb-report-sort" data-eb-sort data-eb-max="@Model.MaxSorts"
+                  data-eb-direction-label="@l.SortDirection" data-eb-remove-label="@l.RemoveSort"
+                  data-eb-added="@l.SortAdded" data-eb-removed="@l.SortRemoved">
+            <legend class="eb-report-part-title">@l.Sort</legend>
+            <div class="eb-report-add">
+                <div class="eb-picker" data-eb-picker>
+                    <ol class="eb-path" data-eb-path hidden></ol>
+                    <select class="eb-select eb-field" data-eb-field aria-label="@l.SortField"></select>
+                </div>
+                <button type="button" class="eb-btn" data-eb-add>@l.AddSort</button>
+            </div>
+            <p class="eb-report-limit" data-eb-limit hidden>@l.SortLimit.Replace("{0}", Model.MaxSorts.ToString())</p>
+            <ol class="eb-report-list" data-eb-list></ol>
+        </fieldset>
+
+        <p class="eb-report-status" role="status" data-eb-report-status></p>
+
+        @* One column: its name, and buttons to move it and remove it. The script names each button after the column *@
+        <template data-eb-template="column">
+            <li class="eb-report-item" data-eb-item>
+                <span class="eb-report-item-label" data-eb-label></span>
+                <button type="button" class="eb-btn eb-btn-icon" data-eb-move-up>&#8593;</button>
+                <button type="button" class="eb-btn eb-btn-icon" data-eb-move-down>&#8595;</button>
+                <button type="button" class="eb-btn eb-btn-icon eb-btn-remove" data-eb-remove>&#10005;</button>
+            </li>
+        </template>
+
+        @* One key of the sort: its name, its direction and a button to remove it *@
+        <template data-eb-template="sort">
+            <li class="eb-report-item" data-eb-item>
+                <span class="eb-report-item-label" data-eb-label></span>
+                <select class="eb-select" data-eb-direction>
+                    <option value="Asc">@l.Ascending</option>
+                    <option value="Desc">@l.Descending</option>
+                </select>
+                <button type="button" class="eb-btn eb-btn-icon eb-btn-remove" data-eb-remove>&#10005;</button>
+            </li>
+        </template>
+
+        @* One step of the path of the column and sort pickers, as in the filter builder's own view *@
+        <template data-eb-template="path-step">
+            <li class="eb-path-step">
+                <button type="button" class="eb-path-link" data-eb-path-step></button>
+                <span class="eb-path-separator" aria-hidden="true">&#8250;</span>
+            </li>
+        </template>
     }
 </div>
