@@ -1,0 +1,73 @@
+name: re-run macOS when no runner was free
+
+# GitHub's hosted macOS runners are often too busy to take the dotnet (macos-latest) job of "build and test": after about
+# 15 minutes it is cancelled with "The job was not acquired by Runner of type hosted", which fails "all checks passed"
+# with nothing wrong in the code (issue #89). macOS stays on every pull request so a Mac-only fault cannot reach main;
+# this workflow re-runs such a run instead, after a pause, up to three times. It re-runs only when that cancellation is
+# the sole cause of the failure: a failed build or test, or a cancellation for any other reason (a newer push), is left
+# alone. Pinning another macOS image was considered and not done.
+#
+# A workflow_run workflow runs from main, never from the pull request's files, so a pull request cannot change what this
+# does with its token. Changes to this file take effect only once merged.
+on:
+    workflow_run:
+        workflows: [build and test]
+        types: [completed]
+
+# Nothing by default; the one job asks only for what it uses.
+permissions: {}
+
+concurrency:
+    group: rerun-macos-${{ github.event.workflow_run.id }}
+
+jobs:
+    rerun:
+        name: re-run if no macOS runner was free
+        # Attempts 1 to 3 may be re-run, so a run gets at most four tries.
+        if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            actions: write # list the run's jobs and re-run its failed ones
+            checks: read # read a job's annotations, which say why it was cancelled
+
+        steps:
+            - name: Re-run the failed jobs if a macOS runner was never acquired
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  RUN_ID: ${{ github.event.workflow_run.id }}
+                  ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+                  BRANCH: ${{ github.event.workflow_run.head_branch }}
+                  EVENT: ${{ github.event.workflow_run.event }}
+                  PAUSE_SECONDS: 300
+              run: |
+                  set -euo pipefail
+                  jobs="$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+                    --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "\(.id)\t\(.conclusion)\t\(.name)"')"
+                  not_acquired=0
+                  while IFS=$'\t' read -r id conclusion name; do
+                    [ -n "$id" ] || continue
+                    if [ "$name" = "all checks passed" ] && [ "$conclusion" = failure ]; then continue; fi
+                    if [ "$name" = "dotnet (macos-latest)" ] && [ "$conclusion" = cancelled ] &&
+                      gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' |
+                        grep -q 'was not acquired by Runner'; then
+                      not_acquired=1
+                      continue
+                    fi
+                    echo "Not re-run: $name ended with $conclusion for another reason."
+                    exit 0
+                  done <<<"$jobs"
+                  if [ "$not_acquired" = 0 ]; then echo "Not re-run: no macOS job went without a runner."; exit 0; fi
+
+                  echo "No macOS runner was free on attempt $ATTEMPT; waiting $PAUSE_SECONDS seconds."
+                  sleep "$PAUSE_SECONDS"
+
+                  # A newer run for the same branch makes this one stale, and re-running it would cancel the newer one
+                  # (the workflow cancels older runs of the same ref).
+                  latest="$(gh api "repos/$REPO/actions/workflows/build-and-test.yml/runs?branch=$BRANCH&event=$EVENT&per_page=1" \
+                    --jq '.workflow_runs[0].id')"
+                  if [ "$latest" != "$RUN_ID" ]; then echo "Not re-run: run $latest is newer."; exit 0; fi
+
+                  echo "Re-running the failed jobs of run $RUN_ID (attempt $((ATTEMPT + 1)))."
+                  gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"

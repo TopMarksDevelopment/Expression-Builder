@@ -158,6 +158,10 @@ protection:
   client checks, including that the committed bundle is current.
 - **All checks passed runs last.** It is the one check branch protection requires, and fails unless the secret scan
   passed and every other job passed or was skipped.
+- **A macOS job that never got a runner is re-run by itself.** Hosted macOS runners are often busy, and the job is then
+  cancelled ("not acquired by Runner") with nothing wrong in the code. `rerun-macos.yml` re-runs the failed jobs of such a
+  run after five minutes, up to three times, and only when that is the run's sole failure; it leaves a real failure, and
+  a run a newer push replaced, alone. It runs from `main`, so a change to it can't be tried in its own pull request.
 - **Every job has `timeout-minutes`**, so a hung job cannot run for six hours, and a newer push to the same branch
   cancels the run before it.
 - **No dependency runs code at install time:** the client installs with `npm ci --ignore-scripts`.
