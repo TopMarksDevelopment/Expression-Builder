@@ -1,0 +1,42 @@
+@page
+@model ReportsModel
+
+<h1>Reports (Razor Pages)</h1>
+
+<form method="post">
+    @* Not the validation-summary tag helper: it writes an inline style, which a strict policy refuses *@
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <ul id="errors">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    }
+    <report-builder for="Input.Report" />
+    <button type="submit">Run</button>
+</form>
+
+@if (Model.Input.Rows != null)
+{
+    <h2 id="results-heading">@Model.Input.Rows.Count rows</h2>
+    <table>
+        <tbody>
+            @foreach (var row in Model.Input.Rows)
+            {
+                <tr>
+                    @switch (row)
+                    {
+                        case Product product:
+                            <td>@product.Id</td><td>@product.Name</td><td>@product.Price</td>
+                            break;
+                        case Maker maker:
+                            <td>@maker.Name</td><td>@maker.Country</td>
+                            break;
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
