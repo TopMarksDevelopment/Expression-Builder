@@ -1,6 +1,15 @@
 #nullable enable
 Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtensions
+override TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 static Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtensions.AddReportBuilder(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ConfirmChange.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ConfirmChange.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NoRoots.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NoRoots.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ReportBuilderLabels() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ReportOn.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ReportOn.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel.Build(TopMarksDevelopment.ExpressionBuilder.Web.ReportContext! context) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuildResult!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel.Json.get -> string?
@@ -9,9 +18,32 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel.ReportBuilderModel(
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.AddRoot<T>(string! key, string! label) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Filter.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Restrict<T>(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Restrict<T>(System.Linq.Expressions.Expression<System.Func<T!, object?>!>! property, System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Roots(TopMarksDevelopment.ExpressionBuilder.Web.ReportContext! context) -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.For.get -> Microsoft.AspNetCore.Mvc.ViewFeatures.ModelExpression?
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.For.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.IncludeAssets.get -> bool
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.IncludeAssets.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.ReportBuilderTagHelper(Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper! html) -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.ViewContext.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Current.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot?
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Current.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Filter.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderViewModel?
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Filter.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Id.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Id.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Labels.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Name.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Name.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.ReportBuilderViewModel() -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Roots.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Roots.init -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuildResult
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuildResult.Errors.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FilterBuildError>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuildResult.Plan.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportPlan?

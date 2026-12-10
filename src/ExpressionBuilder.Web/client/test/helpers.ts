@@ -52,6 +52,72 @@ export function viewHtml(schema: Schema, json: string, name = "Filter.Json"): st
     return html;
 }
 
+const reportViewUrl = new URL("../../../Views/Shared/ReportBuilder/Default.cshtml", import.meta.url);
+
+export interface ReportRootView {
+    key: string;
+    label: string;
+}
+
+/**
+ * Turns the report builder's real Razor view into HTML for a user with at least one root, as `viewHtml` does for the
+ * filter builder's (whose HTML it puts where the view renders it). Razor it doesn't know makes it throw.
+ */
+export function reportViewHtml(
+    schema: Schema,
+    roots: ReportRootView[],
+    current: string,
+    filterJson = "",
+    labels: Record<string, string> = { reportOn: "Report on", confirmChange: "Discard?", noRoots: "Nothing" },
+): string {
+    let html = readFileSync(reportViewUrl, "utf8")
+        .replace(/@\*[\s\S]*?\*@/g, "")
+        .replace(/^@using .*$/gm, "")
+        .replace(/^@model .*$/gm, "")
+        .replace(/@\{[\s\S]*?\n\}/g, "");
+
+    // The branch for a user with roots
+    const branch = /@if \(Model\.Current == null[^\n]*\n\s*\{[\s\S]*?\n\s*\}\s*else\s*\{([\s\S]*)\n\s*\}\s*\n<\/div>/.exec(html);
+
+    if (!branch) throw new Error("The report view no longer has the branch for a user with roots this helper expects.");
+
+    html = html.replace(branch[0], () => `${branch[1]}\n</div>`);
+
+    const loop = /@foreach \(var root in Model\.Roots\)\s*\{([\s\S]*?)\n\s*\}/.exec(html);
+
+    if (!loop) throw new Error("The report view no longer lists Model.Roots the way this helper expects.");
+
+    html = html.replace(loop[0], () =>
+        roots
+            .map((root) =>
+                loop[1]!
+                    .replace(/ aria-current="@\(root == Model\.Current \? "page" : null\)"/, root.key === current ? ' aria-current="page"' : "")
+                    .replace(/@root\.Key/g, escapeAttribute(root.key))
+                    .replace(/@root\.Label/g, escapeAttribute(root.label)),
+            )
+            .join(""),
+    );
+
+    html = html
+        .replace(/@await Html\.PartialAsync\("Components\/FilterBuilder\/Default", Model\.Filter\)/, () => viewHtml(schema, filterJson, ""))
+        .replace(/@Model\.Id/g, "eb-report")
+        .replace(/@Model\.Name/g, "Report.Json")
+        .replace(/@Model\.Current\.Key/g, escapeAttribute(current))
+        .replace(/@l\.(\w+)/g, (_, key: string) => {
+            const label = labels[camel(key)];
+
+            if (label === undefined) throw new Error(`The report view uses a label this helper doesn't have: ${key}`);
+
+            return escapeAttribute(label);
+        });
+
+    const leftover = /@[A-Za-z{(]/.exec(html);
+
+    if (leftover) throw new Error(`The report view uses Razor this helper can't turn into HTML: ${html.slice(leftover.index, leftover.index + 40)}`);
+
+    return html;
+}
+
 export interface Page {
     dom: JSDOM;
     document: Document;

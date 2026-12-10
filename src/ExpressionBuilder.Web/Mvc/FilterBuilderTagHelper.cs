@@ -1,6 +1,5 @@
 namespace TopMarksDevelopment.ExpressionBuilder.Web;
 
-using System.Reflection;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -24,9 +23,6 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 public class FilterBuilderTagHelper(IViewComponentHelper viewComponents)
     : TagHelper
 {
-    const string AssetsRendered =
-        "TopMarksDevelopment.ExpressionBuilder.Web.Assets";
-
     /// <summary>
     /// The <see cref="FilterBuilderModel"/> property to edit, such as <c>Filter</c> or
     /// <c>Search.Filter</c>.
@@ -95,27 +91,9 @@ public class FilterBuilderTagHelper(IViewComponentHelper viewComponents)
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Content.Clear();
 
-        if (
-            IncludeAssets
-            && ViewContext.HttpContext.Items.TryAdd(AssetsRendered, true)
-        )
-            output.Content.AppendHtml(Assets());
+        if (IncludeAssets)
+            output.Content.AppendHtml(BuilderAssets.FilterBuilder(ViewContext));
 
         output.Content.AppendHtml(content);
-    }
-
-    IHtmlContent Assets()
-    {
-        // Cache busting: a new version of the package means new files
-        var version = typeof(FilterBuilderTagHelper)
-            .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-            ?.InformationalVersion.Split('+')[0];
-        var basePath = "~/_content/TopMarksDevelopment.ExpressionBuilder.Web/";
-        var url = new Microsoft.AspNetCore.Mvc.Routing.UrlHelper(ViewContext);
-
-        return new HtmlString(
-            $"<link rel=\"stylesheet\" href=\"{url.Content(basePath + "css/filter-builder.css")}?v={version}\" />"
-                + $"<script type=\"module\" src=\"{url.Content(basePath + "js/filter-builder.js")}?v={version}\"></script>"
-        );
     }
 }

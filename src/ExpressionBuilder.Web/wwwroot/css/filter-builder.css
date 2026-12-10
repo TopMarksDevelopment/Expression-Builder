@@ -442,3 +442,38 @@
         flex-basis: 100%;
     }
 }
+
+/* -- Report builder: what to report on ------------------------------------------------- */
+
+.eb-report-roots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--eb-gap);
+    list-style: none;
+    margin: 0 0 var(--eb-gap);
+    padding: 0;
+}
+
+.eb-report-root {
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius);
+    color: var(--eb-text);
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    text-decoration: none;
+}
+
+.eb-report-root:hover {
+    border-color: var(--eb-accent);
+}
+
+.eb-report-root[aria-current="page"] {
+    background: var(--eb-accent);
+    border-color: var(--eb-accent);
+    color: var(--eb-accent-text);
+}
+
+.eb-report-root:focus-visible {
+    outline: 2px solid var(--eb-accent);
+    outline-offset: 2px;
+}

@@ -34,6 +34,12 @@ public sealed partial class ReportBuilderOptions
     public FilterBuilderOptions Filter { get; } = new() { MaxConditions = 30 };
 
     /// <summary>
+    /// The text of the report builder around its filter (whose text is <see cref="FilterBuilderOptions.Labels"/>
+    /// of <see cref="Filter"/>), so it can be translated or reworded.
+    /// </summary>
+    public ReportBuilderLabels Labels { get; } = new();
+
+    /// <summary>
     /// Adds something that can be reported on.
     /// </summary>
     /// <typeparam name="T">The class whose rows are reported on</typeparam>
@@ -135,10 +141,13 @@ public sealed partial class ReportBuilderOptions
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var access = AccessFor(context);
-
-        return [.. RegisteredRoots.Where(r => IsAllowed(r, context, access))];
+        return Roots(context, AccessFor(context));
     }
+
+    internal IReadOnlyList<ReportRoot> Roots(
+        ReportContext context,
+        SchemaAccess access
+    ) => [.. RegisteredRoots.Where(r => IsAllowed(r, context, access))];
 
     IReadOnlyList<ReportRoot> RegisteredRoots =>
         _roots

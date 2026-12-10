@@ -1,0 +1,42 @@
+namespace TopMarksDevelopment.ExpressionBuilder.Web;
+
+/// <summary>
+/// What the report builder's view shows.
+/// </summary>
+/// <remarks>
+/// If you replace <c>Views/Shared/ReportBuilder/Default.cshtml</c> with your own markup, this is its model. Keep the
+/// <c>data-eb-*</c> attributes: they are how the script finds its parts.
+/// </remarks>
+public sealed class ReportBuilderViewModel
+{
+    /// <summary>
+    /// The id of the element that holds the report builder.
+    /// </summary>
+    public required string Id { get; init; }
+
+    /// <summary>
+    /// The name of the hidden input that is posted, such as <c>Report.Json</c>.
+    /// </summary>
+    public required string Name { get; init; }
+
+    /// <summary>
+    /// The roots this user may use, in the order they were added. Empty if there are none.
+    /// </summary>
+    public required IReadOnlyList<ReportRoot> Roots { get; init; }
+
+    /// <summary>
+    /// The root being reported on; <see langword="null"/> only when there are no <see cref="Roots"/>.
+    /// </summary>
+    public ReportRoot? Current { get; init; }
+
+    /// <summary>
+    /// The filter builder for the current root, built for this user. Render it with the filter builder's own view,
+    /// <c>Components/FilterBuilder/Default</c>. <see langword="null"/> only when there are no <see cref="Roots"/>.
+    /// </summary>
+    public FilterBuilderViewModel? Filter { get; init; }
+
+    /// <summary>
+    /// The text of the report builder.
+    /// </summary>
+    public required ReportBuilderLabels Labels { get; init; }
+}
