@@ -173,6 +173,44 @@ public class ReportPickerTests
     }
 
     [Fact(
+        DisplayName = "Picker: a posted report is given back to the script for its root, with the limits of columns and sort"
+    )]
+    public void APostedReportKeepsItsColumnsAndSort()
+    {
+        var posted = Shown(
+            "orders",
+            ["Reference", "Placed"],
+            ("Placed", "Desc")
+        );
+        var model = Show([Sales], "accounts", posted);
+
+        Assert.Equal("orders", model.Current!.Key);
+        Assert.Equal(posted, model.Json);
+        Assert.Equal(25, model.MaxColumns);
+        Assert.Equal(3, model.MaxSorts);
+
+        // Nothing posted, nothing given back
+        Assert.Null(Show([Sales], "orders").Json);
+
+        var services = ReportSetup.Services(new MemoryData(new Shop()), r =>
+        {
+            Configure(r);
+            r.MaxColumns = 7;
+            r.MaxSorts = 1;
+        });
+        var limited = ReportBuilderTagHelper.ViewModel(
+            services.Options(),
+            services.As(),
+            "Report.Json",
+            null,
+            null
+        );
+
+        Assert.Equal(7, limited.MaxColumns);
+        Assert.Equal(1, limited.MaxSorts);
+    }
+
+    [Fact(
         DisplayName = "Picker: a posted report on a root the user may not use is not carried to another root"
     )]
     public void APostedReportOnADisallowedRootStartsAgain()
@@ -182,6 +220,7 @@ public class ReportPickerTests
 
         Assert.Equal("accounts", model.Current!.Key);
         Assert.Null(model.Filter!.Json);
+        Assert.Null(model.Json);
         Assert.Equal(
             Show([], "accounts").Filter!.SchemaJson,
             model.Filter.SchemaJson
@@ -201,6 +240,7 @@ public class ReportPickerTests
 
         Assert.Equal("orders", model.Current!.Key);
         Assert.Null(model.Filter!.Json);
+        Assert.Null(model.Json);
     }
 
     [Fact(

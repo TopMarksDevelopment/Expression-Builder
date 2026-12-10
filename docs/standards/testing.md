@@ -17,9 +17,9 @@ Node's built-in test runner with jsdom for the web client. Use the cheapest laye
 | `ExpressionBuilder.Tests.Probe`                     | A console app those tests run in a **separate process** (see below)                             |
 | `ExpressionBuilder.Generators.Tests`                | The source generator, run in-process against sample code                                        |
 | `ExpressionBuilder.Web.Tests`                       | The web builder: schema, compiler, round trip, and the sample app over HTTP; `Reports/` for the report builder |
-| `ExpressionBuilder.Web.E2E`                         | Real browsers (Chromium, Firefox, WebKit): clicking, posting, axe, keyboard, published apps; `ReportBuilderTests` for the report builder |
+| `ExpressionBuilder.Web.E2E`                         | Real browsers (Chromium, Firefox, WebKit): clicking, posting, axe, keyboard, published apps; `ReportBuilderTests` and `ReportColumnsTests` for the report builder |
 | `ExpressionBuilder.TestBase`                        | Shared models (`Product`, `Category`…), seed data and the `TestBuilder` record                  |
-| `src/ExpressionBuilder.Web/client/test`             | The scripts: pure model tests and DOM tests against the real Razor views (`report.test.ts` for the report builder's) |
+| `src/ExpressionBuilder.Web/client/test`             | The scripts: pure model tests and DOM tests against the real Razor views (`report.test.ts` and `report-columns.test.ts` for the report builder's) |
 
 ## The operation test pattern
 
@@ -86,7 +86,8 @@ the server produces. To update it, run the .NET tests once with `UPDATE_FIXTURES
 
 The contract also runs the other way: `client/test/contract.test.ts` fills in the real interface like a user and writes the document
 it posts to `client/test/fixtures/posted/*.json`; `PostedFixtureTests` builds each one on the server and checks it finds the right
-people. Regenerate those with `UPDATE_FIXTURES=1 npm test` in the client folder.
+people. The report builder's (`report-*.json`) are built by `ReportFixtureTests`, which also checks their columns and sort.
+Regenerate those with `UPDATE_FIXTURES=1 npm test` in the client folder.
 
 ## Performance checks
 

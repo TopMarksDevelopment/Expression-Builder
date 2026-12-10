@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { JSDOM } from "jsdom";
-import { FilterBuilder } from "../src/builder.js";
 import { hasConditions, ReportBuilder, reportJson } from "../src/report.js";
-import { addCondition, all, click, fill, one, personSchema, reportViewHtml, type Page } from "./helpers.js";
-
-const ROOTS = [
-    { key: "people", label: "People" },
-    { key: "places", label: "Places" },
-];
+import { addCondition, all, fill, one, renderReport } from "./helpers.js";
 
 const EMPTY = { type: "group", connector: "And", items: [] };
 
@@ -18,79 +11,14 @@ const NAMED_BOB = {
     items: [{ type: "condition", connector: "And", field: "Name", operation: "Equal", values: ["Bob"] }],
 };
 
-/** The report view in a form, with its filter builder and report builder started, as the two scripts do. */
-function renderReport(filter?: unknown) {
-    const json = filter === undefined ? "" : JSON.stringify({ version: 1, root: filter });
-    const dom = new JSDOM(
-        `<!doctype html><body><form>${reportViewHtml(personSchema(), ROOTS, "people", json)}<button id="submit">Go</button></form></body>`,
-    );
-    const { window } = dom;
-
-    Object.assign(globalThis, {
-        document: window.document,
-        HTMLElement: window.HTMLElement,
-        CustomEvent: window.CustomEvent,
-        Event: window.Event,
-    });
-
-    const report = window.document.querySelector<HTMLElement>("[data-eb-report-builder]")!;
-    const filterRoot = one(report, "[data-eb-filter-builder]");
-    const asked: string[] = [];
-    let answer = true;
-
-    window.confirm = (message?: string) => {
-        asked.push(message ?? "");
-
-        return answer;
-    };
-
-    // jsdom can't navigate: note whether a click on a link would have, and stop it
-    let followed: boolean | undefined;
-
-    window.document.addEventListener("click", (event) => {
-        followed = !event.defaultPrevented;
-        event.preventDefault();
-    });
-
-    const filterBuilder = FilterBuilder.attach(filterRoot);
-    const builder = ReportBuilder.attach(report);
-
-    // The filter builder inside it, for the helpers that fill a filter in
-    const filterPage: Page = {
-        dom,
-        document: window.document,
-        form: window.document.querySelector("form")!,
-        root: filterRoot,
-        input: one<HTMLInputElement>(filterRoot, "[data-eb-input]"),
-        builder: filterBuilder,
-    };
-
-    return {
-        filterPage,
-        window,
-        document: window.document,
-        form: window.document.querySelector("form")!,
-        report,
-        filterBuilder,
-        builder,
-        asked,
-        answer: (value: boolean) => (answer = value),
-        input: one<HTMLInputElement>(report, "[data-eb-report-input]"),
-        followLink(key: string): boolean | undefined {
-            followed = undefined;
-            click(one(report, `[data-eb-report-link][href="?root=${key}"]`));
-
-            return followed;
-        },
-    };
-}
-
 describe("report model", () => {
     it("writes version 2: the root's key and the filter builder's top level group", () => {
         assert.deepEqual(JSON.parse(reportJson("people", JSON.stringify({ version: 1, root: NAMED_BOB }))), {
             version: 2,
             root: "people",
             filter: NAMED_BOB,
+            columns: [],
+            sort: [],
         });
     });
 
@@ -126,7 +54,7 @@ describe("report builder", () => {
         const posted = [...new page.window.FormData(page.form).entries()];
 
         assert.deepEqual(posted.map(([name]) => name), ["Report.Json"]);
-        assert.deepEqual(JSON.parse(page.input.value), { version: 2, root: "people", filter: EMPTY });
+        assert.deepEqual(JSON.parse(page.input.value), { version: 2, root: "people", filter: EMPTY, columns: [], sort: [] });
     });
 
     it("keeps the report in step with the filter", () => {
@@ -134,7 +62,7 @@ describe("report builder", () => {
 
         fill(addCondition(page.filterPage), "Name", "Equal", "Bob");
 
-        assert.deepEqual(JSON.parse(page.input.value), { version: 2, root: "people", filter: NAMED_BOB });
+        assert.deepEqual(JSON.parse(page.input.value), { version: 2, root: "people", filter: NAMED_BOB, columns: [], sort: [] });
         assert.equal(page.builder.json, page.input.value);
     });
 
@@ -151,7 +79,7 @@ describe("report builder", () => {
         page.input.value = "stale";
         page.form.dispatchEvent(new page.window.Event("submit", { cancelable: true }));
 
-        assert.deepEqual(JSON.parse(page.input.value), { version: 2, root: "people", filter: EMPTY });
+        assert.deepEqual(JSON.parse(page.input.value), { version: 2, root: "people", filter: EMPTY, columns: [], sort: [] });
     });
 
     it("changes root without asking when there are no conditions to lose", () => {

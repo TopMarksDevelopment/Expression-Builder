@@ -10,12 +10,12 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { addCondition, all, choose, click, conditions, fill, one, render, type } from "./helpers.js";
+import { addCondition, all, choose, click, conditions, fill, one, render, renderReport, type } from "./helpers.js";
 import type { Page } from "./helpers.js";
 
 const folder = new URL("../../test/fixtures/posted/", import.meta.url);
 
-function check(name: string, page: Page): void {
+function check(name: string, page: Page | { input: HTMLInputElement }): void {
     const file = new URL(`${name}.json`, folder);
     const actual = JSON.stringify(JSON.parse(page.input.value), null, 2) + "\n";
 
@@ -93,5 +93,46 @@ describe("what the script posts", () => {
         fill(addCondition(page), "Verified", "IsNotNull");
 
         check("plain-values-and-null", page);
+    });
+});
+
+/** The report fixtures (report-*.json) are built by ReportFixtureTests, for a root over the same people. */
+describe("what the report script posts", () => {
+    /** Chooses a property in the columns or sort part, following the relationships on the way, and adds it. */
+    function add(part: HTMLElement, path: string): void {
+        const select = one(part, "[data-eb-field]");
+        const names = path.split(".");
+        const top = part.querySelector<HTMLButtonElement>("[data-eb-path-step]:not(:disabled)");
+
+        // From the root's own properties: the list stays in a relationship after adding from it
+        if (top && !top.closest("[hidden]")) click(top);
+
+        for (const relationship of names.slice(0, -1)) choose(select, `relationship:${relationship}`);
+
+        choose(select, names.at(-1)!);
+        click(one(part, "[data-eb-add]"));
+    }
+
+    it("a report with nothing chosen", () => {
+        check("report-nothing-chosen", renderReport());
+    });
+
+    it("a report with a filter, columns that were moved and removed, and two sort keys", () => {
+        const page = renderReport();
+        const columns = one(page.report, "[data-eb-columns]");
+        const sort = one(page.report, "[data-eb-sort]");
+
+        fill(addCondition(page.filterPage), "Age", "GreaterThan", "30");
+
+        for (const path of ["Name", "Home.City", "Employer.Name", "Home.Country.Name"]) add(columns, path);
+
+        click(one(all(columns, "[data-eb-item]")[3]!, "[data-eb-move-up]"));
+        click(one(all(columns, "[data-eb-item]")[1]!, "[data-eb-remove]"));
+
+        add(sort, "Home.Country.Name");
+        add(sort, "Age");
+        choose(one(all(sort, "[data-eb-item]")[0]!, "[data-eb-direction]"), "Desc");
+
+        check("report-columns-and-sort", page);
     });
 });

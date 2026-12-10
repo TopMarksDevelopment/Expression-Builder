@@ -150,7 +150,7 @@ public class AccessibilityTests(SampleApp app)
     }
 
     [Theory(
-        DisplayName = "Accessibility: the report builder, its picker and its filter, on each root"
+        DisplayName = "Accessibility: the report builder, its picker, its filter, its columns and its sort, on each root"
     )]
     [MemberData(nameof(BrowsersAndSchemes))]
     public async Task ReportBuilder(string engine, ColorScheme scheme)
@@ -174,6 +174,24 @@ public class AccessibilityTests(SampleApp app)
             await AssertNoViolationsAsync(
                 page,
                 root + " with a condition",
+                "[data-eb-report-builder]"
+            );
+
+            // Two columns (so each has a move that is turned off) and a sort key
+            foreach (var part in new[] { "columns", "columns", "sort" })
+            {
+                var add = page.Locator($"[data-eb-{part}] [data-eb-field]");
+
+                await add.SelectOptionAsync(
+                    new SelectOptionValue { Index = 1 }
+                );
+                await page.Locator($"[data-eb-{part}] [data-eb-add]")
+                    .ClickAsync();
+            }
+
+            await AssertNoViolationsAsync(
+                page,
+                root + " with columns and a sort",
                 "[data-eb-report-builder]"
             );
         }

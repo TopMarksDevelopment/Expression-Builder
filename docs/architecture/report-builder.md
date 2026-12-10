@@ -1,10 +1,11 @@
 # Report builder: design
 
-**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slices a and b are built
+**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slices a to c are built
 ([#52](https://github.com/TopMarksDevelopment/Expression-Builder/issues/52),
-[#53](https://github.com/TopMarksDevelopment/Expression-Builder/issues/53)), c and d are not.** Besides slice a, the code written
+[#53](https://github.com/TopMarksDevelopment/Expression-Builder/issues/53),
+[#54](https://github.com/TopMarksDevelopment/Expression-Builder/issues/54)), d is not.** Besides those slices, the code written
 for it is measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)) and the changes that come
-[before the first slice](#delivery-in-slices). Names of types and members below are illustrative, except where slice a has
+[before the first slice](#delivery-in-slices). Names of types and members below are illustrative, except where slices a to c have
 built them; the guide ([../report-builder.md](../report-builder.md)) has the real ones. What the review decided is in [Decisions](#decisions); the review also asked how computed columns, totals,
 custom tables and charts would fit, which is answered in [Outputs beyond columns](#outputs-beyond-columns).
 

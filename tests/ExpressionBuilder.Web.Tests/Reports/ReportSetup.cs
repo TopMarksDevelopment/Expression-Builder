@@ -178,6 +178,32 @@ static class ReportSetup
             }
         );
 
+    /// <summary>A report on a root with an empty filter, and the given columns and keys to sort by.</summary>
+    public static string Shown(
+        string root,
+        string[] columns,
+        params (string Field, string Direction)[] sort
+    ) =>
+        Serialize(
+            new
+            {
+                version = 2,
+                root,
+                filter = new
+                {
+                    type = "group",
+                    connector = "And",
+                    items = Array.Empty<object>(),
+                },
+                columns = columns.Select(c => new { field = c }),
+                sort = sort.Select(s => new
+                {
+                    field = s.Field,
+                    direction = s.Direction,
+                }),
+            }
+        );
+
     public static string Serialize(object value) =>
         JsonSerializer.Serialize(value, Json);
 }

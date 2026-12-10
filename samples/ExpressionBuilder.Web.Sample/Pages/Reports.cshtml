@@ -8,7 +8,8 @@
 
 @*
     The report builder needs the <form> and one tag: report-builder, for a ReportBuilderModel property. It lists what
-    this user may report on (links that choose one with ?root=) and the filter builder for the chosen one.
+    this user may report on (links that choose one with ?root=), and the filter builder, the columns and the sort for
+    the chosen one.
 *@
 <form method="post">
     <div asp-validation-summary="All" class="validation"></div>
@@ -29,35 +30,25 @@
         {
             <div class="table-scroll">
                 <table>
-                    @* Columns of the report's own are slice c of the report builder; until then the page knows its roots *@
-                    @if (Model.Root.Key == "products")
-                    {
-                        <thead><tr><th scope="col">Id</th><th scope="col">Name</th><th scope="col">Price</th><th scope="col">Supplier</th></tr></thead>
-                        <tbody>
-                            @foreach (var product in Model.Rows.Cast<Product>())
+                    <thead>
+                        <tr>
+                            @foreach (var heading in Model.Headings)
                             {
-                                <tr>
-                                    <td>@product.Id</td>
-                                    <td>@product.Name</td>
-                                    <td>@product.Price.ToString("C")</td>
-                                    <td>@(product.Supplier?.Name ?? "-")</td>
-                                </tr>
+                                <th scope="col">@heading</th>
                             }
-                        </tbody>
-                    }
-                    else
-                    {
-                        <thead><tr><th scope="col">Name</th><th scope="col">Country</th></tr></thead>
-                        <tbody>
-                            @foreach (var supplier in Model.Rows.Cast<Supplier>())
-                            {
-                                <tr>
-                                    <td>@supplier.Name</td>
-                                    <td>@supplier.Country</td>
-                                </tr>
-                            }
-                        </tbody>
-                    }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                @foreach (var cell in row)
+                                {
+                                    <td>@(cell ?? "-")</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
                 </table>
             </div>
         }

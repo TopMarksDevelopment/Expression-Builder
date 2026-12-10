@@ -3,13 +3,53 @@ Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtension
 override TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 static Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtensions.AddReportBuilder(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.AddColumn.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.AddColumn.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.AddSort.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.AddSort.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Ascending.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Ascending.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnAdded.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnAdded.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnField.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnField.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnLimit.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnLimit.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnMoved.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnMoved.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnRemoved.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ColumnRemoved.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Columns.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Columns.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ConfirmChange.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ConfirmChange.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Descending.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Descending.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveDown.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveDown.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveUp.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveUp.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NoRoots.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NoRoots.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.RemoveColumn.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.RemoveColumn.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.RemoveSort.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.RemoveSort.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ReportBuilderLabels() -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ReportOn.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ReportOn.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Sort.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.Sort.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortAdded.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortAdded.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortDirection.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortDirection.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortField.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortField.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortLimit.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortLimit.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortRemoved.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.SortRemoved.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel.Build(TopMarksDevelopment.ExpressionBuilder.Web.ReportContext! context) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuildResult!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderModel.Json.get -> string?
@@ -19,6 +59,10 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.AddRoot<T>(string! key, string! label) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Filter.get -> TopMarksDevelopment.ExpressionBuilder.Web.FilterBuilderOptions!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.MaxColumns.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.MaxColumns.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.MaxSorts.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.MaxSorts.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Restrict<T>(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Restrict<T>(System.Linq.Expressions.Expression<System.Func<T!, object?>!>! property, System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Roots(TopMarksDevelopment.ExpressionBuilder.Web.ReportContext! context) -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot!>!
@@ -37,8 +81,14 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Filter.get -> T
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Filter.init -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Id.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Id.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Json.get -> string?
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Json.init -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Labels.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Labels.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.MaxColumns.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.MaxColumns.init -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.MaxSorts.get -> int
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.MaxSorts.init -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Name.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.Name.init -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderViewModel.ReportBuilderViewModel() -> void
@@ -53,7 +103,9 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportContext.ReportContext(System.Sec
 TopMarksDevelopment.ExpressionBuilder.Web.ReportContext.Services.get -> System.IServiceProvider!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportContext.User.get -> System.Security.Claims.ClaimsPrincipal!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportPlan
+TopMarksDevelopment.ExpressionBuilder.Web.ReportPlan.Columns.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportPlan.Root.get -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportPlan.Sort.get -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ReportSort!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportPlan.Source() -> System.Linq.IQueryable!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot.Key.get -> string!
@@ -62,3 +114,6 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Authorise(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Key<TKey>(System.Linq.Expressions.Expression<System.Func<T!, TKey>!>! key) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Source(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, System.Linq.IQueryable<T!>!>! source) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportSort
+TopMarksDevelopment.ExpressionBuilder.Web.ReportSort.Direction.get -> System.ComponentModel.ListSortDirection
+TopMarksDevelopment.ExpressionBuilder.Web.ReportSort.Field.get -> TopMarksDevelopment.ExpressionBuilder.Web.FieldSchema!

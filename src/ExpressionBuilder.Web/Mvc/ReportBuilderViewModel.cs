@@ -36,6 +36,23 @@ public sealed class ReportBuilderViewModel
     public FilterBuilderViewModel? Filter { get; init; }
 
     /// <summary>
+    /// The report that was posted, for the script to show its columns and sort again; <see langword="null"/> when
+    /// none was posted, or it was for another root. It is what the browser sent, not checked: the script keeps only
+    /// what the schema offers, and the server checks it again when it is posted.
+    /// </summary>
+    public string? Json { get; init; }
+
+    /// <summary>
+    /// The most columns a report can show (<see cref="ReportBuilderOptions.MaxColumns"/>).
+    /// </summary>
+    public int MaxColumns { get; init; }
+
+    /// <summary>
+    /// The most properties a report can be sorted by (<see cref="ReportBuilderOptions.MaxSorts"/>).
+    /// </summary>
+    public int MaxSorts { get; init; }
+
+    /// <summary>
     /// The text of the report builder.
     /// </summary>
     public required ReportBuilderLabels Labels { get; init; }

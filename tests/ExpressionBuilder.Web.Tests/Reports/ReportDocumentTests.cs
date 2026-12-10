@@ -68,9 +68,14 @@ public class ReportDocumentTests
     public static TheoryData<string> UnknownMembers() =>
         [
             // The top level, including the members later parts of the report builder will add
-            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "columns": [] }""",
-            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "sort": [] }""",
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "totals": [] }""",
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "groupBy": [] }""",
             """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "page": 2 }""",
+            // A column and a sort key, including what a later column (a measure, a computed column) might carry
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "columns": [ { "field": "Name", "heading": "x" } ] }""",
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "columns": [ { "measure": "sum", "field": "Orders.Total" } ] }""",
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "columns": [ { "field": "Name", "expr": "Name + 1" } ] }""",
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "sort": [ { "field": "Name", "direction": "Asc", "nulls": "First" } ] }""",
             // The filter's group, a condition, a group inside it, and a manipulator
             """{ "version": 2, "root": "accounts", "filter": { "type": "group", "where": "1=1" } }""",
             """{ "version": 2, "root": "accounts", "filter": { "type": "group", "items": [ { "type": "condition", "field": "Name", "operation": "Equal", "values": ["x"], "sql": "1=1" } ] } }""",
@@ -92,7 +97,7 @@ public class ReportDocumentTests
         Assert.True(
             Context
                 .Post(
-                    """{ "version": 2, "root": "accounts", "filter": { "type": "group", "items": [ { "type": "condition", "field": "Name", "operation": "Equal", "values": ["x"], "manipulators": [ { "name": "Trim" } ] }, { "type": "group", "items": [ { "type": "condition", "field": "Age", "operation": "IsNull" } ] } ] } }"""
+                    """{ "version": 2, "root": "accounts", "filter": { "type": "group", "items": [ { "type": "condition", "field": "Name", "operation": "Equal", "values": ["x"], "manipulators": [ { "name": "Trim" } ] }, { "type": "group", "items": [ { "type": "condition", "field": "Age", "operation": "IsNull" } ] } ] }, "columns": [ { "field": "Name" } ], "sort": [ { "field": "Name", "direction": "Asc" } ] }"""
                 )
                 .Succeeded
         );
@@ -106,6 +111,12 @@ public class ReportDocumentTests
     )]
     [InlineData(
         """{ "version": 2, "root": "accounts", "filter": { "type": "group", "items": [ { "$type": "TopMarksDevelopment.ExpressionBuilder.FilterStatement`1", "type": "condition", "field": "Name", "operation": "Equal", "values": ["x"] } ] } }"""
+    )]
+    [InlineData(
+        """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "columns": [ { "$type": "System.String", "field": "Name" } ] }"""
+    )]
+    [InlineData(
+        """{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "sort": [ { "$type": "System.String", "field": "Name", "direction": "Asc" } ] }"""
     )]
     public void DollarTypeRefused(string json) =>
         Assert.Equal(new FilterBuildError("", Unreadable), Refusal(json));
@@ -169,6 +180,20 @@ public class ReportDocumentTests
                 ),
                 "filter.items[0]"
             },
+            { Shown("accounts", ["System.String"]), "columns[0]" },
+            {
+                Shown("accounts", [typeof(Account).AssemblyQualifiedName!]),
+                "columns[0]"
+            },
+            { Shown("accounts", [], ("System.String", "Asc")), "sort[0]" },
+            {
+                Shown(
+                    "accounts",
+                    [],
+                    ("Name", "System.ComponentModel.ListSortDirection")
+                ),
+                "sort[0]"
+            },
         };
 
     [Theory(DisplayName = "A type name posted in any member is refused")]
@@ -207,7 +232,7 @@ public class ReportDocumentTests
         Assert.True(
             Context
                 .Post(
-                    """{ "Version": 2, "ROOT": "accounts", "Filter": { "Type": "group" } }"""
+                    """{ "Version": 2, "ROOT": "accounts", "Filter": { "Type": "group" }, "Columns": [ { "Field": "Name" } ], "SORT": [ { "FIELD": "Name", "Direction": "Asc" } ] }"""
                 )
                 .Succeeded
         );

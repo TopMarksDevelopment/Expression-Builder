@@ -273,6 +273,126 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
         Assert.NotEmpty(expected);
     }
 
+    /// <summary>Posts a report from the page, with its anti-forgery token, and gives back the page that comes back.</summary>
+    static async Task<string> PostReport(HttpClient client, string report)
+    {
+        var page = await client.GetStringAsync("/Reports");
+        var response = await client.PostAsync(
+            "/Reports",
+            new FormUrlEncodedContent(
+                new Dictionary<string, string>
+                {
+                    ["Report.Json"] = report,
+                    ["__RequestVerificationToken"] = WebUtility.HtmlDecode(
+                        Token().Match(page).Groups[1].Value
+                    ),
+                }
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    [Fact(
+        DisplayName = "Reports page: the columns and the sort are there to choose, with their limits and templates"
+    )]
+    public async Task ShowsColumnsAndSort()
+    {
+        var html = await factory.CreateClient().GetStringAsync("/Reports");
+
+        Assert.Matches(
+            "<fieldset class=\"[^\"]*\" data-eb-columns data-eb-max=\"25\"",
+            html
+        );
+        Assert.Matches(
+            "<fieldset class=\"[^\"]*\" data-eb-sort data-eb-max=\"3\"",
+            html
+        );
+        Assert.Contains(
+            "<legend class=\"eb-report-part-title\">Columns</legend>",
+            html
+        );
+        Assert.Contains("aria-label=\"Column to add\"", html);
+        Assert.Contains("aria-label=\"Sort by\"", html);
+        Assert.Contains("data-eb-move-up=\"Move {0} up\"", html);
+        Assert.Contains("<template data-eb-template=\"column\">", html);
+        Assert.Contains("<template data-eb-template=\"sort\">", html);
+        Assert.Contains("A report can show up to 25 columns.", html);
+        Assert.Contains("role=\"status\" data-eb-report-status", html);
+    }
+
+    [Fact(
+        DisplayName = "Reports page: a posted report shows its chosen columns, in order, sorted, and keeps them for the script"
+    )]
+    public async Task RunsWithColumnsAndSort()
+    {
+        var catalog = factory
+            .Services.GetRequiredService<ProductCatalog>()
+            .Products;
+        var report = ReportSetup.Shown(
+            "suppliers",
+            ["Country", "Name"],
+            ("Country", "Asc"),
+            ("Name", "Desc")
+        );
+
+        var html = await PostReport(factory.CreateClient(), report);
+        var expected = catalog
+            .Select(p => p.Supplier)
+            .OfType<Supplier>()
+            .DistinctBy(s => s.Name)
+            .OrderBy(s => s.Country)
+            .ThenByDescending(s => s.Name)
+            .Select(s => s.Name)
+            .ToList();
+
+        Assert.Equal(
+            ["Country", "Name"],
+            Regex
+                .Matches(html, "<th scope=\"col\">([^<]+)</th>")
+                .Select(m => m.Groups[1].Value)
+        );
+        Assert.Equal(
+            expected,
+            Regex
+                .Matches(html, @"<tr>\s*<td>[^<]+</td>\s*<td>([^<]+)</td>")
+                .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))
+        );
+        Assert.NotEmpty(expected);
+
+        // The report is given back to the script, to show its columns and sort again
+        Assert.Contains(
+            $"value=\"{WebUtility.HtmlEncode(report)}\" data-eb-report-input",
+            html
+        );
+    }
+
+    [Fact(
+        DisplayName = "Reports page: markup posted as a column or sort is refused and shown as text, never as markup"
+    )]
+    public async Task PostedMarkupIsEncoded()
+    {
+        const string Markup = "</script><script>alert(1)</script>";
+
+        var html = await PostReport(
+            factory.CreateClient(),
+            ReportSetup.Shown("suppliers", [Markup], (Markup, "Asc"))
+        );
+
+        Assert.DoesNotContain("<script>alert(1)", html);
+        Assert.Contains(
+            "is not a property that can be shown.",
+            WebUtility.HtmlDecode(html)
+        );
+        Assert.Contains(
+            "is not a property that can be sorted by.",
+            WebUtility.HtmlDecode(html)
+        );
+        Assert.DoesNotContain("results-heading", html);
+    }
+
     #endregion
 
     #region Roots for a user
