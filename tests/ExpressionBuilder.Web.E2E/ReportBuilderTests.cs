@@ -143,7 +143,7 @@ public partial class ReportBuilderTests(SampleApp app)
         await Expect(page.Locator("[data-eb-condition]")).ToHaveCountAsync(1);
         Assert.EndsWith("/Reports", page.Url);
         Assert.Equal(
-            ["Your conditions will be discarded. Report on something else?"],
+            ["Your report will be discarded. Report on something else?"],
             asked
         );
         Assert.Equal(
@@ -170,6 +170,66 @@ public partial class ReportBuilderTests(SampleApp app)
             0,
             report.GetProperty("filter").GetProperty("items").GetArrayLength()
         );
+    }
+
+    [Theory(
+        DisplayName = "Reports: changing root asks before discarding only columns, or only a sort"
+    )]
+    [MemberData(nameof(Browsers))]
+    public async Task ChangingRootAsksFirstForColumnsAndSort(string engine)
+    {
+        var page = await app.OpenAsync(engine, "/Reports");
+        var asked = new List<string>();
+        var answer = false;
+
+        page.Dialog += async (_, dialog) =>
+        {
+            asked.Add(dialog.Message);
+
+            if (answer)
+                await dialog.AcceptAsync();
+            else
+                await dialog.DismissAsync();
+        };
+
+        async Task AddAsync(string part, string field)
+        {
+            await page.Locator($"[data-eb-{part}] [data-eb-field]")
+                .SelectOptionAsync(field);
+            await page.Locator($"[data-eb-{part}] [data-eb-add]").ClickAsync();
+        }
+
+        ILocator Items(string part) =>
+            page.Locator($"[data-eb-{part}] [data-eb-list] [data-eb-item]");
+
+        // Only a column, and no: still on products, with the column
+        await AddAsync("columns", "Name");
+        await FocusRootAsync(page, engine, "Suppliers");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(Items("columns")).ToHaveCountAsync(1);
+        Assert.EndsWith("/Reports", page.Url);
+        Assert.Equal(
+            ["Your report will be discarded. Report on something else?"],
+            asked
+        );
+
+        // Only a sort, and yes: on suppliers, with neither
+        await Items("columns").Locator("[data-eb-remove]").ClickAsync();
+        await AddAsync("sort", "Price");
+        answer = true;
+        await FocusRootAsync(page, engine, "Suppliers");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page).ToHaveURLAsync(OnSuppliers());
+        Assert.Equal(2, asked.Count);
+
+        var report = await ReportAsync(page);
+
+        Assert.Equal("suppliers", report.GetProperty("root").GetString());
+        Assert.Equal(0, report.GetProperty("columns").GetArrayLength());
+        Assert.Equal(0, report.GetProperty("sort").GetArrayLength());
+        Assert.Empty(await page.ProblemsAsync());
     }
 
     [Theory(
