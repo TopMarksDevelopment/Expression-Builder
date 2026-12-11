@@ -70,7 +70,10 @@ sealed partial class SchemaBuilder(
             options.Labels,
             _operations.ToDictionary(o => o.Name, StringComparer.Ordinal),
             manipulators.ToDictionary(m => m.Name, StringComparer.Ordinal)
-        );
+        )
+        {
+            Classes = _ids.ToDictionary(i => i.Value, i => i.Key),
+        };
     }
 
     /// <summary>

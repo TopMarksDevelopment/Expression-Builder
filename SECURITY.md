@@ -67,6 +67,15 @@ one that does not exist get the same refusal, as do a hidden property and a miss
 allows 30 conditions), as do limits on columns (25) and sort keys (3), checked before any is looked up, and the library caches
 no schema, plan or result.
 
+Running a report reads only the columns chosen (a hidden property is not in the `SELECT`), with the root's scope first for the
+page, the count and the download alike. A page is limited in size (50) and in how far it can be (10,000 rows before it); a
+download in rows (50,000, counted and refused before anything is sent, never cut short) and in time, and its text cells are
+kept from being read as formulas by a spreadsheet (a cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return
+starts with `'`). Its file name is the root's key and the date, never the user's text, and it is sent as an attachment with
+`nosniff`. Cells and headings on the page are encoded. A refusal is logged with what was refused and why (the user is told
+only that it is not available), and every page and download is logged with the root, the user, a hash of the report, the rows
+and the time taken; no log entry holds a value of a filter.
+
 ### What it can't decide for you
 
 Which properties are safe to search. Being able to filter on a value reveals it ("Cost over 10", "Token starts with a"), even if it
@@ -76,7 +85,11 @@ the data being filtered (`db.Orders.Where(mine).Where(filter)`) — a filter nar
 For the report builder, the same holds for each root, and more is the app's job: **the scope** (`Source`: tenant, soft delete,
 the rows a user may see, `AsNoTracking`); **related rows** (an order's customer is not scoped by the orders' source, so use the
 `DbContext`'s global query filters on entities reached through a relationship); **which properties and classes to restrict**
-(`Restrict<T>`, `[FilterBuilderIgnore]`, `Exclude<T>`); and, ideally, a **read-only database login** for reports.
+(`Restrict<T>`, `[FilterBuilderIgnore]`, `Exclude<T>`); and, ideally, a **read-only database login** for reports. So are
+the **time limits** (pass the token of `ReportQuery.LinkToken` to the query, and set the database's command timeout: the token
+is honoured only as far as the provider checks it), **rate limits** on running and downloading reports, **indexes** for what
+people filter and sort on, and **auditing**: the log entries the library writes are its start, and where they are kept, and for
+how long, is the app's decision. If the app caches results, it must key them by user and scope.
 
 A filter can also be expensive. The limits above bound the size of one, but a database should still have a command timeout and the
 page should be rate limited like any other search.

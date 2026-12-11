@@ -86,6 +86,8 @@ export const REPORT_LABELS: Record<string, string> = {
     sortLimit: "A report can be sorted by up to {0} properties.",
     sortAdded: "Sorted by {0}.",
     sortRemoved: "No longer sorted by {0}.",
+    run: "Run",
+    download: "Download CSV",
 };
 
 export interface ReportViewOptions {
@@ -129,6 +131,15 @@ export function reportViewHtml(
     if (!branch) throw new Error("The report view no longer has the branch for a user with roots this helper expects.");
 
     html = html.replace(branch[0], () => `${branch[1]}\n</div>`);
+
+    // The download button only when the page has somewhere to post it, and the results only after a run: the server
+    // renders both, and the script does not touch them
+    const download = /\n\s*@if \(Model\.DownloadAction != null\)\s*\{[\s\S]*?\n {12}\}/.exec(html);
+    const results = /\n\s*@if \(Model\.Results is \{ \} results\)\s*\{[\s\S]*?\n {8}\}\n/.exec(html);
+
+    if (!download || !results) throw new Error("The report view no longer has the download button and the results this helper expects.");
+
+    html = html.replace(download[0], "").replace(results[0], "\n");
 
     const loop = /@foreach \(var root in Model\.Roots\)\s*\{([\s\S]*?)\n\s*\}/.exec(html);
 

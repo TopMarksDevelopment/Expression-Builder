@@ -1,11 +1,12 @@
 # Report builder: design
 
-**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slices a to c are built
+**Status: reviewed; decisions D1 to D8 made (see [Decisions](#decisions) for dates); slices a to d are built
 ([#52](https://github.com/TopMarksDevelopment/Expression-Builder/issues/52),
 [#53](https://github.com/TopMarksDevelopment/Expression-Builder/issues/53),
-[#54](https://github.com/TopMarksDevelopment/Expression-Builder/issues/54)), d is not.** Besides those slices, the code written
+[#54](https://github.com/TopMarksDevelopment/Expression-Builder/issues/54),
+[#55](https://github.com/TopMarksDevelopment/Expression-Builder/issues/55)).** Besides those slices, the code written
 for it is measurement code in `tools/ExpressionBuilder.Benchmarks` (see [Measurements](#measurements)) and the changes that come
-[before the first slice](#delivery-in-slices). Names of types and members below are illustrative, except where slices a to c have
+[before the first slice](#delivery-in-slices). Names of types and members below are illustrative, except where slices a to d have
 built them; the guide ([../report-builder.md](../report-builder.md)) has the real ones. What the review decided is in [Decisions](#decisions); the review also asked how computed columns, totals,
 custom tables and charts would fit, which is answered in [Outputs beyond columns](#outputs-beyond-columns).
 
@@ -407,7 +408,8 @@ The page for a root, from top to bottom, in the same markup contract as the filt
 
 1. **Root picker.** A list of links (`<nav aria-label="Report on"><ul>`, the current one `aria-current="page"`) to `?root=key`,
    showing only the roots the user may use. It is a GET: no script, no form (a `<select>` inside the user's form would submit the
-   whole filter into the URL). If the filter has conditions, the script asks before leaving.
+   whole filter into the URL). If anything would be lost (conditions, columns or a sort), the script asks before leaving:
+   each takes as long to choose as the others (decided 2026-12-10, #98; slice b asked only for conditions).
 2. **The filter builder**, unchanged, for the chosen root's schema.
 3. **Columns.** The path picker of the filter builder (a path of relationships above a list of the fields that can be shown;
    D7), an *Add column* button, and an ordered list of the chosen ones, each with move up, move down and remove buttons (R14, decided; drag and drop
@@ -586,7 +588,7 @@ a page that filters one of several classes and shows the entities.
 ### Slice b. The root picker
 
 *Delivers:* `<report-builder>` renders the picker and the chosen root's filter builder; `?root=` handled; the script confirms
-before discarding conditions; the sample shows several classes. Useful alone: a multi-class search page.
+before discarding conditions (and, from slice c, columns and sort); the sample shows several classes. Useful alone: a multi-class search page.
 
 *Tests:* the tag helper lists only the allowed roots, marks the current one, and handles an unknown or disallowed `?root=` by
 showing the first allowed root and no error that distinguishes the two; client tests for the confirm (model and DOM, against the
@@ -624,6 +626,35 @@ a soft-delete global filter, a Finance-only column, a customer from another tena
   streaming; streaming does not buffer (memory stays flat for a large export).
 - Browser tests: run a report; download the CSV and compare; the published-app test under a strict CSP.
 - Benchmarks kept in `tools/ExpressionBuilder.Benchmarks` (the ones used for this document).
+
+*As built* ([#55](https://github.com/TopMarksDevelopment/Expression-Builder/issues/55), with
+[#84](https://github.com/TopMarksDevelopment/Expression-Builder/issues/84)); the guide has the details:
+
+- `plan.Compose()` takes **no context and no run**: the plan keeps the context it was checked for (slice a's rule), and the
+  page is posted beside the report as `ReportBuilderModel.Page`, so `Build` checks it against `MaxOffset` in the one refusal
+  path. `ReportQuery` has `Page`, `Matching` (unordered, for a count: a total, or the count before a download) and `Export`,
+  each an `IQueryable<object?[]>`; `LinkToken(token)` (the page's time limit); `ToPage(rows, total)` → `ReportPage`
+  (`Rows`, their `Text`, `HasMore`, `Next`, `Total`…); `CheckExport(count)`; and `Csv(rows)`, an `IActionResult` that
+  streams the file and applies the export's time limit. No `ReportRun` type: a page size per request is not offered.
+- **A report must have at least one column** (decided in this slice). A default set would change what a saved report
+  shows whenever its class changed (the reason for R5); refusing now and relaxing later is not a breaking change, while
+  the reverse would be. `plan.Source()` is unchanged for an app's own projection.
+- `<report-builder>` renders *Run* and *Download CSV* (to `download-action`) as well as the table and the pager: *Run* must
+  be the form's first submit button, or Enter in a field would press the pager.
+- The limits are app-wide (`PageSize`, `MaxOffset`, `PageTimeLimit`, `MaxExportRows`, `ExportTimeLimit`) and
+  `RequireFilter()` is per root. A root's own page size and export limit are
+  [#100](https://github.com/TopMarksDevelopment/Expression-Builder/issues/100), to add if an application needs them.
+- **Logging (#84):** the library logs, through the request's `ILoggerFactory` (category
+  `TopMarksDevelopment.ExpressionBuilder.Web.Reports`), as [Documents that change](#documents-that-change) has it ("the log
+  entry the library writes"); a callback for the app would have been public API to freeze for no gain over a logging
+  provider. A refusal is logged at `RefusalLogLevel` (`Warning`) with which root or property and why; a page and a download
+  at `Information` with the root, the user, an id that is a hash of the definition, the rows and the duration; never a
+  value. The hash stands in for the "report id" until saved reports (slice f) have ids of their own.
+- The download is typed `application/octet-stream`, not `text/csv`: WebKit (the browser tests' engine) shows any `text/*`
+  response it can display in the page, `Content-Disposition: attachment` or not, so its users would have seen the rows
+  rather than got the file. The `.csv` name and the byte order mark say what it is.
+- Found while building it: SQLite can't `ORDER BY` a `decimal` (the guide says to convert it), and it checks a
+  cancellation token between rows, not inside one long step such as a count. The time-limit test therefore reads rows.
 
 ### Slice e. Totals, measures and grouping (after `rc.3`)
 

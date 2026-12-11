@@ -53,6 +53,23 @@ public sealed class ReportBuilderViewModel
     public int MaxSorts { get; init; }
 
     /// <summary>
+    /// The name that the pager's buttons post the page number as, such as <c>Report.Page</c>.
+    /// </summary>
+    public string PageName { get; init; } = "";
+
+    /// <summary>
+    /// Where the download button posts the report to (its <c>formaction</c>), such as <c>?handler=Csv</c>;
+    /// <see langword="null"/> for no download button.
+    /// </summary>
+    public string? DownloadAction { get; init; }
+
+    /// <summary>
+    /// The page of results to show under the report builder, with a pager; <see langword="null"/> before a report
+    /// has run.
+    /// </summary>
+    public ReportPage? Results { get; init; }
+
+    /// <summary>
     /// The text of the report builder.
     /// </summary>
     public required ReportBuilderLabels Labels { get; init; }

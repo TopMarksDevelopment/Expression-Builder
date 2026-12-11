@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { hasConditions, ReportBuilder, reportJson } from "../src/report.js";
+import { discards, hasConditions, ReportBuilder, reportJson } from "../src/report.js";
 import { addCondition, all, fill, one, renderReport } from "./helpers.js";
 
 const EMPTY = { type: "group", connector: "And", items: [] };
@@ -31,6 +31,17 @@ describe("report model", () => {
         assert.equal(hasConditions(JSON.stringify({ version: 1, root: NAMED_BOB })), true);
         assert.equal(hasConditions(JSON.stringify({ version: 1, root: EMPTY })), false);
         assert.equal(hasConditions(""), false);
+    });
+
+    it("discards a report with conditions, columns or a sort, and nothing else", () => {
+        const filter = (root: unknown) => JSON.stringify({ version: 1, root });
+        const none = { columns: [], sort: [] };
+
+        assert.equal(discards(filter(EMPTY), none), false);
+        assert.equal(discards("", none), false);
+        assert.equal(discards(filter(NAMED_BOB), none), true);
+        assert.equal(discards(filter(EMPTY), { columns: ["Name"], sort: [] }), true, "only columns");
+        assert.equal(discards(filter(EMPTY), { columns: [], sort: [{ field: "Age", direction: "Desc" }] }), true, "only a sort");
     });
 });
 

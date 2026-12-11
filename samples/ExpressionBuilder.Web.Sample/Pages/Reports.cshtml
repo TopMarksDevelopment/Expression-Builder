@@ -6,51 +6,25 @@
 
 <h1>Reports</h1>
 
+@* Stands in for signing in: the credit limit of a customer is shown only to Finance *@
+<form method="post" asp-page-handler="SignIn" class="actions sample-user">
+    <span>Signed in as <strong>@Model.Who</strong>.</span>
+    @foreach (var (key, person) in ExpressionBuilder.Web.Sample.Data.SampleUser.People)
+    {
+        if (person.Name != Model.Who)
+        {
+            <button type="submit" name="who" value="@key">Sign in as @person.Name</button>
+        }
+    }
+</form>
+
 @*
     The report builder needs the <form> and one tag: report-builder, for a ReportBuilderModel property. It lists what
-    this user may report on (links that choose one with ?root=), and the filter builder, the columns and the sort for
-    the chosen one.
+    this user may report on (links that choose one with ?root=), the filter builder, the columns and the sort for the
+    chosen one, the buttons that run and download it, and a page of its results.
 *@
 <form method="post">
     <div asp-validation-summary="All" class="validation"></div>
 
-    <report-builder for="Report" />
-
-    <p class="actions">
-        <button type="submit" class="primary">Run</button>
-    </p>
+    <report-builder for="Report" results="Model.Results" download-action="?handler=Csv" />
 </form>
-
-@if (Model.Root != null)
-{
-    <section aria-labelledby="results-heading">
-        <h2 id="results-heading">@Model.Rows.Count @Model.Root.Label.ToLowerInvariant()@(Model.Rows.Count == ReportsModel.Shown ? " (the first " + ReportsModel.Shown + ")" : "")</h2>
-
-        @if (Model.Rows.Count > 0)
-        {
-            <div class="table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            @foreach (var heading in Model.Headings)
-                            {
-                                <th scope="col">@heading</th>
-                            }
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.Rows)
-                        {
-                            <tr>
-                                @foreach (var cell in row)
-                                {
-                                    <td>@(cell ?? "-")</td>
-                                }
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
-}

@@ -462,3 +462,49 @@ describe("a posted report shown again", () => {
         assert.equal(focused(page), page.document.body);
     });
 });
+
+describe("report columns and sort: changing root", () => {
+    it("asks before a change of root discards only columns, and stays if the answer is no", () => {
+        const page = renderReport();
+
+        add(page, "columns", "Name");
+        page.answer(false);
+
+        assert.equal(page.followLink("places"), false);
+        assert.deepEqual(page.asked, ["Discard?"]);
+        assert.deepEqual(posted(page).columns, [{ field: "Name" }]);
+    });
+
+    it("asks before a change of root discards only a sort, and goes if the answer is yes", () => {
+        const page = renderReport();
+
+        add(page, "sort", "Age");
+        page.answer(true);
+
+        assert.equal(page.followLink("places"), true);
+        assert.deepEqual(page.asked, ["Discard?"]);
+    });
+
+    it("asks for columns and a sort that were posted and shown again", () => {
+        for (const layout of [{ columns: [{ field: "Name" }] }, { sort: [{ field: "Age", direction: "Asc" }] }]) {
+            const page = renderReport(undefined, { reportJson: JSON.stringify({ version: 2, root: "people", ...layout }) });
+
+            page.answer(false);
+
+            assert.equal(page.followLink("places"), false, JSON.stringify(layout));
+            assert.equal(page.asked.length, 1);
+        }
+    });
+
+    it("changes root without asking once the last column and sort are removed", () => {
+        const page = renderReport();
+
+        add(page, "columns", "Name");
+        add(page, "sort", "Age");
+
+        for (const which of ["columns", "sort"] as const) click(one<HTMLButtonElement>(items(page, which)[0]!, "[data-eb-remove]"));
+
+        assert.equal(page.followLink("places"), true);
+        assert.deepEqual(page.asked, []);
+    });
+});

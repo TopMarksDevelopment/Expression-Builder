@@ -185,11 +185,11 @@ public class ReportDocumentTests
                 Shown("accounts", [typeof(Account).AssemblyQualifiedName!]),
                 "columns[0]"
             },
-            { Shown("accounts", [], ("System.String", "Asc")), "sort[0]" },
+            { Shown("accounts", ["Id"], ("System.String", "Asc")), "sort[0]" },
             {
                 Shown(
                     "accounts",
-                    [],
+                    ["Id"],
                     ("Name", "System.ComponentModel.ListSortDirection")
                 ),
                 "sort[0]"
@@ -220,6 +220,7 @@ public class ReportDocumentTests
                         version = 2,
                         root = "accounts",
                         filter = Cond("Name", "Equal", ["x"]),
+                        columns = new[] { new { field = "Id" } },
                     }
                 )
             )

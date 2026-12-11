@@ -13,6 +13,7 @@ With this library you can quickly create a filter that can be applied to a list/
 -   [Features](#features)
 -   [Installation](#installation)
 -   [Web filter builder (Razor & MVC)](#web-filter-builder-razor--mvc)
+    -   [Reports](#reports)
 -   [Suggestions & Issues](#suggestions--issues)
 -   [Conventions (ref by string)](#conventions-reference-by-strings)
 -   [Examples](#examples)
@@ -87,6 +88,27 @@ var products = db.Products.Where(result.Filter!);      // then it's an ordinary 
 ```
 
 See the [guide](./docs/web-filter-builder.md) and the [sample app](./samples/ExpressionBuilder.Web.Sample).
+
+### Reports
+
+The same package has a **report builder**: users choose what to report on (one of the classes your app registers, each with
+your own query and rules), filter it, choose its columns and order, and get a page of results or a CSV download. Every part
+of what they post is checked against what that user may see.
+
+```cshtml
+<form method="post">
+    <report-builder for="Report" results="Model.Results" download-action="?handler=Csv" />
+</form>
+```
+
+```csharp
+var result = Report.Build(new ReportContext(User, HttpContext.RequestServices));   // checked for this user
+var query = result.Plan!.Compose();                        // the library composes the queries...
+var page = query.ToPage(await query.Page.ToListAsync());   // ...and your app runs them
+```
+
+See the [report builder's guide](./docs/report-builder.md).
+
 ### Which `using` do I need?
 
 Only `using TopMarksDevelopment.ExpressionBuilder;`. That covers `Filter<T>`, every fluent method (`filter.Equal(...)`) and

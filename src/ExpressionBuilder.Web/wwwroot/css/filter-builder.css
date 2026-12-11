@@ -541,3 +541,70 @@
     margin: var(--eb-gap) 0 0;
     min-height: 1.25em;
 }
+
+/* -- Report builder: results ----------------------------------------------------------- */
+
+.eb-report-results {
+    margin: var(--eb-gap) 0 0;
+}
+
+.eb-report-summary {
+    font-weight: 600;
+    margin: 0 0 var(--eb-gap);
+}
+
+.eb-report-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.eb-report-table-scroll:focus-visible {
+    outline: 2px solid var(--eb-accent);
+    outline-offset: 2px;
+}
+
+.eb-report-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.eb-report-table th,
+.eb-report-table td {
+    border-bottom: 1px solid var(--eb-border);
+    padding: 0.375rem 0.5rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.eb-report-table th {
+    white-space: nowrap;
+}
+
+.eb-report-table td {
+    overflow-wrap: anywhere;
+}
+
+.eb-report-table .eb-cell-number {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.eb-report-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--eb-gap);
+    margin: var(--eb-gap) 0 0;
+}
+
+.eb-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--eb-gap);
+    margin: var(--eb-gap) 0 0;
+}
+
+.eb-btn-primary {
+    background: var(--eb-accent);
+    border-color: var(--eb-accent);
+    color: var(--eb-accent-text);
+}
