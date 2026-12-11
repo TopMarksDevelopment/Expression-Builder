@@ -178,6 +178,11 @@ public class PublishedAppTests(SampleApp app, PublishedApps published)
         );
         await Builder.FillAsync(condition, "Country", "Equals", "UK");
 
+        // A report needs a column; this page lists the rows itself, so which one does not matter
+        await page.Locator("[data-eb-columns] [data-eb-field]")
+            .SelectOptionAsync("Name");
+        await page.Locator("[data-eb-columns] [data-eb-add]").ClickAsync();
+
         // Each page notes its own problems, so look before the post leaves this one
         Assert.Empty(await page.ProblemsAsync());
 
