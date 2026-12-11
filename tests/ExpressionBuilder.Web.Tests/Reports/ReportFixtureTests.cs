@@ -27,7 +27,6 @@ public class ReportFixtureTests
     public static TheoryData<string, int[], string[], string[]> Scenarios =>
         new()
         {
-            { "report-nothing-chosen", [1, 2, 3, 4], [], [] },
             // Age over 30, three columns (one moved up, one removed), sorted by country (down) then age
             {
                 "report-columns-and-sort",
@@ -73,11 +72,35 @@ public class ReportFixtureTests
     }
 
     [Fact(
+        DisplayName = "What the report script posts before anything is chosen is refused for its columns alone"
+    )]
+    public void NothingChosenNeedsAColumn()
+    {
+        var json = File.ReadAllText(
+            Path.Combine(
+                PostedFixtureTests.FixtureFolder(),
+                NothingChosen + ".json"
+            )
+        );
+
+        Assert.Equal(
+            new FilterBuildError("columns", "Choose at least one column."),
+            Assert.Single(Context.Post(json).Errors)
+        );
+    }
+
+    const string NothingChosen = "report-nothing-chosen";
+
+    [Fact(
         DisplayName = "Every report fixture the script writes has an expectation here"
     )]
     public void NoFixtureIsLeftUntested()
     {
-        var known = Scenarios.Select(s => (string)s[0]).Order().ToList();
+        var known = Scenarios
+            .Select(s => (string)s[0])
+            .Append(NothingChosen)
+            .Order()
+            .ToList();
         var written = Directory
             .GetFiles(PostedFixtureTests.FixtureFolder(), "report-*.json")
             .Select(f => Path.GetFileNameWithoutExtension(f))

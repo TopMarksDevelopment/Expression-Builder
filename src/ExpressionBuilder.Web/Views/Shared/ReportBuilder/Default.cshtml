@@ -69,6 +69,78 @@
 
         <p class="eb-report-status" role="status" data-eb-report-status></p>
 
+        @* Run comes before the pager, so it is the button that pressing Enter in the form uses *@
+        <p class="eb-report-actions">
+            <button type="submit" class="eb-btn eb-btn-primary" data-eb-run>@l.Run</button>
+            @if (Model.DownloadAction != null)
+            {
+                <button type="submit" class="eb-btn" formaction="@Model.DownloadAction" data-eb-download>@l.Download</button>
+            }
+        </p>
+
+        @* A page of the results, once a report has run. The pager's buttons post the form again with a page number,
+           so they work without the script and no state sits in the address *@
+        @if (Model.Results is { } results)
+        {
+            var last = results.FirstRow + results.Rows.Count - 1;
+
+            <div class="eb-report-results" data-eb-report-results>
+                <p class="eb-report-summary" role="status">
+                    @(results.Rows.Count == 0
+                        ? l.NoRows
+                        : results.Total is { } total
+                            ? string.Format(l.RowsShownOfTotal, results.FirstRow, last, total)
+                            : string.Format(l.RowsShown, results.FirstRow, last))
+                </p>
+
+                @if (results.Rows.Count > 0)
+                {
+                    <div class="eb-report-table-scroll" tabindex="0" role="region" aria-label="@l.Results">
+                        <table class="eb-report-table">
+                            <thead>
+                                <tr>
+                                    @foreach (var column in results.Columns)
+                                    {
+                                        <th scope="col" class="eb-cell-@column.Kind.ToString().ToLowerInvariant()">@column.Label</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in results.Text)
+                                {
+                                    <tr>
+                                        @for (var i = 0; i < row.Count; i++)
+                                        {
+                                            <td class="eb-cell-@results.Columns[i].Kind.ToString().ToLowerInvariant()">@row[i]</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (results.Number > 1 || results.Next != null)
+                {
+                    <nav class="eb-report-pager" aria-label="@l.Pages">
+                        @if (results.Number > 1)
+                        {
+                            <button type="submit" class="eb-btn" name="@Model.PageName" value="@(results.Number - 1)" data-eb-page>@l.PreviousPage</button>
+                        }
+                        @if (results.Next is { } next)
+                        {
+                            <button type="submit" class="eb-btn" name="@Model.PageName" value="@next" data-eb-page>@l.NextPage</button>
+                        }
+                    </nav>
+                }
+
+                @if (results.HasMore && results.Next == null)
+                {
+                    <p class="eb-report-limit">@l.MoreRows</p>
+                }
+            </div>
+        }
+
         @* One column: its name, and buttons to move it and remove it. The script names each button after the column *@
         <template data-eb-template="column">
             <li class="eb-report-item" data-eb-item>

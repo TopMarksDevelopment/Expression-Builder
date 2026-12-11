@@ -190,10 +190,16 @@ public partial class ReportBuilderTests(SampleApp app)
             "Equals",
             country
         );
+
+        // A report shows at least one column
+        await page.Locator("[data-eb-columns] [data-eb-field]")
+            .SelectOptionAsync("Name");
+        await page.Locator("[data-eb-columns] [data-eb-add]").ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Run" })
             .ClickAsync();
 
-        await Expect(page.Locator("#results-heading")).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-eb-report-results]"))
+            .ToBeVisibleAsync();
 
         var expected = app
             .Catalog.Select(p => p.Supplier)

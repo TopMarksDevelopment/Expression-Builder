@@ -16,6 +16,7 @@ public sealed class ReportRootBuilder<T>
     Func<ReportContext, IQueryable<T>>? _source;
     LambdaExpression? _orderKey;
     Func<ReportContext, bool>? _authorise;
+    bool _requiresFilter;
 
     internal ReportRootBuilder(string key, string label)
     {
@@ -84,6 +85,18 @@ public sealed class ReportRootBuilder<T>
         return this;
     }
 
+    /// <summary>
+    /// Refuses a report on this root that has no conditions, such as for a table too large to read whole. Without it,
+    /// a report with no conditions reports on every row of the source.
+    /// </summary>
+    /// <returns>This builder, so calls can be chained</returns>
+    public ReportRootBuilder<T> RequireFilter()
+    {
+        _requiresFilter = true;
+
+        return this;
+    }
+
     internal ReportRoot Build() =>
         new ReportRoot<T>(
             _key,
@@ -96,6 +109,7 @@ public sealed class ReportRootBuilder<T>
                 ?? throw new InvalidOperationException(
                     $"The report root \"{_key}\" has no key. Call .Key(x => x.Id) with a property that is unique for each row."
                 ),
-            _authorise
+            _authorise,
+            _requiresFilter
         );
 }

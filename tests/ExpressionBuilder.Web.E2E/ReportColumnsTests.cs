@@ -237,7 +237,8 @@ public class ReportColumnsTests(SampleApp app)
         await TabToAsync(page, "Run");
         await page.Keyboard.PressAsync("Enter");
 
-        await Expect(page.Locator("#results-heading")).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-eb-report-results]"))
+            .ToBeVisibleAsync();
         await Expect(page.Locator("thead th"))
             .ToHaveTextAsync(["Country", "Name"]);
 

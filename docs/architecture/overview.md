@@ -129,7 +129,8 @@ See [web-filter-builder.md](../web-filter-builder.md) for use. Design points tha
 
 ## Reports
 
-The report builder lets a user filter one of several classes the app registers, and choose its columns and sort. Its design, decisions and measurements are
+The report builder lets a user filter one of several classes the app registers, choose its columns and sort, and run it a page
+at a time or download it as CSV. Its design, decisions and measurements are
 in [report-builder.md](report-builder.md); its guide is [../report-builder.md](../report-builder.md). It lives in `Web`, under
 `Reports/` (D1), and adds to the filter builder rather than beside it:
 
@@ -143,6 +144,11 @@ in [report-builder.md](report-builder.md); its guide is [../report-builder.md](.
 - **Columns and sort keys use the same lookup** (`FindField` on the user's schema) and must be values; `ReportPlan.Columns` is
   the schema's own `FieldSchema` of each. In the script, they are chosen with the filter builder's path picker
   (`client/src/picker.ts`, D7), which the report script bundles without the filter builder's module.
+- **Running is composing, not executing** (R8). `ReportRoot<T>.Compose` builds the `Where`, the order (ending with the root's
+  key), `Skip`/`Take` and a null-guarded `object?[]` projection as expression trees, and hands back `IQueryable`s; the app
+  runs them. `ReportFormatter` turns cells into text for the page (by culture) and the CSV file (invariant, formulas
+  neutralised); `ReportCsvResult` streams the file. `ReportLog` writes the refusal and run entries through the request's
+  `ILoggerFactory`.
 
 ## Known rough edges
 
