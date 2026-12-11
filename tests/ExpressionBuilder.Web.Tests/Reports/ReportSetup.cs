@@ -25,16 +25,19 @@ sealed class DatabaseData(ShopContext db) : IShopData
     public IQueryable<Employer> Employers => db.Set<Employer>();
 }
 
-sealed class MemoryData(Shop shop) : IShopData
+sealed class MemoryData(IReadOnlyList<Account> accounts) : IShopData
 {
-    public IQueryable<Account> Accounts => shop.Accounts.AsQueryable();
+    public MemoryData(Shop shop)
+        : this(shop.Accounts) { }
+
+    public IQueryable<Account> Accounts => accounts.AsQueryable();
 
     public IQueryable<Order> Orders =>
-        shop.Accounts.SelectMany(a => a.Orders).AsQueryable();
+        accounts.SelectMany(a => a.Orders).AsQueryable();
 
     public IQueryable<Employer> Employers =>
-        shop
-            .Accounts.Where(a => a.Employer != null)
+        accounts
+            .Where(a => a.Employer != null)
             .Select(a => a.Employer!)
             .AsQueryable();
 }
@@ -162,7 +165,7 @@ static class ReportSetup
         this IServiceProvider services
     ) => services.GetRequiredService<ReportBuilderOptions>();
 
-    /// <summary>A report on a root, with the given items in its filter.</summary>
+    /// <summary>A report on a root, with the given items in its filter, that shows its <c>Id</c>.</summary>
     public static string Report(string root, params object[] items) =>
         Serialize(
             new
@@ -175,6 +178,7 @@ static class ReportSetup
                     connector = "And",
                     items,
                 },
+                columns = new[] { new { field = "Id" } },
             }
         );
 

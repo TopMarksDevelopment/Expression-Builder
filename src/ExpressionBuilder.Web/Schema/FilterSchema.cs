@@ -175,6 +175,13 @@ public sealed class FilterSchema
             : field with { Path = path, Label = label + field.Label };
     }
 
+    /// <summary>
+    /// The class behind each id, so a refusal can be explained in the log (it is never sent).
+    /// </summary>
+    [JsonIgnore]
+    internal IReadOnlyDictionary<string, Type> Classes { get; init; } =
+        new Dictionary<string, Type>();
+
     internal const string RelationshipSeparator = " › ";
 }
 

@@ -27,7 +27,8 @@ list tasks (see [ai/README.md](../README.md)).
   custom operations, restyling by templates, relationships and paths, and any/every groups; browser tests in three engines with
   axe; EF Core tests; values as SQL parameters; benchmarks; Trusted Publishing. The list is `ChangeLog.md`'s `1.0.0-rc.2`; the
   numbers are `tools/ExpressionBuilder.Benchmarks/RESULTS.md`.
-- **Report builder:** designed, reviewed and decided (2026-10-16, D7 on 2026-11-03); nothing built.
+- **Report builder:** designed, reviewed and decided (2026-10-16, D7 on 2026-11-03); slices a to d (several roots, the picker,
+  columns and sort, running and CSV export) built for `rc.3`.
 
 ## Parked
 

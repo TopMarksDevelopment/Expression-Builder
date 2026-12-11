@@ -75,17 +75,32 @@ public class ReportColumnsTests
     }
 
     [Fact(
-        DisplayName = "A report with no columns or sort, or from before they could be chosen, has none"
+        DisplayName = "A report must show at least one column: none, or no columns member, is refused"
     )]
     public void NoneChosen()
     {
-        var plan = Everyone.Plan(Shown("accounts", []));
-        var older = Everyone.Plan(Report("accounts"));
+        var none = Everyone.Post(Shown("accounts", []));
+        var missing = Everyone.Post(
+            """{ "version": 2, "root": "accounts", "filter": { "type": "group", "connector": "And", "items": [] } }"""
+        );
 
-        Assert.Empty(plan.Columns);
+        foreach (var result in new[] { none, missing })
+        {
+            Assert.False(result.Succeeded);
+            Assert.Equal(
+                new FilterBuildError("columns", "Choose at least one column."),
+                Assert.Single(result.Errors)
+            );
+        }
+    }
+
+    [Fact(DisplayName = "A report with columns and no sort has no sort")]
+    public void NoSort()
+    {
+        var plan = Everyone.Plan(Shown("accounts", ["Name"]));
+
+        Assert.Equal("Name", Assert.Single(plan.Columns).Path);
         Assert.Empty(plan.Sort);
-        Assert.Empty(older.Columns);
-        Assert.Empty(older.Sort);
     }
 
     [Fact(
@@ -268,7 +283,7 @@ public class ReportColumnsTests
             Assert.Single(
                 Everyone
                     .Post(
-                        $$"""{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "sort": [ {{key}} ] }"""
+                        $$"""{ "version": 2, "root": "accounts", "filter": { "type": "group" }, "columns": [ { "field": "Id" } ], "sort": [ {{key}} ] }"""
                     )
                     .Errors
             )
@@ -279,7 +294,10 @@ public class ReportColumnsTests
     )]
     [InlineData("""{ "columns": [ null ] }""", "columns[0]")]
     [InlineData("""{ "columns": [ {} ] }""", "columns[0]")]
-    [InlineData("""{ "sort": [ null ] }""", "sort[0]")]
+    [InlineData(
+        """{ "columns": [ { "field": "Id" } ], "sort": [ null ] }""",
+        "sort[0]"
+    )]
     public void MissingFieldRefused(string members, string path)
     {
         var json =
@@ -370,7 +388,7 @@ public class ReportColumnsTests
                 .Post(
                     Shown(
                         "accounts",
-                        [],
+                        ["Id"],
                         ("Name", "Asc"),
                         ("Age", "Desc"),
                         ("Id", "Asc")
@@ -388,7 +406,7 @@ public class ReportColumnsTests
                     .Post(
                         Shown(
                             "accounts",
-                            [],
+                            ["Id"],
                             ("Name", "Asc"),
                             ("Age", "Desc"),
                             ("Id", "Asc"),

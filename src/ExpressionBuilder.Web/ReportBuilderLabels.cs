@@ -87,4 +87,46 @@ public sealed class ReportBuilderLabels
 
     /// <summary>Announced when a property is removed from the sort; <c>{0}</c> is the property.</summary>
     public string SortRemoved { get; set; } = "No longer sorted by {0}.";
+
+    /// <summary>The name of the table of a page of the report's rows, which scrolls on its own when it is wide.</summary>
+    public string Results { get; set; } = "Results";
+
+    /// <summary>
+    /// Says which rows are shown when they were not counted; <c>{0}</c> is the first and <c>{1}</c> the last.
+    /// </summary>
+    public string RowsShown { get; set; } = "Rows {0} to {1}";
+
+    /// <summary>
+    /// Says which rows are shown when they were counted; <c>{0}</c> is the first, <c>{1}</c> the last and <c>{2}</c>
+    /// how many match.
+    /// </summary>
+    public string RowsShownOfTotal { get; set; } = "Rows {0} to {1} of {2}";
+
+    /// <summary>Shown instead of the table when no row matches.</summary>
+    public string NoRows { get; set; } = "No rows match.";
+
+    /// <summary>The name of the pager, the buttons that show another page.</summary>
+    public string Pages { get; set; } = "Pages";
+
+    /// <summary>The button that shows the page before.</summary>
+    public string PreviousPage { get; set; } = "Previous page";
+
+    /// <summary>The button that shows the page after.</summary>
+    public string NextPage { get; set; } = "Next page";
+
+    /// <summary>Shown when there are more rows, but the next page would be too far into the report to show.</summary>
+    public string MoreRows { get; set; } =
+        "There are more rows than can be shown here: narrow the filter, or download the report.";
+
+    /// <summary>
+    /// The refusal of a download with too many rows; <c>{0}</c> is how many a download can have.
+    /// </summary>
+    public string ExportTooLarge { get; set; } =
+        "There are too many rows to download: a download can have up to {0}. Narrow the filter.";
+
+    /// <summary>The button that runs the report and shows its first page.</summary>
+    public string Run { get; set; } = "Run";
+
+    /// <summary>The button that downloads every row of the report as a CSV file.</summary>
+    public string Download { get; set; } = "Download CSV";
 }

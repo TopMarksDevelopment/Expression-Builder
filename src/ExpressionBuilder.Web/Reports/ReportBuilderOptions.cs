@@ -2,6 +2,7 @@ namespace TopMarksDevelopment.ExpressionBuilder.Web;
 
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
 
 /// <summary>
 /// The report builder's settings: what can be reported on (its roots), who may see what, and the filter builder's
@@ -48,6 +49,98 @@ public sealed partial class ReportBuilderOptions
     /// The most properties a report's rows can be ordered by.
     /// </summary>
     public int MaxSorts { get; set; } = 3;
+
+    /// <summary>
+    /// How many rows a page of a report shows: 1 to 200, 50 unless changed.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is not from 1 to 200</exception>
+    public int PageSize
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 200);
+            field = value;
+        }
+    } = 50;
+
+    /// <summary>
+    /// How many rows can come before a page: 10,000 unless changed. A database reads and discards every row before
+    /// the page, so a page further on is refused; the user narrows the filter, or downloads the report.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is negative</exception>
+    public int MaxOffset
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            field = value;
+        }
+    } = 10_000;
+
+    /// <summary>
+    /// How long a page (and the count of a report's rows) may take: 30 seconds unless changed. It is applied by
+    /// <see cref="ReportQuery.LinkToken"/>, and only if you pass that token when you run the query; set your
+    /// database's command timeout too.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is not positive, nor <see cref="Timeout.InfiniteTimeSpan"/></exception>
+    public TimeSpan PageTimeLimit
+    {
+        get;
+        set => field = TimeLimit(value);
+    } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// The most rows a download can have: 50,000 unless changed. A report with more is refused before anything is
+    /// sent (<see cref="ReportQuery.CheckExport"/>), never cut short, as a file that looks complete but is not is
+    /// worse than none.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is less than 1</exception>
+    public int MaxExportRows
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            field = value;
+        }
+    } = 50_000;
+
+    /// <summary>
+    /// How long a download may take: 120 seconds unless changed. <see cref="ReportQuery.Csv"/> applies it.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is not positive, nor <see cref="Timeout.InfiniteTimeSpan"/></exception>
+    public TimeSpan ExportTimeLimit
+    {
+        get;
+        set => field = TimeLimit(value);
+    } = TimeSpan.FromSeconds(120);
+
+    /// <summary>
+    /// Whether a download starts with a byte order mark, which Excel needs to read UTF-8: on unless changed.
+    /// </summary>
+    public bool CsvByteOrderMark { get; set; } = true;
+
+    /// <summary>
+    /// The level at which a refused report is logged, with what was refused and why: <see cref="LogLevel.Warning"/>
+    /// unless changed. The user is told only that a root or a property is not available, whether it is missing,
+    /// hidden from them or not allowed; the log says which. It never holds the filter's values.
+    /// </summary>
+    public LogLevel RefusalLogLevel { get; set; } = LogLevel.Warning;
+
+    static TimeSpan TimeLimit(TimeSpan value)
+    {
+        if (value <= TimeSpan.Zero && value != Timeout.InfiniteTimeSpan)
+            throw new ArgumentOutOfRangeException(
+                nameof(value),
+                value,
+                "A time limit must be more than zero, or Timeout.InfiniteTimeSpan for none."
+            );
+
+        return value;
+    }
 
     /// <summary>
     /// Adds something that can be reported on.
@@ -177,6 +270,20 @@ public sealed partial class ReportBuilderOptions
         RegisteredRoots.FirstOrDefault(r =>
             r.Key == key && IsAllowed(r, context, access)
         );
+
+    /// <summary>Why a key found no root the user may use, for the log; the user is told only that it is not there.</summary>
+    internal string WhyNotFound(
+        string? key,
+        ReportContext context,
+        SchemaAccess access
+    ) =>
+        RegisteredRoots.FirstOrDefault(r => r.Key == key) switch
+        {
+            null => "there is no root with this key",
+            var r when !access.AllowsType(r.Type) =>
+                "its class is hidden from this user (Restrict)",
+            _ => "Authorise refused this user",
+        };
 
     static bool IsAllowed(
         ReportRoot root,

@@ -32,6 +32,17 @@ sealed class FilterCompiler(FilterSchema schema, FilterBuilderOptions options)
     ];
 
     readonly List<FilterBuildError> _errors = [];
+
+    /// <summary>
+    /// The conditions refused because the schema does not offer their property: where each is, the id of the class
+    /// it was looked up on, and the path that was posted. The report builder logs why (hidden or missing); the
+    /// user's message does not say.
+    /// </summary>
+    internal List<(
+        string Path,
+        string TypeId,
+        string Field
+    )> RefusedFields { get; } = [];
     int _conditions;
 
     /// <summary>
@@ -188,6 +199,7 @@ sealed class FilterCompiler(FilterSchema schema, FilterBuilderOptions options)
 
             if (field is not { Kind: FieldKind.Collection, ItemType: not null })
             {
+                RefusedFields.Add((path, typeId, node.Collection));
                 Error(
                     path,
                     $"\"{node.Collection}\" is not a collection that can be filtered."
@@ -273,10 +285,14 @@ sealed class FilterCompiler(FilterSchema schema, FilterBuilderOptions options)
         var field = schema.FindField(typeId, fieldPath);
 
         if (field == null || field.Kind == FieldKind.Collection)
+        {
+            RefusedFields.Add((path, typeId, fieldPath));
+
             return ErrorStatement(
                 path,
                 $"\"{fieldPath}\" is not a property that can be filtered on."
             );
+        }
 
         var operationName = node.Operation ?? "";
 
