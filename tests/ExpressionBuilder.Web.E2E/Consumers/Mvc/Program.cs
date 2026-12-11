@@ -1,6 +1,23 @@
+using Consumer.Models;
+using TopMarksDevelopment.ExpressionBuilder.Web;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+// Two classes to report on, so choosing one changes what the filter offers
+builder.Services.AddReportBuilder(reports =>
+{
+    reports
+        .AddRoot<Product>("products", "Products")
+        .Source(_ => Product.All.AsQueryable())
+        .Key(p => p.Id);
+
+    reports
+        .AddRoot<Maker>("makers", "Makers")
+        .Source(_ => Maker.All.AsQueryable())
+        .Key(m => m.Name);
+});
 
 var app = builder.Build();
 

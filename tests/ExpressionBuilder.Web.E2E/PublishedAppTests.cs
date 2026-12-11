@@ -118,6 +118,91 @@ public class PublishedAppTests(SampleApp app, PublishedApps published)
     }
 
     [Theory(
+        DisplayName = "Published: the reports page has the report builder, and links to a report script that is served"
+    )]
+    [MemberData(nameof(Apps))]
+    public async Task ReportsPageLinksToItsAssets(string name)
+    {
+        using var client = new HttpClient
+        {
+            BaseAddress = new Uri(published.Urls[name]),
+        };
+
+        var html = await client.GetStringAsync("/Reports");
+
+        Assert.Contains("data-eb-report-builder", html);
+        Assert.Contains($"{Package}/js/report-builder.js", html);
+        Assert.Contains($"{Package}/js/filter-builder.js", html);
+        Assert.DoesNotContain("<style", html);
+        Assert.DoesNotContain(" onclick=", html);
+
+        var script = await client.GetAsync($"{Package}/js/report-builder.js");
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, script.StatusCode);
+        Assert.Contains(
+            "javascript",
+            script.Content.Headers.ContentType?.MediaType
+        );
+        Assert.Contains(
+            "data-eb-report-builder",
+            await script.Content.ReadAsStringAsync()
+        );
+    }
+
+    [Theory(
+        DisplayName = "Published, strict policy: choose a root, build a report on it, run it, and see the right rows - with nothing refused"
+    )]
+    [MemberData(nameof(AppsAndBrowsers))]
+    public async Task RunsAReportUnderAStrictPolicy(string name, string engine)
+    {
+        var page = await app.OpenUrlAsync(
+            engine,
+            published.Urls[name] + "/Reports"
+        );
+        var builder = new Builder(page);
+        var makers = page.Locator("[data-eb-report-builder] nav")
+            .GetByRole(AriaRole.Link, new() { Name = "Makers", Exact = true });
+
+        // Chosen before there are conditions, so there is nothing to confirm
+        await makers.ClickAsync();
+        await Expect(makers).ToHaveAttributeAsync("aria-current", "page");
+
+        var condition = await builder.AddConditionAsync();
+
+        // The filter is the chosen root's: a maker's fields, not a product's
+        Assert.DoesNotContain(
+            "Price",
+            await condition
+                .Locator("[data-eb-field] option")
+                .AllInnerTextsAsync()
+        );
+        await Builder.FillAsync(condition, "Country", "Equals", "UK");
+
+        // A report needs a column; this page lists the rows itself, so which one does not matter
+        await page.Locator("[data-eb-columns] [data-eb-field]")
+            .SelectOptionAsync("Name");
+        await page.Locator("[data-eb-columns] [data-eb-add]").ClickAsync();
+
+        // Each page notes its own problems, so look before the post leaves this one
+        Assert.Empty(await page.ProblemsAsync());
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Run" })
+            .ClickAsync();
+        await Expect(page.Locator("#results-heading"))
+            .ToHaveTextAsync("3 rows");
+
+        // The consumer's makers: Alder, Cedar and Elm are in the UK
+        Assert.Equal(
+            ["Alder", "Cedar", "Elm"],
+            await page.Locator("tbody tr td:first-child").AllInnerTextsAsync()
+        );
+        await Expect(makers).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(page.Locator("[data-eb-condition]")).ToHaveCountAsync(1);
+
+        Assert.Empty(await page.ProblemsAsync());
+    }
+
+    [Theory(
         DisplayName = "Published: the builder is on the page the app was posted back to, with its anti-forgery token"
     )]
     [MemberData(nameof(Apps))]
