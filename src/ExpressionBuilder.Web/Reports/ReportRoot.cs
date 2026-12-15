@@ -41,7 +41,7 @@ public abstract class ReportRoot
     /// <summary>
     /// Whether the user may use it at all.
     /// </summary>
-    internal abstract bool IsAuthorised(ReportContext context);
+    internal abstract bool IsAuthorized(ReportContext context);
 
     /// <summary>
     /// The root's own query for the user, then the checked filter as a <c>Where</c> of its own, so that nothing
@@ -109,7 +109,7 @@ sealed class ReportRoot<T>(
     /// </summary>
     internal LambdaExpression OrderKey { get; } = orderKey;
 
-    internal override bool IsAuthorised(ReportContext context) =>
+    internal override bool IsAuthorized(ReportContext context) =>
         authorise?.Invoke(context) ?? true;
 
     internal override IQueryable Query(

@@ -55,7 +55,7 @@ public class ReportLogTests(Shop shop) : IClassFixture<Shop>
         [.. _log.Entries.Where(e => e.Id.Name == "ReportRefused")];
 
     [Fact(
-        DisplayName = "A refused root is logged with why: no such key, Authorise said no, or its class is restricted; the user gets one message"
+        DisplayName = "A refused root is logged with why: no such key, Authorize said no, or its class is restricted; the user gets one message"
     )]
     public void RefusedRoot()
     {
@@ -73,7 +73,7 @@ public class ReportLogTests(Shop shop) : IClassFixture<Shop>
         Assert.Equal(
             [
                 ("nope", "there is no root with this key"),
-                ("orders", "Authorise refused this user"),
+                ("orders", "Authorize refused this user"),
                 ("employers", "its class is hidden from this user (Restrict)"),
             ],
             Refusals.Select(e => ((string)e["Root"]!, (string)e["Reason"]!))

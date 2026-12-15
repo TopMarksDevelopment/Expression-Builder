@@ -110,7 +110,7 @@ public class ReportExportTests
                 reports
                     .AddRoot<Line>("lines", "Lines")
                     .Source(_ => lines.AsQueryable())
-                    .Key(l => l.Id);
+                    .UniqueKey(l => l.Id);
                 also?.Invoke(reports);
             })
             .BuildServiceProvider();

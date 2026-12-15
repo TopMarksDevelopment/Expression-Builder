@@ -80,18 +80,18 @@ static class ReportSetup
         reports
             .AddRoot<Account>("accounts", "Accounts")
             .Source(ctx => Data(ctx).Accounts.Where(a => a.Active))
-            .Key(a => a.Id);
+            .UniqueKey(a => a.Id);
 
         reports
             .AddRoot<Order>("orders", "Orders")
             .Source(ctx => Data(ctx).Orders)
-            .Key(o => o.Id)
-            .Authorise(ctx => ctx.User.IsInRole(Sales));
+            .UniqueKey(o => o.Id)
+            .Authorize(ctx => ctx.User.IsInRole(Sales));
 
         reports
             .AddRoot<Employer>("employers", "Employers")
             .Source(ctx => Data(ctx).Employers)
-            .Key(e => e.Id);
+            .UniqueKey(e => e.Id);
 
         reports.Restrict<Account>(
             a => a.Balance,

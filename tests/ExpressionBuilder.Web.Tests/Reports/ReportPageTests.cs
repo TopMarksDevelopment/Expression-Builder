@@ -504,8 +504,8 @@ public partial class ReportPageTests(WebApplicationFactory<Program> factory)
                             .Source(_ =>
                                 Enumerable.Empty<Product>().AsQueryable()
                             )
-                            .Key(p => p.Id)
-                            .Authorise(_ => false)
+                            .UniqueKey(p => p.Id)
+                            .Authorize(_ => false)
                     );
                 })
             )

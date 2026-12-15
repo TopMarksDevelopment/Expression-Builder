@@ -142,13 +142,13 @@ services.AddReportBuilder(reports =>
         .Source(ctx => ctx.Services.GetRequiredService<ShopDb>().Orders
             .AsNoTracking()
             .Where(o => o.TenantId == ctx.User.GetTenantId()))   // the app's own, mandatory rules
-        .Key(o => o.Id)                                          // unique; orders pages
-        .Authorise(ctx => ctx.User.IsInRole("Sales"))            // may this user use this root at all
+        .UniqueKey(o => o.Id)                                    // unique; orders pages
+        .Authorize(ctx => ctx.User.IsInRole("Sales"))            // may this user use this root at all
         .MaxPageSize(100);
 
     reports.AddRoot<Customer>("customers", "Customers")
         .Source(ctx => ctx.Services.GetRequiredService<ShopDb>().Customers.AsNoTracking())
-        .Key(c => c.Id);
+        .UniqueKey(c => c.Id);
 
     // Rules follow the type, wherever it is reached from (R4)
     reports.Restrict<Customer>(c => c.CreditLimit, ctx => ctx.User.IsInRole("Finance"));   // one property
@@ -168,7 +168,7 @@ services.AddReportBuilder(reports =>
   services.
 - **Mandatory filters come first and cannot be widened.** The user's filter is applied as its own `Where` after the source, so
   `scope AND (a OR b)`. A test pins this with a filter that is true for every row.
-- **`Authorise` decides whether a user may use the root at all.** A root the user may not use is absent from the picker and is
+- **`Authorize` decides whether a user may use the root at all.** A root the user may not use is absent from the picker and is
   refused with the same message as a key that does not exist (no way to learn which roots exist).
 - **`Key` is a tie-break.** Every ordering ends with it so that two pages never overlap or skip a row. It should be a surrogate
   (an id), because it orders rows within ties even when it is not a column the user can see.
@@ -367,7 +367,7 @@ decides, for this user, what each key and path means.*
 | Threat | Control | Pinned by a test that… |
 | --- | --- | --- |
 | The browser names a type, method or table | Roots by key; fields by schema path; no member can hold a type or SQL; unknown members refused | posts a type name in each member and a `$type` |
-| A root the user may not use | `Authorise`; same refusal as an unknown key | compares the two responses |
+| A root the user may not use | `Authorize`; same refusal as an unknown key | compares the two responses |
 | Filtering on a column the user cannot see (leaks its values) | The schema is per user; the filter resolves through it | tries every restricted property in a condition |
 | **Sorting on** a hidden column (leaks its order) or **choosing** it | The same schema | tries every restricted property as a sort and as a column |
 | **Aggregating** a hidden column (later; `Sum(Salary)` leaks) | Aggregates resolve through the same schema | (slice e) |
@@ -560,9 +560,16 @@ members that are illustrative above (`ReportQuery`, `ReportRun`, the root builde
 soak. Slices e to h (below) are additive and can ship in `1.0.x` or `1.1.0`; the "unknown members are refused" rule (R5) is what
 lets a document gain `totals`, `groupBy` or computed columns later without a version bump.
 
+**Reviewed before `rc.3`** ([#56](https://github.com/TopMarksDevelopment/Expression-Builder/issues/56), 2026-12-15): every
+public addition of slices a to d is something an application uses, and stays public, with five changes. The root builder's
+`Key(x => x.Id)` is `UniqueKey`, as "key" already names the root's posted key; `Authorise` is `Authorize`, the platform's
+spelling and the only British one in the public API; the labels `MoveUp` and `MoveDown` are `MoveColumnUp` and
+`MoveColumnDown`, beside `RemoveColumn`; `ReportBuilderTagHelper` is sealed; and `ReportBuilderOptions.Roots(context)` is
+`internal`, as the tag helper and a replacement view's model (`ReportBuilderViewModel.Roots`) already list the roots.
+
 ### Slice a. Several roots, the user's schema, a non-generic build
 
-*Delivers:* `AddReportBuilder`, `AddRoot<T>(key, label)` with `Source`, `Key`, `Authorise`, `Restrict`, `Exclude`; the roots a
+*Delivers:* `AddReportBuilder`, `AddRoot<T>(key, label)` with `Source`, `UniqueKey`, `Authorize`, `Restrict`, `Exclude`; the roots a
 user may use; `FilterSchema` built for a user and a root; `ReportBuilderModel.Build(context)` that returns a `ReportPlan` holding
 the checked filter; `plan.Source()`, the scoped and filtered query for the root as an untyped `IQueryable`. (Not
 `Source(context)`: the plan keeps the context it was checked for, so it can't be run for another user;
@@ -724,7 +731,7 @@ people than the page.
 (a filter on someone's name). The UI says so. Limits: reports per user, name length, definition size.
 
 **Built-in reports in code.** `reports.AddBuiltIn("orders-this-month", "Orders this month", json)`: read-only, global (or with
-`Authorise`), validated **at start-up** with a context that has every permission so a typo is found on deploy, then validated
+`Authorize`), validated **at start-up** with a context that has every permission so a typo is found on deploy, then validated
 again for each runner. They sit in the same list as saved ones.
 
 **Showing them.** A "Your reports" page is a list from `IReportStore` plus the built-ins, each linking to

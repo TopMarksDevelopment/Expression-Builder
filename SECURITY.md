@@ -56,7 +56,7 @@ in the usual way.
 
 ### What the report builder enforces
 
-A root is chosen by its key among the roots the app registered (`AddReportBuilder`) and this user may use (`Authorise`, and
+A root is chosen by its key among the roots the app registered (`AddReportBuilder`) and this user may use (`Authorize`, and
 any `Restrict<T>` on its class). The root's schema is built for the user on every request, leaving out what `Restrict<T>` says
 they may not see, wherever that class is reached; the report's filter, its columns and its sort keys are checked against that
 schema and nothing else, so a hidden property can't be filtered on, shown or sorted by. A column or sort key must be a value (not

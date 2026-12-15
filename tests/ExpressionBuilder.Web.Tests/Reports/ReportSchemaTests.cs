@@ -378,7 +378,7 @@ public class ReportSchemaTests
         {
             r.AddRoot<Person>("people", "People")
                 .Source(_ => People().AsQueryable())
-                .Key(p => p.Id);
+                .UniqueKey(p => p.Id);
             r.Filter.Exclude<Person>(p => p.Name);
             r.Restrict<Person>(p => p.Secret, _ => true);
             r.Restrict<Person>(p => p.Name, _ => true);
@@ -414,7 +414,7 @@ public class ReportSchemaTests
         {
             r.AddRoot<Person>("people", "People")
                 .Source(_ => People().AsQueryable())
-                .Key(p => p.Id);
+                .UniqueKey(p => p.Id);
             // Rules on other classes change nothing for this one
             Configure(r);
         });

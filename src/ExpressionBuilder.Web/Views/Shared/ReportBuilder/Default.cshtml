@@ -37,7 +37,7 @@
         @* The columns, in order. A property is chosen with the same picker as the filter's (a path of relationships
            above a list), then added; each column can be moved up or down, or removed *@
         <fieldset class="eb-report-part eb-report-columns" data-eb-columns data-eb-max="@Model.MaxColumns"
-                  data-eb-move-up="@l.MoveUp" data-eb-move-down="@l.MoveDown" data-eb-remove-label="@l.RemoveColumn"
+                  data-eb-move-up="@l.MoveColumnUp" data-eb-move-down="@l.MoveColumnDown" data-eb-remove-label="@l.RemoveColumn"
                   data-eb-added="@l.ColumnAdded" data-eb-removed="@l.ColumnRemoved" data-eb-moved="@l.ColumnMoved">
             <legend class="eb-report-part-title">@l.Columns</legend>
             <div class="eb-report-add">

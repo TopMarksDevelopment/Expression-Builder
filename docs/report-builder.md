@@ -43,12 +43,12 @@ builder.Services.AddReportBuilder(reports =>
         .Source(ctx => ctx.Services.GetRequiredService<ShopDb>().Orders
             .AsNoTracking()
             .Where(o => o.TenantId == ctx.User.FindFirstValue("tenant")))   // your rules, always applied
-        .Key(o => o.Id)                                                       // unique for each row
-        .Authorise(ctx => ctx.User.IsInRole("Sales"));                        // who may use this root at all
+        .UniqueKey(o => o.Id)                                                 // unique for each row
+        .Authorize(ctx => ctx.User.IsInRole("Sales"));                        // who may use this root at all
 
     reports.AddRoot<Customer>("customers", "Customers")
         .Source(ctx => ctx.Services.GetRequiredService<ShopDb>().Customers.AsNoTracking())
-        .Key(c => c.Id);
+        .UniqueKey(c => c.Id);
 
     reports.Restrict<Customer>(c => c.CreditLimit, ctx => ctx.User.IsInRole("Finance"));
     reports.Restrict<Supplier>(ctx => ctx.User.IsInRole("Buyers"));
@@ -72,7 +72,7 @@ builder.Services.AddReportBuilder(reports =>
 
 | Rule | Hides | From |
 | --- | --- | --- |
-| `.Authorise(ctx => …)` on a root | The root | Users it says no to |
+| `.Authorize(ctx => …)` on a root | The root | Users it says no to |
 | `Restrict<T>(x => x.Property, ctx => …)` | One property of `T` and its subclasses, wherever `T` is reached: as a root, or through a relationship or collection from another root | Users it says no to |
 | `Restrict<T>(ctx => …)` | All of `T`: every relationship and collection that leads to it, and a root of it | Users it says no to |
 | `[FilterBuilderIgnore]`, `reports.Filter.Exclude<T>(…)` | A property | Everyone, whatever a rule says |
@@ -173,7 +173,7 @@ public class ReportsModel : PageModel
 - `Report.Build(context)` checks the posted report for this user. Build a plan for each request: it keeps the
   `ReportContext` it was built with and always runs with it, because it was checked for that user, so a plan can't be run
   for anyone else (`Compose()` and `Source()` take no context).
-- `reports.Roots(context)` lists the roots this user may use, if you want links of your own.
+- To show the roots another way, replace the view (see *Restyling* above): its model's `Roots` are the ones this user may use.
 - Nothing has run until you run it. Use a read-only database login for reports if you can.
 - The sample's Reports page (`samples/ExpressionBuilder.Web.Sample/Pages/Reports.cshtml.cs`) is this, over SQLite and over
   lists in memory (which have no `ToListAsync`).
@@ -264,7 +264,7 @@ logged if your app has no logging. No entry ever holds a value of a filter.
 - **A refusal** (event `ReportRefused`), at `ReportBuilderOptions.RefusalLogLevel` (`Warning` unless you change it;
   `LogLevel.None` for none): one entry for each thing refused, with the report's id, the user, the root, where it is
   (`root`, `columns[1]`, `filter.items[0]`, `page`…), the name that was posted (cut to 100 characters, with control
-  characters replaced) and why: *there is no root with this key*, *Authorise refused this user*, *its class is hidden from
+  characters replaced) and why: *there is no root with this key*, *Authorize refused this user*, *its class is hidden from
   this user (Restrict)*, *it is hidden from this user (Restrict)*, *there is no such property…*, *it is a relationship or a
   collection…*, a limit, and so on. The user is told only that the root or property is not available; the log says which
   it was. A download over the limit is logged as a refusal too.

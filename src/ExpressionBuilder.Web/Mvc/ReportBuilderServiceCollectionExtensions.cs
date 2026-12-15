@@ -17,7 +17,7 @@ public static class ReportBuilderServiceCollectionExtensions
     /// {
     ///     reports.AddRoot&lt;Order&gt;("orders", "Orders")
     ///         .Source(ctx => ctx.Services.GetRequiredService&lt;ShopDb&gt;().Orders.AsNoTracking())
-    ///         .Key(o => o.Id);
+    ///         .UniqueKey(o => o.Id);
     ///
     ///     reports.Restrict&lt;Customer&gt;(c => c.CreditLimit, ctx => ctx.User.IsInRole("Finance"));
     /// });

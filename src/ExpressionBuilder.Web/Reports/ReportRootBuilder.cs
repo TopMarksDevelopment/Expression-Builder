@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 /// <summary>
 /// Describes a root that was added with <see cref="ReportBuilderOptions.AddRoot{T}"/>. <see cref="Source"/> and
-/// <see cref="Key"/> must be given; <see cref="Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtensions.AddReportBuilder"/> throws
+/// <see cref="UniqueKey"/> must be given; <see cref="Microsoft.Extensions.DependencyInjection.ReportBuilderServiceCollectionExtensions.AddReportBuilder"/> throws
 /// at start-up if either is missing.
 /// </summary>
 /// <typeparam name="T">The class that is reported on</typeparam>
@@ -55,7 +55,7 @@ public sealed class ReportRootBuilder<T>
     /// <param name="key">The property</param>
     /// <returns>This builder, so calls can be chained</returns>
     /// <exception cref="ArgumentException">It is not a property of the class, such as <c>o => o.Id</c></exception>
-    public ReportRootBuilder<T> Key<TKey>(Expression<Func<T, TKey>> key)
+    public ReportRootBuilder<T> UniqueKey<TKey>(Expression<Func<T, TKey>> key)
     {
         ArgumentNullException.ThrowIfNull(key);
 
@@ -76,7 +76,7 @@ public sealed class ReportRootBuilder<T>
     /// </summary>
     /// <param name="rule">The rule; keep it to the user's claims and roles</param>
     /// <returns>This builder, so calls can be chained</returns>
-    public ReportRootBuilder<T> Authorise(Func<ReportContext, bool> rule)
+    public ReportRootBuilder<T> Authorize(Func<ReportContext, bool> rule)
     {
         ArgumentNullException.ThrowIfNull(rule);
 
@@ -107,7 +107,7 @@ public sealed class ReportRootBuilder<T>
                 ),
             _orderKey
                 ?? throw new InvalidOperationException(
-                    $"The report root \"{_key}\" has no key. Call .Key(x => x.Id) with a property that is unique for each row."
+                    $"The report root \"{_key}\" has no unique key. Call .UniqueKey(x => x.Id) with a property that is unique for each row."
                 ),
             _authorise,
             _requiresFilter

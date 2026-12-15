@@ -11,12 +11,12 @@ builder.Services.AddReportBuilder(reports =>
     reports
         .AddRoot<Product>("products", "Products")
         .Source(_ => Product.All.AsQueryable())
-        .Key(p => p.Id);
+        .UniqueKey(p => p.Id);
 
     reports
         .AddRoot<Maker>("makers", "Makers")
         .Source(_ => Maker.All.AsQueryable())
-        .Key(m => m.Name);
+        .UniqueKey(m => m.Name);
 });
 
 var app = builder.Build();

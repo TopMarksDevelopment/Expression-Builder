@@ -151,7 +151,7 @@ public sealed partial class ReportBuilderOptions
     /// hyphens, such as <c>orders</c>. A saved report names its root by it, so don't change it once used.
     /// </param>
     /// <param name="label">What to call it, such as <c>Orders</c></param>
-    /// <returns>A builder to give its <c>Source</c> and <c>Key</c> (both required) and who may use it</returns>
+    /// <returns>A builder to give its <c>Source</c> and <c>UniqueKey</c> (both required) and who may use it</returns>
     /// <exception cref="ArgumentException">The key is not in the form above, or is already used</exception>
     /// <exception cref="InvalidOperationException">The settings are already registered</exception>
     public ReportRootBuilder<T> AddRoot<T>(string key, string label)
@@ -240,7 +240,7 @@ public sealed partial class ReportBuilderOptions
     /// <param name="context">The user and their request</param>
     /// <returns>The roots, such as for links to choose one</returns>
     /// <exception cref="InvalidOperationException">The settings are not registered yet</exception>
-    public IReadOnlyList<ReportRoot> Roots(ReportContext context)
+    internal IReadOnlyList<ReportRoot> Roots(ReportContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -282,14 +282,14 @@ public sealed partial class ReportBuilderOptions
             null => "there is no root with this key",
             var r when !access.AllowsType(r.Type) =>
                 "its class is hidden from this user (Restrict)",
-            _ => "Authorise refused this user",
+            _ => "Authorize refused this user",
         };
 
     static bool IsAllowed(
         ReportRoot root,
         ReportContext context,
         SchemaAccess access
-    ) => access.AllowsType(root.Type) && root.IsAuthorised(context);
+    ) => access.AllowsType(root.Type) && root.IsAuthorized(context);
 
     /// <summary>
     /// What a user may see. Each rule is asked at most once, and only when something it covers is reached.
