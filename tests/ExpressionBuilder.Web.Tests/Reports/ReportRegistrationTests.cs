@@ -24,7 +24,7 @@ public class ReportRegistrationTests
         reports
             .AddRoot<Account>(key, "Accounts")
             .Source(_ => Enumerable.Empty<Account>().AsQueryable())
-            .Key(a => a.Id);
+            .UniqueKey(a => a.Id);
 
     [Fact(
         DisplayName = "A key used twice throws, and says each root needs its own"
@@ -76,7 +76,7 @@ public class ReportRegistrationTests
     public void MissingSource()
     {
         var error = Registering(r =>
-            r.AddRoot<Account>("accounts", "Accounts").Key(a => a.Id)
+            r.AddRoot<Account>("accounts", "Accounts").UniqueKey(a => a.Id)
         );
 
         Assert.IsType<InvalidOperationException>(error);
@@ -84,7 +84,9 @@ public class ReportRegistrationTests
         Assert.Contains(".Source(", error.Message);
     }
 
-    [Fact(DisplayName = "A root with no key throws, and says to call Key")]
+    [Fact(
+        DisplayName = "A root with no unique key throws, and says to call UniqueKey"
+    )]
     public void MissingKey()
     {
         var error = Registering(r =>
@@ -93,15 +95,15 @@ public class ReportRegistrationTests
         );
 
         Assert.IsType<InvalidOperationException>(error);
-        Assert.Contains("\"accounts\" has no key", error.Message);
-        Assert.Contains(".Key(", error.Message);
+        Assert.Contains("\"accounts\" has no unique key", error.Message);
+        Assert.Contains(".UniqueKey(", error.Message);
     }
 
     [Fact(DisplayName = "A key that is not a property throws")]
     public void KeyNotAProperty()
     {
         var error = Registering(r =>
-            r.AddRoot<Account>("accounts", "Accounts").Key(a => a.Id + 1)
+            r.AddRoot<Account>("accounts", "Accounts").UniqueKey(a => a.Id + 1)
         );
 
         Assert.IsType<ArgumentException>(error);
@@ -214,7 +216,7 @@ public class ReportRegistrationTests
     [Theory(
         DisplayName = "An unknown key and a root the user may not use get exactly the same refusal"
     )]
-    [InlineData("orders")] // Authorise says no
+    [InlineData("orders")] // Authorize says no
     [InlineData("employers")] // the class is restricted
     public void UnknownAndNotAllowedAreTheSame(string notAllowed)
     {

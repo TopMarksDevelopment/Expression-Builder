@@ -472,7 +472,7 @@ public class ReportRunTests(ReportRunShop shop) : IClassFixture<ReportRunShop>
             reports
                 .AddRoot<Account>("accounts", "Accounts")
                 .Source(ctx => new DatabaseData(shop.Context).Accounts)
-                .Key(a => a.Id)
+                .UniqueKey(a => a.Id)
                 .RequireFilter()
         );
         var context = services.As();
@@ -556,7 +556,7 @@ public class ReportRunTests(ReportRunShop shop) : IClassFixture<ReportRunShop>
                         .SelectMany(_ => accounts, (a, _) => a)
                         .SelectMany(_ => accounts, (a, _) => a);
                 })
-                .Key(a => a.Id);
+                .UniqueKey(a => a.Id);
             reports.PageTimeLimit = TimeSpan.FromMilliseconds(100);
         });
         var query = Compose(services, Definition("slow", ["Id"]));
@@ -643,7 +643,7 @@ public class ReportRunTests(ReportRunShop shop) : IClassFixture<ReportRunShop>
                         new Account { Id = 1, Name = text },
                     }.AsQueryable()
                 )
-                .Key(a => a.Id)
+                .UniqueKey(a => a.Id)
         );
         var query = Compose(services, Definition("long", ["Name"]));
         var page = query.ToPage(query.Page.ToList());

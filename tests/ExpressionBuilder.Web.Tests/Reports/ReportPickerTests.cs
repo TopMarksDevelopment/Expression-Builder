@@ -251,8 +251,8 @@ public class ReportPickerTests
         var services = ReportSetup.Services(new MemoryData(new Shop()), r =>
             r.AddRoot<Order>("orders", "Orders")
                 .Source(_ => Enumerable.Empty<Order>().AsQueryable())
-                .Key(o => o.Id)
-                .Authorise(ctx => ctx.User.IsInRole(Sales))
+                .UniqueKey(o => o.Id)
+                .Authorize(ctx => ctx.User.IsInRole(Sales))
         );
         var model = ReportBuilderTagHelper.ViewModel(
             services.Options(),

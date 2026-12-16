@@ -18,7 +18,7 @@ public class ReportFixtureTests
             reports
                 .AddRoot<Person>("people", "People")
                 .Source(_ => TestData.People().AsQueryable())
-                .Key(p => p.Id)
+                .UniqueKey(p => p.Id)
         )
         .BuildServiceProvider()
         .As();

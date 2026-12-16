@@ -4,7 +4,7 @@ using System.Security.Claims;
 
 /// <summary>
 /// Who is asking for a report, and the services of their request. The report builder's rules (
-/// <see cref="ReportRootBuilder{T}.Source"/>, <see cref="ReportRootBuilder{T}.Authorise"/> and
+/// <see cref="ReportRootBuilder{T}.Source"/>, <see cref="ReportRootBuilder{T}.Authorize"/> and
 /// <see cref="ReportBuilderOptions.Restrict{T}(Func{ReportContext, bool})"/>) are given it.
 /// </summary>
 /// <example>

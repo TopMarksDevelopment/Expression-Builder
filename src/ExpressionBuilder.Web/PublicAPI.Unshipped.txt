@@ -31,10 +31,10 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ExportTooLarge.get
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.ExportTooLarge.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoreRows.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoreRows.set -> void
-TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveDown.get -> string!
-TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveDown.set -> void
-TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveUp.get -> string!
-TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveUp.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveColumnDown.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveColumnDown.set -> void
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveColumnUp.get -> string!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.MoveColumnUp.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NextPage.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NextPage.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderLabels.NoRoots.get -> string!
@@ -103,7 +103,6 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.RefusalLogLevel.g
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.RefusalLogLevel.set -> void
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Restrict<T>(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Restrict<T>(System.Linq.Expressions.Expression<System.Func<T!, object?>!>! property, System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions!
-TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderOptions.Roots(TopMarksDevelopment.ExpressionBuilder.Web.ReportContext! context) -> System.Collections.Generic.IReadOnlyList<TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.DownloadAction.get -> string?
 TopMarksDevelopment.ExpressionBuilder.Web.ReportBuilderTagHelper.DownloadAction.set -> void
@@ -177,8 +176,8 @@ TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot.Key.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRoot.Label.get -> string!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>
-TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Authorise(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
-TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Key<TKey>(System.Linq.Expressions.Expression<System.Func<T!, TKey>!>! key) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Authorize(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, bool>! rule) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
+TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.UniqueKey<TKey>(System.Linq.Expressions.Expression<System.Func<T!, TKey>!>! key) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.RequireFilter() -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T>.Source(System.Func<TopMarksDevelopment.ExpressionBuilder.Web.ReportContext!, System.Linq.IQueryable<T!>!>! source) -> TopMarksDevelopment.ExpressionBuilder.Web.ReportRootBuilder<T!>!
 TopMarksDevelopment.ExpressionBuilder.Web.ReportSort

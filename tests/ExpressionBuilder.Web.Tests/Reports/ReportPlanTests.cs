@@ -306,7 +306,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
                     given.Add(ctx);
                     return shop.Accounts.AsQueryable();
                 })
-                .Key(a => a.Id)
+                .UniqueKey(a => a.Id)
         );
         var finance = services.As(Finance);
         var plan = finance.Plan(
@@ -332,7 +332,7 @@ public class ReportPlanTests(Shop shop) : IClassFixture<Shop>
         var services = ReportSetup.Services(new MemoryData(shop), r =>
             r.AddRoot<Account>("broken", "Broken")
                 .Source(_ => null!)
-                .Key(a => a.Id)
+                .UniqueKey(a => a.Id)
         );
         var context = services.As();
         var plan = context.Plan(Report("broken"));

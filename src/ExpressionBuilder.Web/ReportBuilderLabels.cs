@@ -33,10 +33,10 @@ public sealed class ReportBuilderLabels
     public string AddColumn { get; set; } = "Add column";
 
     /// <summary>The button that moves a column one place up; <c>{0}</c> is the column.</summary>
-    public string MoveUp { get; set; } = "Move {0} up";
+    public string MoveColumnUp { get; set; } = "Move {0} up";
 
     /// <summary>The button that moves a column one place down; <c>{0}</c> is the column.</summary>
-    public string MoveDown { get; set; } = "Move {0} down";
+    public string MoveColumnDown { get; set; } = "Move {0} down";
 
     /// <summary>The button that removes a column; <c>{0}</c> is the column.</summary>
     public string RemoveColumn { get; set; } = "Remove column {0}";

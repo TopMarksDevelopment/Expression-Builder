@@ -53,7 +53,7 @@ builder.Services.AddReportBuilder(reports =>
             ctx.Services.GetRequiredService<ProductCatalog>()
                 .Products.AsQueryable()
         )
-        .Key(p => p.Id);
+        .UniqueKey(p => p.Id);
 
     reports
         .AddRoot<Supplier>("suppliers", "Suppliers")
@@ -64,7 +64,7 @@ builder.Services.AddReportBuilder(reports =>
                 .DistinctBy(s => s.Name)
                 .AsQueryable()
         )
-        .Key(s => s.Name);
+        .UniqueKey(s => s.Name);
 
     // In the database. The source is the user's tenant; deleted orders are left out by the database's query
     // filter, and so is another tenant's customer reached through an order
@@ -75,7 +75,7 @@ builder.Services.AddReportBuilder(reports =>
                 .Orders.AsNoTracking()
                 .Where(o => o.TenantId == ctx.User.Tenant())
         )
-        .Key(o => o.Id);
+        .UniqueKey(o => o.Id);
 
     reports
         .AddRoot<Customer>("customers", "Customers")
@@ -84,7 +84,7 @@ builder.Services.AddReportBuilder(reports =>
                 .Customers.AsNoTracking()
                 .Where(c => c.TenantId == ctx.User.Tenant())
         )
-        .Key(c => c.Id);
+        .UniqueKey(c => c.Id);
 
     // Wherever a customer is reached (as a root, or as an order's customer), only Finance sees its credit limit
     reports.Restrict<Customer>(

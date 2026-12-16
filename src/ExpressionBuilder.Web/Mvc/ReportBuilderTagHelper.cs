@@ -22,7 +22,7 @@ using Microsoft.Extensions.DependencyInjection;
     "report-builder",
     TagStructure = TagStructure.NormalOrSelfClosing
 )]
-public class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
+public sealed class ReportBuilderTagHelper(IHtmlHelper html) : TagHelper
 {
     /// <summary>
     /// The query string parameter that chooses a root, as the picker's links set it.
