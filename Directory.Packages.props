@@ -4,7 +4,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Label="Runtime dependencies">
-    <PackageVersion Include="protobuf-net" Version="3.4.51" />
+    <PackageVersion Include="protobuf-net" Version="3.4.68" />
   </ItemGroup>
   <ItemGroup Label="Build-time dependencies">
     <PackageVersion
